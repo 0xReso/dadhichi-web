@@ -2,7 +2,7 @@
 
 Search AI prompts, agent skills and developer workflows by task. Read the source, compare approaches and export a stack for your editor.
 
-[Open the library](https://dadhichi.works/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
+[Open the library](https://dadhichi.pages.dev/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
 
 ## Run locally
 
@@ -28,7 +28,7 @@ The build runs catalog integrity tests and TypeScript before Vite produces the s
 - `public/data/` contains the released catalog, evidence and notices.
 - `scripts/` generates discovery pages and checks the release.
 
-Cloudflare Pages uses the repository root, build command `npm run build`, output directory `dist` and production branch `main`. For a fork, set `VITE_SITE_URL` and `VITE_PROBLEM_CONTACT` and update `public/_redirects`.
+Version 1.0.0 was uploaded directly from a clean build. For Git integration use the repository root, build command `npm run build`, output directory `dist` and production branch `main`. For a fork, set `VITE_SITE_URL` and `VITE_PROBLEM_CONTACT` and update `public/_redirects`.
 
 ## License
 
