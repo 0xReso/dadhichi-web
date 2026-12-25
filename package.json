@@ -1,0 +1,36 @@
+{
+  "name": "dadhichi-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm test && tsc --noEmit && vite build",
+    "test": "node --test scripts/*.test.mjs",
+    "preview": "vite preview",
+    "verify": "node scripts/pages-check.mjs"
+  },
+  "dependencies": {
+    "diff": "8.0.3",
+    "lucide-react": "1.91.0",
+    "motion": "15.0.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright-core": "1.66.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "curator": {
+    "x": {
+      "src": "assets/avatars/0xReso-x.png",
+      "source": "https://x.com/0xReso",
+      "sha256": "6c34a8fe4cb729b37df445b77ccf0aef23de7de33ec040bbddb6efeaea262792"
+    },
+    "github": {
+      "src": "assets/avatars/0xReso-github.jpg",
+      "source": "https://github.com/0xReso",
+      "sha256": "7692e951416fb14481e62b3cba693bbd7403a16a2fae100ef59fc9e01667243f"
+    }
+  },
+  "owners": {
+    "a79-ai": {
+      "src": "assets/owners/a79-ai.png",
+      "name": "Ampup AI",
+      "kind": "org",
+      "source": "https://github.com/A79-ai"
+    },
+    "affaan-m": {
+      "src": "assets/avatars/affaan.jpg",
+      "name": "Affaan Mustafa",
+      "kind": "person",
+      "source": "https://github.com/affaan-m"
+    },
+    "anomalyco": {
+      "src": "assets/owners/anomalyco.png",
+      "name": "Anomaly",
+      "kind": "org",
+      "source": "https://github.com/anomalyco"
+    },
+    "anthropics": {
+      "src": "assets/avatars/AnthropicAI.jpg",
+      "name": "Anthropic",
+      "kind": "org",
+      "source": "https://github.com/anthropics"
+    },
+    "dietrichgebert": {
+      "src": "assets/owners/dietrichgebert.jpg",
+      "name": "Dietrich Gebert",
+      "kind": "person",
+      "source": "https://github.com/DietrichGebert"
+    },
+    "finiteloop": {
+      "src": "assets/owners/finiteloop.jpg",
+      "name": "Bret Taylor",
+      "kind": "person",
+      "source": "https://github.com/finiteloop"
+    },
+    "garrytan": {
+      "src": "assets/avatars/garrytan.jpg",
+      "name": "Garry Tan",
+      "kind": "person",
+      "source": "https://github.com/garrytan"
+    },
+    "hoangnguyen0403": {
+      "src": "assets/owners/hoangnguyen0403.jpg",
+      "name": "Hoang Nguyen",
+      "kind": "person",
+      "source": "https://github.com/HoangNguyen0403"
+    },
+    "langfuse": {
+      "src": "assets/owners/langfuse.png",
+      "name": "Langfuse",
+      "kind": "org",
+      "source": "https://github.com/langfuse"
+    },
+    "mocasus": {
+      "src": "assets/owners/mocasus.jpg",
+      "name": "mocasus",
+      "kind": "person",
+      "source": "https://github.com/mocasus"
+    },
+    "morluto": {
+      "src": "assets/owners/morluto.jpg",
+      "name": "morluto",
+      "kind": "person",
+      "source": "https://github.com/morluto"
+    },
+    "n8n-io": {
+      "src": "assets/owners/n8n-io.jpg",
+      "name": "n8n",
+      "kind": "org",
+      "source": "https://github.com/n8n-io"
+    },
+    "nb-corp": {
+      "src": "assets/owners/nb-corp.svg",
+      "name": "NB-Corp",
+      "kind": "org",
+      "source": "https://raw.githubusercontent.com/NB-Corp/gpt-with-taste/HEAD/assets/logo.svg"
+    },
+    "nextlevelbuilder": {
+      "src": "assets/owners/nextlevelbuilder.jpg",
+      "name": "Next Level Builder",
+      "kind": "org",
+      "source": "https://github.com/nextlevelbuilder"
+    },
+    "nightly-labs": {
+      "src": "assets/owners/nightly-labs.png",
+      "name": "Nightly Labs",
+      "kind": "org",
+      "source": "https://github.com/nightly-labs"
+    },
+    "nousresearch": {
+      "src": "assets/owners/nousresearch.jpg",
+      "name": "Nous Research",
+      "kind": "org",
+      "source": "https://github.com/NousResearch"
+    },
+    "paperclipai": {
+      "src": "assets/owners/paperclipai.png",
+      "name": "Paperclip",
+      "kind": "org",
+      "source": "https://github.com/paperclipai"
+    },
+    "pbakaus": {
+      "src": "assets/avatars/pbakaus.jpg",
+      "name": "Paul Bakaus",
+      "kind": "person",
+      "source": "https://github.com/pbakaus"
+    },
+    "riseandignite": {
+      "src": "assets/owners/riseandignite.jpg",
+      "name": "nikita kryzhanouski",
+      "kind": "person",
+      "source": "https://github.com/riseandignite"
+    },
+    "sipyourdrink-ltd": {
+      "src": "assets/owners/sipyourdrink-ltd.png",
+      "name": "Sip Your Drink",
+      "kind": "org",
+      "source": "https://github.com/sipyourdrink-ltd"
+    },
+    "snaplii-inc": {
+      "src": "assets/owners/snaplii-inc.png",
+      "name": "Snaplii",
+      "kind": "org",
+      "source": "https://github.com/Snaplii-Inc"
+    },
+    "stablyai": {
+      "src": "assets/owners/stablyai.png",
+      "name": "Stably",
+      "kind": "org",
+      "source": "https://github.com/stablyai"
+    },
+    "vercel-labs": {
+      "src": "assets/avatars/vercel.png",
+      "name": "Vercel Labs",
+      "kind": "org",
+      "source": "https://github.com/vercel-labs"
+    },
+    "wshobson": {
+      "src": "assets/owners/wshobson.jpg",
+      "name": "Seth Hobson",
+      "kind": "person",
+      "source": "https://github.com/wshobson"
+    },
+    "yourappspace": {
+      "src": "assets/owners/yourappspace.png",
+      "name": "YourAppSpace",
+      "kind": "org",
+      "source": "https://yourappspace.com/your-app-assets/icons/apple-touch-icon.png"
+    }
+  },
+  "brands": {
+    "chatgpt": {
+      "name": "ChatGPT",
+      "light": "assets/brands/chatgpt.svg",
+      "dark": "assets/brands/chatgpt-dark.svg",
+      "source": "https://chatgpt.com/",
+      "terms": "OpenAI brand terms (openai.com/brand): use only where it relates to OpenAI services, unmodified colours, no implied endorsement, not more prominent than your own mark. File is the ChatGPT site icon, split into its own light and dark versions."
+    },
+    "claude": {
+      "name": "Claude",
+      "light": "assets/brands/claude.svg",
+      "source": "https://www.anthropic.com/press-kit",
+      "terms": "Claude Spark (Clay) from the Anthropic press kit, unmodified. The kit download carries no separate licence text; trademark of Anthropic, shown only to name the product."
+    },
+    "anthropic": {
+      "name": "Anthropic",
+      "light": "assets/brands/anthropic.svg",
+      "dark": "assets/brands/anthropic-dark.svg",
+      "source": "https://www.anthropic.com/press-kit",
+      "terms": "Anthropic symbol (Slate and Ivory) from the press kit, unmodified. The kit download carries no separate licence text; trademark of Anthropic."
+    },
+    "gemini": {
+      "name": "Gemini",
+      "light": "assets/brands/gemini.svg",
+      "source": "https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg",
+      "terms": "Icon served by Google for Gemini, unmodified. Trademark of Google LLC; Google does not grant a general licence, so it is shown only to name the product."
+    },
+    "google": {
+      "name": "Google",
+      "light": "assets/brands/google.png",
+      "source": "https://www.gstatic.com/images/branding/googleg_gradient/1x/googleg_gradient_standard_192dp.png",
+      "terms": "Google G served by Google, reduced to 96px. Trademark of Google LLC; Google does not grant a general licence, so it is shown only to name the company."
+    },
+    "cursor": {
+      "name": "Cursor",
+      "light": "assets/brands/cursor.svg",
+      "dark": "assets/brands/cursor-dark.svg",
+      "source": "https://cursor.com/brand",
+      "terms": "2D cube, light and dark, from the official brand assets, unmodified. The page offers the files for representing Cursor; trademark of Anysphere."
+    },
+    "github": {
+      "name": "GitHub",
+      "light": "assets/brands/github.svg",
+      "dark": "assets/brands/github-dark.svg",
+      "source": "https://brand.github.com/foundations/logo",
+      "terms": "Invertocat, black and white, from GitHub_Logos.zip, unmodified. Do not recolour, imply affiliation or use as your own logo. GitHub states that other use needs its written permission."
+    },
+    "vercel": {
+      "name": "Vercel",
+      "light": "assets/brands/vercel.svg",
+      "dark": "assets/brands/vercel-dark.svg",
+      "source": "https://vercel.com/geist/brands",
+      "terms": "May be used to truthfully describe Vercel products. Do not modify, imply endorsement or show more prominently than your own mark."
+    },
+    "openai": {
+      "name": "OpenAI",
+      "light": "assets/brands/openai.svg",
+      "dark": "assets/brands/openai-dark.svg",
+      "source": "https://openai.com/brand/",
+      "terms": "Blossom, black and white, from OpenAI-logos.zip, unmodified. The clear space in the file must stay. Use only where it relates to OpenAI services, with no implied endorsement."
+    },
+    "notion": {
+      "name": "Notion",
+      "light": "assets/brands/notion.svg",
+      "source": "https://www.notion.com/front-static/shared/logos/block-sticker-v3.svg",
+      "terms": "Icon from notion.com, unmodified. Its brand page needs a sign-in, so the written terms were not read. Trademark of Notion Labs."
+    },
+    "x": {
+      "name": "X",
+      "light": "assets/brands/x.svg",
+      "dark": "assets/brands/x-dark.svg",
+      "source": "https://x.com/",
+      "terms": "Icon from x.com. The dark version is the same path in white. The brand toolkit page blocked the request, so its written terms were not read. Trademark of X Corp."
+    },
+    "threejs": {
+      "name": "Three.js",
+      "light": "assets/brands/threejs.svg",
+      "dark": "assets/brands/threejs-dark.svg",
+      "source": "https://threejs.org/files/icon.svg",
+      "terms": "From the three.js project, MIT licence. The dark version is the same path in white."
+    },
+    "obsidian": {
+      "name": "Obsidian",
+      "light": "assets/brands/obsidian.svg",
+      "source": "https://obsidian.md/brand",
+      "terms": "Site icon, unmodified. Do not edit or recolour. Obsidian asks people to contact it before commercial use of its assets."
+    },
+    "langchain": {
+      "name": "LangChain",
+      "light": "assets/brands/langchain.png",
+      "source": "https://www.langchain.com/",
+      "terms": "Site icon, reduced to 96px. No published terms found. Trademark of LangChain, Inc."
+    },
+    "ycombinator": {
+      "name": "Y Combinator",
+      "light": "assets/brands/ycombinator.png",
+      "source": "https://www.ycombinator.com/press",
+      "terms": "Site icon, reduced to 96px. No published terms found. Trademark of Y Combinator."
+    }
+  },
+  "people": {
+    "AnthropicAI": {
+      "brand": "anthropic"
+    },
+    "bcherny": {
+      "brand": "anthropic",
+      "source": "https://gist.github.com/bcherny"
+    },
+    "garrytan": {
+      "brand": "ycombinator",
+      "source": "https://www.ycombinator.com/people/"
+    },
+    "geoffreylitt": {
+      "brand": "notion",
+      "source": "https://www.geoffreylitt.com/"
+    },
+    "github": {
+      "brand": "github"
+    },
+    "hwchase17": {
+      "brand": "langchain",
+      "source": "https://www.langchain.com/about"
+    },
+    "kepano": {
+      "brand": "obsidian",
+      "source": "https://stephango.com/about"
+    },
+    "notion": {
+      "brand": "notion"
+    },
+    "openai": {
+      "brand": "openai"
+    },
+    "raunofreiberg": {
+      "brand": "vercel",
+      "source": "https://rauno.me/"
+    },
+    "vercel": {
+      "brand": "vercel"
+    },
+    "google-labs-code": {
+      "brand": "google"
+    },
+    "addyosmani": {
+      "brand": "anthropic",
+      "source": "https://addyosmani.com/"
+    },
+    "jarredsumner": {
+      "brand": "anthropic",
+      "source": "https://bun.com/blog/bun-in-rust"
+    },
+    "steipete": {
+      "brand": "openai",
+      "source": "https://steipete.me/about"
+    }
+  }
+}

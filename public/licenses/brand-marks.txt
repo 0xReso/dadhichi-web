@@ -1,0 +1,102 @@
+Logos and marks shown in Dadhichi
+
+Each mark belongs to its owner and appears only to name that product, company or project.
+Dadhichi is independent. None of these owners sponsors or endorses it.
+Files are in assets/brands and assets/owners. Checked 22 December 2026.
+
+PRODUCTS AND COMPANIES
+
+ChatGPT
+  Source: https://chatgpt.com/
+  Terms: OpenAI brand terms (openai.com/brand): use only where it relates to OpenAI services, unmodified colours, no implied endorsement, not more prominent than your own mark. File is the ChatGPT site icon, split into its own light and dark versions.
+
+Claude
+  Source: https://www.anthropic.com/press-kit
+  Terms: Claude Spark (Clay) from the Anthropic press kit, unmodified. The kit download carries no separate licence text; trademark of Anthropic, shown only to name the product.
+
+Anthropic
+  Source: https://www.anthropic.com/press-kit
+  Terms: Anthropic symbol (Slate and Ivory) from the press kit, unmodified. The kit download carries no separate licence text; trademark of Anthropic.
+
+Gemini
+  Source: https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg
+  Terms: Icon served by Google for Gemini, unmodified. Trademark of Google LLC; Google does not grant a general licence, so it is shown only to name the product.
+
+Google
+  Source: https://www.gstatic.com/images/branding/googleg_gradient/1x/googleg_gradient_standard_192dp.png
+  Terms: Google G served by Google, reduced to 96px. Trademark of Google LLC; Google does not grant a general licence, so it is shown only to name the company.
+
+Cursor
+  Source: https://cursor.com/brand
+  Terms: 2D cube, light and dark, from the official brand assets, unmodified. The page offers the files for representing Cursor; trademark of Anysphere.
+
+GitHub
+  Source: https://brand.github.com/foundations/logo
+  Terms: Invertocat, black and white, from GitHub_Logos.zip, unmodified. Do not recolour, imply affiliation or use as your own logo. GitHub states that other use needs its written permission.
+
+Vercel
+  Source: https://vercel.com/geist/brands
+  Terms: May be used to truthfully describe Vercel products. Do not modify, imply endorsement or show more prominently than your own mark.
+
+OpenAI
+  Source: https://openai.com/brand/
+  Terms: Blossom, black and white, from OpenAI-logos.zip, unmodified. The clear space in the file must stay. Use only where it relates to OpenAI services, with no implied endorsement.
+
+Notion
+  Source: https://www.notion.com/front-static/shared/logos/block-sticker-v3.svg
+  Terms: Icon from notion.com, unmodified. Its brand page needs a sign-in, so the written terms were not read. Trademark of Notion Labs.
+
+X
+  Source: https://x.com/
+  Terms: Icon from x.com. The dark version is the same path in white. The brand toolkit page blocked the request, so its written terms were not read. Trademark of X Corp.
+
+Three.js
+  Source: https://threejs.org/files/icon.svg
+  Terms: From the three.js project, MIT licence. The dark version is the same path in white.
+
+Obsidian
+  Source: https://obsidian.md/brand
+  Terms: Site icon, unmodified. Do not edit or recolour. Obsidian asks people to contact it before commercial use of its assets.
+
+LangChain
+  Source: https://www.langchain.com/
+  Terms: Site icon, reduced to 96px. No published terms found. Trademark of LangChain, Inc.
+
+Y Combinator
+  Source: https://www.ycombinator.com/press
+  Terms: Site icon, reduced to 96px. No published terms found. Trademark of Y Combinator.
+
+TRENDING REPOSITORY OWNERS
+
+Profile pictures and project logos, as published by each owner.
+
+Ampup AI: https://github.com/A79-ai
+Affaan Mustafa: https://github.com/affaan-m
+Anomaly: https://github.com/anomalyco
+Anthropic: https://github.com/anthropics
+Dietrich Gebert: https://github.com/DietrichGebert
+Bret Taylor: https://github.com/finiteloop
+Garry Tan: https://github.com/garrytan
+Hoang Nguyen: https://github.com/HoangNguyen0403
+Langfuse: https://github.com/langfuse
+mocasus: https://github.com/mocasus
+morluto: https://github.com/morluto
+n8n: https://github.com/n8n-io
+NB-Corp: https://raw.githubusercontent.com/NB-Corp/gpt-with-taste/HEAD/assets/logo.svg
+Next Level Builder: https://github.com/nextlevelbuilder
+Nightly Labs: https://github.com/nightly-labs
+Nous Research: https://github.com/NousResearch
+Paperclip: https://github.com/paperclipai
+Paul Bakaus: https://github.com/pbakaus
+nikita kryzhanouski: https://github.com/riseandignite
+Sip Your Drink: https://github.com/sipyourdrink-ltd
+Snaplii: https://github.com/Snaplii-Inc
+Stably: https://github.com/stablyai
+Vercel Labs: https://github.com/vercel-labs
+Seth Hobson: https://github.com/wshobson
+YourAppSpace: https://yourappspace.com/your-app-assets/icons/apple-touch-icon.png
+
+CREATOR PORTRAITS
+
+Each picture comes from the profile the creator or team runs on X or GitHub.
+Rights stay with the people shown and the photographers.

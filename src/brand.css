@@ -1,0 +1,163 @@
+.brand-lede {
+  max-width: 34em;
+  margin-top: 14px;
+  font: 19px/1.55 var(--book);
+  color: var(--muted);
+}
+.brand .assets a[data-asset] {
+  align-content: space-between;
+}
+.brand .assets [data-asset='og-card'] img {
+  outline: 1px solid var(--line);
+}
+.brand-use {
+  display: grid;
+  gap: 18px;
+  margin: 26px 0;
+}
+.brand-use figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 18px;
+  margin: 0;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.brand-use figcaption {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.brand-use figcaption b {
+  display: block;
+  font-weight: 550;
+  color: var(--ink);
+}
+/* The logo file already carries its clear space, so its own edge is the boundary to show. */
+.brand-space {
+  position: relative;
+  place-self: center;
+  width: min(100%, 402px);
+  aspect-ratio: 268.08 / 72;
+  outline: 1px dashed var(--accent);
+  background: var(--tint);
+}
+.brand-space::after {
+  content: '';
+  position: absolute;
+  inset: 16.667% 4.476%;
+  background: var(--surface);
+}
+.brand-space img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+}
+.brand-sizes {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: center;
+}
+.brand-sizes span {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.brand-rules {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.brand-rules figure {
+  grid-template-rows: auto 1fr;
+}
+.brand-rules .art {
+  display: grid;
+  place-items: center;
+  height: 104px;
+}
+.brand-rules img {
+  height: 64px;
+  width: 64px;
+}
+.brand-rules .stretch {
+  transform: scale(1.55, 0.8);
+}
+.brand-rules .recolour {
+  filter: hue-rotate(150deg) saturate(1.6);
+}
+.brand-rules .frame {
+  box-sizing: content-box;
+  padding: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 18px;
+}
+.brand-rules svg {
+  display: inline;
+  width: 15px;
+  height: 15px;
+  margin: -3px 5px 0 0;
+  vertical-align: middle;
+}
+.brand-rules .no svg {
+  color: var(--accent);
+}
+.brand-rules .yes svg {
+  color: var(--good);
+}
+.brand-files {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+}
+.brand-files a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.brand-files small {
+  margin-left: auto;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.brand-files svg {
+  width: 17px;
+  height: 17px;
+}
+@media (min-width: 701px) {
+  .brand-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brand-rules {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .brand-use figure {
+    padding: 16px;
+  }
+}
+
+.mark-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 1px 22px;
+  margin: 22px 0 10px;
+}
+.mark-sources a, .mark-notices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  font: 500 14px/1.4 var(--ui);
+}
+.mark-sources a { border-top: 1px solid var(--line); }
+.mark-sources svg { margin-left: auto; color: var(--muted); }
+.mark-sources a:is(:hover, :focus-visible) svg { color: var(--accent); }
+.mark-notices { width: fit-content; color: var(--accent); }

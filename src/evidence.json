@@ -1,0 +1,16 @@
+{
+  "built/explain.commuter.it.md": "8a70974169fe9fd3171b488609a59340d36ce3c4d4c71ca81e6da9c7964051e6",
+  "built/grade.md": "1b3f595d7f1ffda9e5af533f3599935a4dce55dc549a265709d020901f4d92ad",
+  "built/onboard.repository.md": "69bfe7b2006cc648712fa7bc201e022771b292581b73a37a237fff7a9ebe7347",
+  "built/quiz.upskill.md": "0db9d1be797294e7fbac2127ba4f9192b632d5a10eb32178174de49c80b2ad1a",
+  "built/rubric.md": "775840c14dd1d53e290823246dd4cad47a1693f708ad4fc66ffbfd9bcc9522f6",
+  "tests/pattern.explain/runs/v0.4.0/head-grading.md": "424b95e8588694cae9590ac8abedc8efa93bff58b0adb2750dc079bd27ad3707",
+  "tests/pattern.explain/runs/v0.4.0/prompt.md": "0c6dcce7a36d4a30211031fb9f1e25e6173169483dfbb5d6b35516c0b54c97a8",
+  "tests/pattern.explain/runs/v0.4.2-gpt-6.2-sol/comparison.md": "e16e66dfeca0b53770e45f5b3229e99b0b7a597cb2cbc09a815b3979fc0b3d62",
+  "tests/pattern.grade/runs/v0.3.0/head-grading.md": "0ae0a9daa6451ad12c04def412c6549725b9512d4d65af337b130202d1c7134d",
+  "tests/pattern.onboard/runs/v0.2.1-resume-smoke/README.md": "8996709ffe7059a96edcba2d2614721ae0c1c1239031382629d40f273480de69",
+  "tests/pattern.quiz/runs/v0.2.0-gemini-4-neon/scores.md": "18c6d1eb1bb234a45f588cffeaa7c04c16a48abb581bc3937d08c2b7c00feecc",
+  "tests/pattern.quiz/runs/v0.2.0/scores.md": "ba0d565ad2be971dedda9c164ec50e99a14aeff73b3e5072409917d7c37c6043",
+  "tests/pattern.rubric/runs/v0.2.0-gpt-6.2-sol/evaluation.md": "432731fb646e1360e59f6f68661632b9cd027c6b78562c802a5a7d47c9226515",
+  "tracker/arena.json": "6d8bb713d40c609deed3a320e5a6004cc6859bae125c530fa628f660ff49f2ea"
+}

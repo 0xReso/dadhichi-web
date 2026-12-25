@@ -1,0 +1,31 @@
+{
+  "https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/notion-research-documentation/SKILL.md": [
+    "reference/citations.md",
+    "reference/format-selection-guide.md"
+  ],
+  "https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/notion-spec-to-implementation/SKILL.md": [
+    "reference/milestone-summary-template.md",
+    "reference/progress-tracking.md",
+    "reference/progress-update-template.md",
+    "reference/quick-implementation-plan.md",
+    "reference/spec-parsing.md",
+    "reference/standard-implementation-plan.md",
+    "reference/task-creation-template.md",
+    "reference/task-creation.md"
+  ],
+  "https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/notion-meeting-intelligence/SKILL.md": [
+    "reference/template-selection-guide.md"
+  ],
+  "https://github.com/coreyhaines31/marketingskills/blob/913b9028f33948979784d5fe012f604d42eb9b7c/skills/customer-research/SKILL.md": [
+    "references/interviews-and-surveys.md",
+    "references/source-guides.md"
+  ],
+  "https://github.com/alirezarezvani/claude-skills/blob/40b19f35dbeb989f87fae219f700cbc7af635a61/product-team/skills/competitive-teardown/SKILL.md": [
+    "references/analysis-templates.md",
+    "references/data-collection-guide.md"
+  ],
+  "https://github.com/alirezarezvani/claude-skills/blob/40b19f35dbeb989f87fae219f700cbc7af635a61/product-team/skills/experiment-designer/SKILL.md": [
+    "references/experiment-playbook.md",
+    "references/statistics-reference.md"
+  ]
+}

@@ -1,0 +1,409 @@
+@media (max-width: 1060px) {
+  .header {
+    padding-inline: 18px;
+    gap: 8px;
+  }
+  .header nav a {
+    padding-inline: 11px;
+  }
+  .utilities {
+    gap: 0;
+  }
+  .search-trigger span,
+  .utilities kbd {
+    display: none;
+  }
+  .studio:not(.radar) {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .open-rail {
+    display: inline-flex;
+  }
+  .rail {
+    display: none;
+  }
+  .show-rail .rail {
+    display: flex;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 242px;
+    z-index: 8;
+    box-shadow: var(--raised);
+  }
+  .rail-shade {
+    position: absolute;
+    inset: 0;
+    background: #0004;
+    z-index: 7;
+  }
+  .studio.radar {
+    grid-template-columns: 328px minmax(0, 1fr);
+  }
+  .arena-inner {
+    padding: 22px;
+  }
+  .stage-controls {
+    gap: 2px;
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+  .stage-controls .btn {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .study-layout {
+    grid-template-columns: 242px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .steps > div {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .steps p {
+    margin: 0;
+  }
+}
+@media (max-width: 860px) {
+  :root {
+    --head: 98px;
+  }
+  .header {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 51px 39px;
+    gap: 0;
+  }
+  .header nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .header nav a {
+    font-size: 13px;
+    flex: 1;
+    text-align: center;
+    max-width: 110px;
+    padding: 7px 8px;
+  }
+  .filters button {
+    font-size: 12px;
+    padding-inline: 11px;
+  }
+  .dock .copy-dock span:last-child,
+  .dock kbd {
+    display: none;
+  }
+  .front {
+    --card: 27vw;
+  }
+  .cover-meta {
+    font-size: max(0.77em, 8px);
+  }
+  .doors {
+    grid-template-columns: 1fr;
+  }
+  .studio,
+  .studio:not(.radar),
+  .studio.radar {
+    display: flex;
+    flex-direction: column;
+  }
+  .studio .index,
+  .studio .reader,
+  .studio .collection {
+    flex: 1;
+    border: none;
+  }
+  .studio:not(.arena):not(.show-reader) > :is(.reader, .collection, .empty),
+  .show-reader .index {
+    display: none;
+  }
+  .back-index {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .studio.arena {
+    height: auto;
+  }
+  .bench-list {
+    display: flex;
+    overflow: auto;
+    padding: 12px 16px;
+  }
+  .bench-list .index-row {
+    min-width: 240px;
+    max-width: 240px;
+    border: 1px solid var(--line);
+    margin-right: 8px;
+  }
+  .benchmarks {
+    border-bottom: 1px solid var(--line);
+  }
+  .principles,
+  .assets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .study-layout {
+    display: block;
+  }
+  .study-layout nav {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 14px;
+  }
+  .study-layout nav button {
+    min-width: 238px;
+  }
+}
+@media (max-width: 700px) {
+  .header {
+    padding-inline: 12px;
+  }
+  .logo {
+    font-size: 20.75px;
+    gap: 6px;
+  }
+  .logo img {
+    width: 27px;
+  }
+  .utilities .vr {
+    margin-inline: 2px;
+  }
+  .utilities .icon,
+  .utilities .search-trigger {
+    width: 34px;
+  }
+  .header nav {
+    overflow: auto;
+    scrollbar-width: none;
+    justify-content: safe center;
+    gap: 1px;
+  }
+  .header nav a {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .front {
+    --card: min(70vw, 35vh, 308px);
+    padding: 37px 0 46px;
+  }
+  .front h2 {
+    font-size: clamp(46px, 14vw, 66px);
+  }
+  .desk-stats {
+    font-size: 11px;
+    max-width: 335px;
+    margin: 5px 0 17px;
+    gap: 3px 0;
+  }
+  .desk-stats span + span:before {
+    margin: 0 6px;
+  }
+  .filters {
+    width: 100%;
+    padding-inline: 14px;
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  .fan {
+    height: calc(var(--card) * 1.27 + 48px);
+    margin-top: 26px;
+  }
+  .cover-text span {
+    font-size: 1.09em;
+  }
+  .dock {
+    border-radius: 24px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 1px;
+    padding: 7px;
+  }
+  .dock .counter {
+    grid-column: 1;
+    justify-content: space-around;
+  }
+  .dock .vr {
+    display: none;
+  }
+  .dock .primary {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin-top: 4px;
+  }
+  .dock .btn,
+  .dock .icon {
+    padding-inline: 10px;
+    min-height: 39px;
+  }
+  .shelves {
+    padding-top: 10px;
+  }
+  .section-title h2,
+  .pages h2 {
+    font-size: 28px;
+  }
+  .section-title a {
+    font-size: 11px;
+  }
+  .shelves footer {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .shelves footer span {
+    width: 100%;
+  }
+  .comfort {
+    width: min(355px, 94vw);
+    justify-content: center;
+    flex-wrap: wrap;
+    bottom: 12px;
+    border-radius: 26px;
+  }
+  .comfort .vr,
+  .comfort kbd {
+    display: none;
+  }
+  .comfort .tones {
+    padding: 0 4px;
+  }
+  .comfort .icon {
+    width: 29px;
+  }
+  .comfort select {
+    padding-inline: 2px;
+  }
+  .focus-paper .paper {
+    padding-top: 35px;
+  }
+  .stage-id {
+    left: 12px;
+    font-size: 9px;
+  }
+  .stage .hint {
+    display: none;
+  }
+  .arena-inner {
+    padding: 18px 14px 48px;
+  }
+  .criteria,
+  .choices,
+  .forge-checks,
+  .principles,
+  .assets {
+    grid-template-columns: 1fr;
+  }
+  .stage-controls input {
+    width: 65px;
+  }
+  .stage-controls .btn {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .stage-controls .btn .lucide {
+    display: none;
+  }
+  .pages {
+    padding-top: 32px;
+  }
+  .page-intro .print {
+    display: none;
+  }
+  .study {
+    padding: 18px;
+  }
+  .study .collection-rows button {
+    padding-inline: 0;
+  }
+  .study .collection-rows .grade {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .header nav a { font-size: 11px; padding-inline: 2px; }
+  .creators-title h2 { font-size: 23px; }
+  .creators-title { gap: 6px; }
+  .creators-title .icon { width: 29px; }
+  .utilities .icon,
+  .utilities .search-trigger {
+    width: 30px;
+  }
+  .utilities .vr,
+  .section-title > .eyebrow {
+    display: none;
+  }
+  .dock .peek-btn span {
+    display: none;
+  }
+  .desk-stats {
+    max-width: 250px;
+  }
+  .logo {
+    font-size: 18.6px;
+  }
+}
+@media (max-width: 700px) {
+  .desk-stats {
+    max-width: 208px;
+  }
+  .desk-stats span:nth-child(3):before {
+    display: none;
+  }
+  .focus-paper .reading-scroll {
+    mask-image: linear-gradient(#000 calc(100% - 160px), transparent calc(100% - 100px));
+  }
+  .focus-paper .paper {
+    padding-bottom: 195px;
+  }
+}
+@media (max-width: 860px) {
+  /* Phones have no Space, slash or F key to press. */
+  .index kbd,
+  .arena-inner kbd {
+    display: none;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  /* Reach 44px without moving anything the layout check measures. */
+  .utilities :is(.icon, .search-trigger)::after,
+  .index :is(.icon, footer .btn)::after,
+  :is(.radar-types button, .destinations > *)::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
+  }
+  .index .radar-types button::after,
+  .benchmarks .radar-types button::after {
+    inset: -8px 0;
+  }
+  .index .radar-types button {
+    padding-inline: 9px;
+  }
+  .radar-types button,
+  .destinations > * {
+    position: relative;
+  }
+  .sort select {
+    min-height: 44px;
+    margin-block: -6px;
+  }
+}
+@media (pointer: coarse) {
+  /* Safari zooms the page when a focused field is smaller than this. */
+  .search input[type='text'] {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .pick .destinations .app-mark {
+    display: none;
+  }
+}

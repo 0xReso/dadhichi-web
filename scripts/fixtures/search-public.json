@@ -1,0 +1,28 @@
+{
+  "_comment": "Short task searches used while tuning search for the filtered public catalog on 25 December 2026. Any listed entry counts.",
+  "queries": [
+    ["review a pull request", ["noisy-reviews", "mattpocockuk-two-axis-review", "josevalim-adversarial-review"]],
+    ["my agent keeps breaking tests", ["weak-tests", "pauly-ant-test-loop", "guesswork-debugging"]],
+    ["write a spec before coding", ["addyosmani-spec-driven-development", "github-create-specification", "mattpocockuk-to-spec"]],
+    ["summarize meeting notes", ["dmaniloff-minutes", "notion-notion-meeting-intelligence"]],
+    ["turn a meeting into minutes", ["dmaniloff-minutes"]],
+    ["improve landing page copy", ["coreyhaines31-copy-editing"]],
+    ["grade llm output", ["grading-reliability", "anthropic-grader-agent", "dadhichi-grade"]],
+    ["translate a document", ["andrewyng-translation-critique"]],
+    ["fix failing CI", ["openai-gh-fix-ci", "steipete-fix-ci"]],
+    ["agent forgets context between sessions", ["stale-session", "jsham042-handoff-checklist"]],
+    ["write a commit message", ["mitchellh-commit-behavior", "release-notes"]],
+    ["interview customers", ["coreyhaines31-customer-research"]],
+    ["price my product", ["coreyhaines31-pricing"]],
+    ["write sql", ["scott-martens-sql", "maheshmurag-schema-query"]],
+    ["animate a button", ["emilkowalski_-animate", "pbakaus-animate"]],
+    ["route support tickets", ["doylegarvan-support-ticket", "ilanbigio-support-routing"]],
+    ["find a free slot in my calendar", ["omar-v2-find-time"]],
+    ["check if a claim is true", ["danielmiessler-analyze-claims", "echoed-sources"]],
+    ["write a readme", ["github-create-readme"]],
+    ["learn a new topic", ["dadhichi-quiz.upskill", "dadhichi-explain.commuter.it", "dexhorthy-show-me"]],
+    ["refactor messy code", ["garrytan-simplification-review", "mattpocockuk-codebase-design", "poteto-laziness-protocol"]],
+    ["plan a feature", ["competing-solutions", "obra-writing-plans", "feature-bloat-fuzzy-scope"]]
+  ],
+  "offTopic": ["chicken curry recipe", "weather in tokyo tomorrow"]
+}

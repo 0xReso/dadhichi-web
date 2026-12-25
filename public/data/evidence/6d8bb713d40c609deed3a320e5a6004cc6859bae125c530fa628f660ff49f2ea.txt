@@ -1,0 +1,404 @@
+{
+  "benchmarks": [
+    {
+      "id": "arena-3d-alpine-glider",
+      "title": "3D Procedural Alpine Glider",
+      "category": "3D Game",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Frontier",
+      "stressTests": [
+        "Aerodynamics",
+        "FBM terrain",
+        "Chase camera",
+        "WebAudio wind"
+      ],
+      "tagline": "Ride moving thermals through three passes and land a powerless glider.",
+      "whatBreaksOnWeakModels": [
+        "Pitch reverses during a bank.",
+        "Lift stays constant through a stall.",
+        "A separate height function lets the wings clip a ridge."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Bank through a turn and switch views without changing course.",
+        "Pull into a stall, lower the nose and recover airspeed.",
+        "Circle in a thermal and gain altitude. Clip a wing and restart.",
+        "Target 60 fps with terrain, fog and cockpit instruments active."
+      ],
+      "prompt": "Build a playable alpine soaring challenge called Last Light. Spawn a long-winged ivory sailplane 350 metres above a valley at 32 m/s. Fly through three numbered vermilion hoops in order and touch down on a striped meadow before dusk. Frame the first hoop and a climb route in the opening shot.\n\nStream seeded terrain tiles with shared border samples. Combine five octaves of ridged FBM with a winding valley floor and flatten the landing strip. Use slope and elevation to separate slate cliffs, spruce terraces and sunlit snow. Fade distant peaks into lavender haze. Cast the glider’s moving shadow onto the actual slope.\n\nIntegrate at 120 Hz in metres with Y up. Rotate a normalized body quaternion using damped roll, pitch and yaw rates. Compute air velocity relative to wind, including windward slope lift and three drifting Gaussian thermal columns marked by circling motes. Derive signed angle of attack in body space. Scale lift and drag by dynamic pressure and wing area. Tilt lift with the wing, oppose airflow-relative travel with drag and include induced drag. Beyond 15 degrees lose lift progressively, buffet and drop the nose. Allow recovery without adding thrust.\n\nUse left/right arrows to bank, down to pull up, up to dive, Q/E for rudder and C for cockpit or damped chase view. Show an artificial horizon, airspeed, climb rate, ground clearance and next gate bearing. Start filtered WebAudio wind on interaction and modulate it with airspeed. M mutes.\n\nSweep the nose and both tips against rendered terrain triangles each tick. Require a meadow landing below 2 m/s sink and 8 degrees bank. Show the impact reason otherwise. R restores the same launch, instruments and wind phase without stacking audio nodes.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-tesseract-physics",
+      "title": "Rotating 4D→3D Tesseract Multi-Ball Physics Cage",
+      "category": "Physics",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Brutal",
+      "stressTests": [
+        "4D rotations",
+        "Convex hulls",
+        "Continuous collision detection",
+        "Moving boundaries"
+      ],
+      "tagline": "Keep twelve elastic spheres inside the changing shadow of a rotating hypercube.",
+      "whatBreaksOnWeakModels": [
+        "Hidden edges become phantom walls.",
+        "Frozen wall normals inject energy into resting contacts.",
+        "Fast balls tunnel through a narrowing corner."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Count 16 vertices, 32 edges and 12 spheres in inspection mode.",
+        "At maximum rotation and gravity, run for 60 seconds without an escape.",
+        "Freeze rotation and gravity and verify elastic energy drift below 0.5% over 30 seconds."
+      ],
+      "prompt": "Make a spatial mechanics exhibit named Fourth Room. Suspend a luminous wireframe tesseract above a matte black plinth. Give twelve equal-mass enamel spheres distinct warm hues, sharp contact flashes and short additive trails that fade by simulation age. Make the true enclosing surface legible with faint cyan facets.\n\nGenerate all 16 sign combinations of four coordinates at ±3 and connect vertices differing in exactly one sign. Apply independent XW, YW and XZ rotations at unequal rates before orthographically dropping W. Use the convex hull of these projected points as the solid 3D container. Interior projected edges are visual guides only. Derive supporting planes from pairs of projected basis generators, skipping degenerate crosses and merging coincident planes. Orient normals consistently about the origin.\n\nSeed twelve disjoint spheres of radius 0.24. Step world gravity at 120 Hz with a bounded accumulator. For each interval find earliest contact, accounting for sphere radius and changing hull geometry. Use conservative advancement with a bound on vertex motion, refine impact time, resolve contact and integrate the remainder. Solve sphere pairs by swept relative motion. Handle simultaneous corner contacts iteratively and subdivide unresolved time instead of skipping it.\n\nCompute wall normal velocity from the moving signed plane distance at the contact point. Reflect only approaching relative normal velocity with restitution one. Preserve tangential speed. Split pair impulses by inverse mass and separate numerical overlaps without adding bounce.\n\nDrag to orbit independently of the cage. Provide rotation speed from zero to 2 radians per second, downward gravity from zero to 20, pause, single tick and seeded reset. Show maximum boundary violation, kinetic energy and contact count. Include a fast diagonal launch test and a stationary zero-gravity conservation test. Clear trails on reset.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-marble-labyrinth",
+      "title": "Porcelain & Brass 3D Tilt Marble Labyrinth",
+      "category": "3D Game",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Standard",
+      "stressTests": [
+        "Rolling contact",
+        "Board transforms",
+        "Swept collisions",
+        "PBR materials"
+      ],
+      "tagline": "Thread a steel marble through three hand-built porcelain mazes on a tilting tray.",
+      "whatBreaksOnWeakModels": [
+        "Gravity follows the camera.",
+        "The ball skates or spins while stationary.",
+        "Painted holes leave the marble floating above a solid floor."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Finish all three layouts in sequence.",
+        "Reverse tilt against a rail and see a clean release.",
+        "Drop through a hole and restart with the correct level and clock."
+      ],
+      "prompt": "Create a tabletop skill game called Kiln Run. A polished steel marble must reach a recessed jade cup on each of three ceramic trays. Open with a high three-quarter view, a narrow cast shadow under the tray and a reflection of the brass rails on the ball. Use warm white glaze, etched route numbers, vermilion hole rims and physically based brushed metal with a procedural studio environment.\n\nHand-author three distinct layouts on a 30 by 22 centimetre board. Store rail endpoints, radii, holes, spawn and cup in board coordinates. Begin with two alternating hairpins, follow with a diagonal chicane across a field of holes, then build a spiral with a tempting dead end and a narrow final bridge. Leave a continuous safe route wider than the 1.6 centimetre marble. Cut real openings through the floor and model dark inner sleeves.\n\nDrag from the tray centre or hold arrows to tilt up to nine degrees on either axis. Ease back toward level on release. Keep screen directions intuitive from the fixed camera. Transform gravity into the tray frame, use five sevenths of its tangential acceleration for a solid rolling sphere, and apply speed-dependent resistance with a small rest threshold. Derive visible rotation from actual displacement and radius.\n\nAt 120 Hz sweep the ball against rail segments expanded by its radius, including round ends. Resolve earliest impacts with partial restitution, preserve sliding and consume remaining time. Use the same geometry for collision and rendering. Once unsupported, animate a real downward fall through the opening before respawning.\n\nStart timing on first tilt. Add two seconds per fall, show splits and require a slow half-second settle in the cup. P pauses, R retries the tray and Shift+R clears the run. Stop the clock at completion.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-raymarched-shader",
+      "title": "WebGL2 Raymarched SDF Studio",
+      "category": "Shader Art",
+      "engine": "Raw WebGL2 + GLSL (single HTML)",
+      "difficulty": "Brutal",
+      "stressTests": [
+        "Signed distance fields",
+        "Smooth CSG",
+        "Secondary rays",
+        "GPU timing"
+      ],
+      "tagline": "Carve and recombine a moving sculpture while inspecting every ray-marching step.",
+      "whatBreaksOnWeakModels": [
+        "Inside surfaces vanish during subtraction.",
+        "Shadow rays immediately hit their own surface.",
+        "Highlights stick to the screen as the camera moves."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Orbit through a cutout and inspect the inner material.",
+        "Sweep all parameters to both limits without holes or flashing.",
+        "Compare beauty, normal and step-count views while FPS updates."
+      ],
+      "prompt": "Build a live shader studio called Bore. Draw one fullscreen triangle from gl_VertexID. Put all scene geometry, lighting and imaging in a pure GLSL fragment shader. JavaScript may only manage the context, uniforms, input, timing and interface. No meshes, rasterized depth tricks or sampled environment maps.\n\nFrame a bone-white rounded cube suspended inside a rotating copper torus. Morph the cube toward a sphere, smoothly union a satellite lobe and subtract three orthogonal cylindrical bores. Give the cut surfaces a deep blue lining. Carry material weights through smooth CSG so seams move with the geometry. Rest the assembly above a dark scored floor with a broad rectangular light reflected in it.\n\nConstruct aspect-correct rays from an orbit basis in world space. Bound the sculpture before sphere tracing, treat the floor separately and cap primary steps at 128. Use conservative travel under deformation, a distance-scaled hit tolerance and central differences for normals. Reject misses explicitly. Guard zero smoothing and grazing denominators. Offset secondary rays along the appropriate normal to avoid self-shadowing.\n\nCalculate soft penumbrae from distance along the light ray, ambient occlusion from five weighted normal samples and Schlick Fresnel for one bounded reflection bounce. Let misses see a procedural studio gradient. Shade in linear light, compress highlights and encode for display once.\n\nDrag to orbit, wheel to dolly and double-click to restore framing. Expose live sliders for morph, bore radius, blend width, emitter size and roughness with numeric values. Space freezes sculpture time while the camera remains live. Cycle beauty, normals and march-cost heatmap with D. Display rolling FPS, drawing-buffer size and a resolution selector. Recompute pixel uniforms after every resize. Keep controls readable on a narrow window.\n\nReturn only one complete HTML document, starting with the doctype. Use native WebGL2 and inline GLSL ES 3.00 with no dependencies. Show shader compilation and linking failures in a readable panel. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-voxel-drone",
+      "title": "Procedural 3D Voxel City Drone Explorer",
+      "category": "Interactive World",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Frontier",
+      "stressTests": [
+        "Instanced geometry",
+        "Volumetric fog",
+        "Flight dynamics",
+        "Spatial indexing"
+      ],
+      "tagline": "Skim a seeded skyline from noon to midnight and locate five rooftop beacons.",
+      "whatBreaksOnWeakModels": [
+        "Chunk recycling changes previously visited streets.",
+        "Radar rotates opposite to yaw.",
+        "Diagonal flight slips through a building corner."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Revisit the same seeded block after crossing four chunk boundaries.",
+        "Fly at full speed into a corner and slide without clipping.",
+        "Observe continuous sky, window and fog changes through midnight."
+      ],
+      "prompt": "Build a free-flight city survey called Night Census. Start a compact drone above a canal with the first of five rooftop beacons in sight. Hover within six metres of each beacon for one continuous second to record it. Show progress, altitude above the nearest surface and distance to the closest unvisited roof.\n\nGenerate a deterministic voxel city from signed integer block coordinates and one visible seed. Reserve a canal, bridges and a regular street grid before subdividing lots. Stack setbacks, mechanical penthouses and antennae into recognizable districts. Batch repeated boxes with InstancedMesh per chunk, vary facade colours per instance and derive lit window patterns procedurally. Stream a bounded neighbourhood, keep landmark coordinates persistent and release obsolete GPU resources. Avoid gaps at negative coordinates.\n\nRun a four-minute sky cycle through pale noon, apricot sunset, indigo night and cool dawn. Link sun direction, building exposure and window occupancy continuously. Integrate low-density volumetric haze along view rays up to scene depth with a short jittered sampling loop. Let elevated towers emerge above the fog. Provide a quality switch that reduces samples and pixel ratio.\n\nClick to capture mouse look, Escape to release and drag to look when capture is unavailable. Use WASD for horizontal thrust relative to yaw, Space and Shift for ascent and descent, and F to brake. Integrate acceleration and exponential damping at a fixed timestep. Bank the visible drone and horizon gently under lateral thrust without feeding that roll back into steering.\n\nQuery nearby building bounds before movement. Sweep a sphere against expanded boxes, slow before impact and project remaining travel onto the contact plane. Include roofs and bridge decks. Draw a heading-up minimap using the same world transforms, with north, streets, beacon states and altitude differences. R returns to launch without erasing discoveries.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-watch-escapement",
+      "title": "3D Mechanical Swiss Watch Escapement",
+      "category": "Mechanical Simulation",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Brutal",
+      "stressTests": [
+        "Involute geometry",
+        "Gear ratios",
+        "Intermittent motion",
+        "Audio synchronization"
+      ],
+      "tagline": "Inspect a Swiss lever escapement tooth by tooth, from the drive train to the hairspring.",
+      "whatBreaksOnWeakModels": [
+        "Teeth overlap because centre spacing ignores pitch radii.",
+        "The escape wheel spins continuously through lock.",
+        "Ticks continue while paused or duplicate on restart."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Inspect both gear meshes through a full drive revolution.",
+        "Step through alternating pallet releases and count 30 beats per escape revolution.",
+        "Explode and reassemble mid-beat without losing phase."
+      ],
+      "prompt": "Construct a working cutaway of a Swiss lever watch escapement called Interval. Frame the balance, jewelled fork and escape wheel closely above a satin nickel plate. Use a dark backdrop, radial brushing on brass wheels, blued screws with real slots, ruby bearings and narrow highlights along bevels. Provide an overhead orthographic inspection view alongside the default orbit camera.\n\nBuild an external spur train with 60 teeth driving 20, then a coaxial 48 driving 24 on the escape arbor. Use module 0.18 mm and a 20 degree pressure angle. Generate each flank by sampling the involute from the base circle to the addendum, trim to the root where necessary, mirror about tooth centre and join with tip arcs and root transitions. Set pitch radius to module times tooth count divided by two. Space centres by summed pitch radii. Phase a tooth against a gap and separate the two mesh planes axially. Drive all angles from the common train state with exact signed ratios.\n\nModel a separate 15-tooth escape wheel with asymmetric locking and impulse faces. At four complete balance oscillations per second, release one half tooth pitch per beat. Alternate entry and exit stones. Show lock, roller jewel engagement, unlock, impulse and drop as distinct contact events. Hold the train still between releases. Couple fork travel to the roller during engagement and return energy to a damped torsional balance. Wind a continuous spiral hairspring between a moving collet and fixed outer stud.\n\nSchedule a short alternating WebAudio tick and tock from those events after Start. Provide mute, pause, step to next event and slow motion down to one sixteenth speed. Drag to orbit and wheel to zoom. An exploded-view slider separates axial layers without changing simulation coordinates. Display beat count, lock state and arbor angles. Toggle pitch circles and contact markers to expose slipping or intersecting teeth.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-trench-runner",
+      "title": "Synthwave 3D Trench Runner Arcade Game",
+      "category": "3D Game",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Standard",
+      "stressTests": [
+        "Reachability",
+        "Swept gate tests",
+        "Object pooling",
+        "WebAudio sequencing"
+      ],
+      "tagline": "Bank through split-second neon gates and keep a clean centreline streak alive.",
+      "whatBreaksOnWeakModels": [
+        "Random gates demand impossible lateral travel.",
+        "Roll grants invisible invulnerability.",
+        "Each retry adds another bassline and animation loop."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Replay the same seed and see the same first ten gates.",
+        "Roll through a narrow slit and collide upright on the same line.",
+        "Retry five times with one soundtrack and stable object counts.",
+        "Target 60 fps at 1080p during a long run."
+      ],
+      "prompt": "Make an immediately playable arcade game called Afterimage Express. Pilot a wide, paper-thin courier craft down an endless sunken transit line. Open on a magenta sun cut by horizontal stripes, distant stepped towers and cobalt concrete walls lit by amber service lamps. Use converging rails, reflected light strips and restrained bloom to communicate speed. Keep the next safe opening unmistakable against the skyline.\n\nGenerate reusable track sections from a seeded random stream. Alternate offset rectangular gates, paired openings and vertical slits requiring a roll. Increase forward speed from 24 to 72 metres per second over 90 seconds. Propagate a reachable set of lateral positions and roll windows from one gate to the next using actual acceleration limits and cooldown. Reject impossible patterns. Show each required manoeuvre at least 1.5 seconds ahead, even near top speed.\n\nUse arrows or WASD for damped horizontal and vertical steering. Q and E trigger opposite barrel rolls lasting 0.6 seconds with a visible readiness indicator. Keep the chase camera mostly level. Test the oriented wing and fuselage volumes throughout each gate’s depth using swept motion and angular subdivision. A roll changes silhouette and never disables collision.\n\nAward distance points and a rising multiplier up to eight for consecutive centre passes. Mark the scoring plane visibly, count it once and break the streak on an off-centre pass. On impact burst pooled fragments from the contact point, briefly slow time and show distance, best streak and seed. Enter starts or instantly retries the same course. N selects a new seed.\n\nCompose a procedural WebAudio bass ostinato with filtered saw waves, syncopated percussion and distinct gate, roll and crash sounds. Unlock on Start, mute with M and pause with P or focus loss. Recycle scenery, sounds and particles within fixed budgets. Target 60 fps with one animation loop across retries.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-orbital-sandbox",
+      "title": "3D N-Body Orbital Gravity Sandbox",
+      "category": "Scientific Simulation",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Frontier",
+      "stressTests": [
+        "Pairwise gravity",
+        "Symplectic integration",
+        "RK4",
+        "Momentum conservation"
+      ],
+      "tagline": "Launch inclined planets and compare orbital drift under two numerical integrators.",
+      "whatBreaksOnWeakModels": [
+        "RK4 stages mix old and new body positions.",
+        "Time warp increases the integration step until orbits explode.",
+        "Merging a tracked body strands the camera."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Run the circular binary for ten periods and inspect conservation errors.",
+        "Launch an inclined orbit and verify its path against the preview.",
+        "Merge unequal masses at high warp and follow the surviving body."
+      ],
+      "prompt": "Create a gravity laboratory called Common Centre. Open on a warm binary star system with a cool inclined planet, a faint reference grid and luminous trails tapering into darkness. Render true 3D positions, eclipse silhouettes and restrained stellar halos. Keep physical collision radii independent of decorative glow.\n\nUse dimensionless units with G equal to one. Accumulate equal and opposite pair forces for every live body, including the stars. Offer fixed-step symplectic velocity Verlet and classical fourth-order Runge–Kutta as separate selectable integrators. Evaluate each RK4 stage across the entire system simultaneously. Advance simulated time with an accumulator. Time warp from 0.25× to 64× changes step count only. Cap work per frame and report achieved warp when overloaded.\n\nInclude a reproducible calibration preset with two unit masses at x equal to plus and minus one, opposite tangential speeds of 0.5 and period 4π. Use at least 1000 steps per period. Plot relative energy drift, angular momentum drift and centre-of-mass displacement over ten orbits. Reset the baseline on edits or integrator changes.\n\nShift-click to place a new planet on the selected body’s orbital plane, then drag a labelled velocity arrow relative to that body. Adjust mass and plane inclination before release. Handle edge-on ray intersections explicitly. Preview the trajectory by advancing a copy of the live system. Keep actual Keplerian trails in fixed-size world-space buffers sampled by simulation time.\n\nDetect swept contacts between finite spheres, refine the first impact and advance the remaining interval after merging. Conserve total mass and linear momentum, place the survivor at the mass-weighted centre and add volumes. Record inelastic energy loss separately. Redirect camera selection to the survivor.\n\nDrag to orbit, wheel to zoom, click to follow, Space to pause and period to single-step. Include a clear-trails action and seeded reset.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-fluid-playground",
+      "title": "Real-Time Navier-Stokes Fluid & Smoke Canvas",
+      "category": "Fluid Simulation",
+      "engine": "Raw WebGL2 + GLSL (single HTML)",
+      "difficulty": "Brutal",
+      "stressTests": [
+        "Ping-pong framebuffers",
+        "Pressure projection",
+        "Vorticity confinement",
+        "Multi-touch input"
+      ],
+      "tagline": "Paint colliding smoke jets and measure how effectively the solver removes divergence.",
+      "whatBreaksOnWeakModels": [
+        "A pass samples its own render target.",
+        "Pressure gradients stretch on wide screens.",
+        "Two fingers draw a false stroke between unrelated points."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Drag two fingers in opposing arcs and see separate vortices.",
+        "Compare pre- and post-projection divergence for a seeded jet.",
+        "Resize to portrait and check round splats, boundaries and clear."
+      ],
+      "prompt": "Build a full-window interactive ink tank called Slipstream. Begin with two off-axis coloured jets curling around each other on a still field. Let the user stir them into fine smoke filaments. Provide Porcelain with vermilion and graphite on warm white, Thermal with a black-to-amber temperature ramp and Neon with cyan and violet on midnight blue. Recolour existing dye instantly by changing the display transfer function.\n\nImplement a two-dimensional incompressible Navier–Stokes solver entirely in WebGL2 fragment passes. Use separate floating-point ping-pong framebuffer pairs for velocity, pressure and dye plus divergence and curl targets. Probe float renderability and framebuffer completeness at startup. Use manual bilinear sampling when linear filtering is unavailable. Explain missing capabilities visibly. Never sample an attachment currently bound for drawing.\n\nUse square simulation cells with 192 along the short edge and a higher-resolution dye grid. Track texel sizes separately. Integrate at a bounded fixed timestep. Advect velocity by semi-Lagrangian backtracing, inject pointer impulses, compute scalar curl and apply vorticity confinement using a safely normalized gradient of curl magnitude. Compute divergence, solve pressure with 32 Jacobi iterations, subtract its gradient and advect dye with the projected field. Enforce zero normal flow and matching pressure boundaries. Apply exponential dissipation in simulated seconds.\n\nCapture pointers by ID and retain independent timestamps, positions and dye channels. Interpolate strokes between events, scale force by measured velocity and cap spikes after focus changes. Support simultaneous touches and release cancelled pointers. Prevent page scrolling only over the drawing surface.\n\nExpose radius, confinement, dissipation and pressure iteration sliders. Space pauses, C clears all fields and J repeats the opening jets. Offer velocity, curl and signed divergence views. Report RMS divergence before and after projection using occasional reduction passes. Preserve the field on resize by resampling and correcting velocity units. Release replaced textures and framebuffers.\n\nReturn only one complete HTML document, starting with the doctype. Use native WebGL2 and inline GLSL ES 3.00 with no dependencies. Show shader compilation and linking failures in a readable panel. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    },
+    {
+      "id": "arena-3d-kinetic-ribbon",
+      "title": "Generative 3D Kinetic Typography & Spring Mesh",
+      "category": "Motion Graphics",
+      "engine": "Three.js (single HTML)",
+      "difficulty": "Standard",
+      "stressTests": [
+        "Cloth constraints",
+        "Glyph extrusion",
+        "Surface frames",
+        "PNG capture"
+      ],
+      "tagline": "Send ripples through dimensional lettering and freeze the exact frame as a print.",
+      "whatBreaksOnWeakModels": [
+        "Letters float above the cloth during bends.",
+        "Counter shapes fill in or flip at steep angles.",
+        "The saved PNG is blank or captures a later frame."
+      ],
+      "passChecklist": [
+        "Open the single HTML file with no console errors.",
+        "Type BEND 808 and inspect openings, sidewalls and spacing.",
+        "Strike a corner repeatedly and watch the pinned edge settle.",
+        "Pause mid-wave and compare the exported PNG with the viewport."
+      ],
+      "prompt": "Make a kinetic poster instrument called Tension Type. Stretch a wide ivory ribbon diagonally across a cobalt cyclorama. Set the opening word UNDERTOW in raised vermilion capitals. Light it with a long soft key, a cool rim and a low fill that preserves dark contact shadows between type and cloth. Leave enough margin for the ribbon to swing without clipping the composition.\n\nBuild an indexed mesh of at least 96 by 24 cells. Pin the two short ends to visible brass rods. Integrate gravity, damping and spring motion at 120 Hz with structural, shear and bending constraints. Use several position-correction sweeps per tick, restore anchors exactly and recompute normals after deformation. Bound accumulated time after tab suspension. Render both sides and give the edge visible thickness.\n\nRaycast pointer movement against the deformed surface. Convert cursor velocity into a local impulse with smooth radial falloff. A click sends a travelling circular shockwave from the hit coordinates in material space. Let multiple waves overlap and decay. Drag with the secondary button to orbit, wheel to zoom and double-click the background to recenter.\n\nProvide an editable line of up to 16 uppercase letters, digits and spaces. Construct an original procedural block alphabet from filled cells, remove shared interior faces and extrude exposed edges. Preserve counters in B, O and 8. Subdivide wide faces and bind each glyph vertex to ribbon coordinates. Interpolate the current surface position and normal before applying extrusion depth. Keep spacing stable under bending and fit long lines automatically.\n\nExpose stiffness, damping, extrusion and wave strength. Space freezes motion outside the text field. R restores the cloth while retaining the copy. Save PNG must capture the current pose at twice the viewport’s CSS dimensions, excluding controls. Render synchronously at the export size without advancing time, restore the live viewport and release temporary resources.\n\nReturn only one complete HTML document, starting with the doctype. Use one pinned Three.js ES module from a public CDN as the only external request. Generate every asset in code. Inline all application code and CSS. Support direct opening in a current desktop browser, resize without stretching, and leave no placeholders, stubs or unfinished controls."
+    }
+  ],
+  "forge": {
+    "genres": [
+      {
+        "id": "arcade",
+        "label": "3D Arcade Game",
+        "desc": "Dodge gates on a course that gets faster.",
+        "coreSpec": "Build a playable chase-camera race through seeded gates. Generate a reachable route under actual steering limits, increase speed, score clean passes once and show the impact point on failure. Give the player one-key same-seed retries."
+      },
+      {
+        "id": "cage",
+        "label": "Physics Torture Cage",
+        "desc": "Stress moving walls with fast, elastic collisions.",
+        "coreSpec": "Simulate twelve spheres under gravity in a rotating translucent prism. Resolve pairs and faces in a common frame using relative contact velocity. Let users freeze rotation, orbit the cage and fire a fast ball toward a corner. Show the largest escape distance."
+      },
+      {
+        "id": "shader",
+        "label": "WebGL2 Shader Art",
+        "desc": "Sculpt light and inspect the distance field.",
+        "coreSpec": "Make an orbitable sculpture from a smoothly carved torus and rounded boxes. Trace a signed distance field with soft shadows and a moving light. Use fragment passes with WebGL2 or a reduced-resolution CPU pixel buffer for Canvas targets. Provide normal and final colour views."
+      },
+      {
+        "id": "mechanical",
+        "label": "Mechanical / Scientific Sim",
+        "desc": "Inspect a coupled mechanism one step at a time.",
+        "coreSpec": "Build a working planetary gear demonstrator with a 24-tooth sun, three 18-tooth planets and a fixed 60-tooth internal ring. Derive carrier and planet motion from tooth counts. Show pitch circles, a marked reference tooth, pause and single-step inspection."
+      },
+      {
+        "id": "world",
+        "label": "Interactive 3D World",
+        "desc": "Explore a seeded landscape without loading screens.",
+        "coreSpec": "Explore a procedural archipelago in a banking survey craft. Stream deterministic terrain around the camera, mark three discoverable landing pads and track visits on a heading-up map. Revisit the starting island and preserve its coastline and discoveries."
+      },
+      {
+        "id": "motion",
+        "label": "Kinetic Motion Graphics",
+        "desc": "Deform a typographic sculpture with pointer motion.",
+        "coreSpec": "Bind dimensional lettering to a pinned spring ribbon. Transfer pointer velocity through local impulses, propagate ripples through connected neighbours and damp them to rest. Allow text changes, pose freezing and a PNG capture of the current frame."
+      }
+    ],
+    "engines": [
+      {
+        "id": "three",
+        "label": "Three.js Single-File HTML",
+        "techSpec": "Return one complete HTML document with inline CSS and application code. Import one pinned Three.js module from a CDN. Generate all geometry, materials and sound locally. Use a single animation loop and dispose replaced GPU resources."
+      },
+      {
+        "id": "webgl2",
+        "label": "Raw WebGL2 + GLSL",
+        "techSpec": "Deliver one dependency-free HTML file using native WebGL2, inline GLSL ES 3.00 and explicit buffer and uniform management. Report compile and link errors visibly. Synchronize viewport, projection and render targets on resize."
+      },
+      {
+        "id": "canvas",
+        "label": "Pure Canvas 2D Projected 3D (Zero Deps)",
+        "techSpec": "Deliver one standalone HTML file using only CanvasRenderingContext2D for graphics. Implement camera transforms, near-plane clipping, perspective division and depth ordering in JavaScript. Use ImageData for per-pixel effects. No external assets or libraries."
+      },
+      {
+        "id": "svg",
+        "label": "HTML5 Canvas Physics + SVG HUD",
+        "techSpec": "Return one standalone HTML document. Simulate in JavaScript and draw the scene on a high-DPI 2D canvas with perspective projection. Overlay inline SVG instruments tied to actual simulation state. Keep the SVG viewBox aligned with CSS pixels and pass scene gestures through decorative elements."
+      }
+    ],
+    "aesthetics": [
+      {
+        "id": "porcelain",
+        "label": "Porcelain & Vermilion Editorial",
+        "visualSpec": "Use warm porcelain surfaces, graphite numerals and a single vermilion focal element. Light from upper left with soft contact shadows. Place compact captions on a generous asymmetric grid."
+      },
+      {
+        "id": "braun",
+        "label": "Braun Industrial Hardware",
+        "visualSpec": "Frame the scene in bead-blasted grey, charcoal markings and recessed controls. Use orange index marks, regular tick spacing, tabular figures and subtle edge highlights to make settings readable."
+      },
+      {
+        "id": "neon",
+        "label": "Obsidian Neon Arcade",
+        "visualSpec": "Stage black glass silhouettes against midnight haze. Reserve cyan for paths and amber for hazards. Add short luminous trails and restrained glow while preserving crisp edges and legible scores."
+      },
+      {
+        "id": "clay",
+        "label": "Minimalist Architectural Clay",
+        "visualSpec": "Use chalk, sand and pale terracotta with broad skylight, matte surfaces and deep contact shadows. Emphasize scale with a low plinth, long shadows and sparse dimension marks."
+      },
+      {
+        "id": "blueprint",
+        "label": "Monochrome Technical Blueprint",
+        "visualSpec": "Draw ivory outlines on ink blue with a faint measured grid. Distinguish cut edges, hidden lines and motion guides by weight and dash pattern. Keep annotations horizontal during orbit."
+      }
+    ],
+    "difficulties": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "constraintSpec": "Complete one polished interactive scene with obvious controls, pause and deterministic reset. Keep motion time-based and preserve framing across landscape and portrait sizes."
+      },
+      {
+        "id": "frontier",
+        "label": "Frontier",
+        "constraintSpec": "Separate simulation, input and rendering. Use bounded fixed steps and interpolated presentation. Include a repeatable stress scenario, a second inspection view and a visible measurement that reveals drift or error. Keep allocations bounded across ten restarts."
+      },
+      {
+        "id": "brutal",
+        "label": "Brutal Spatial Math",
+        "constraintSpec": "Define world, local and camera frames explicitly in code. Implement forward and inverse transforms and verify round trips under compound rotations. Include grazing, near-singular and extreme-speed presets. Compare one core calculation against an independent analytic or numerical reference and display worst error with units and tolerance."
+      }
+    ],
+    "toggles": [
+      {
+        "id": "audio",
+        "label": "Procedural WebAudio SFX",
+        "clause": "Unlock one WebAudio context on first input. Synthesize a continuous motion cue and distinct event transients. Ramp gains to avoid clicks, provide mute and release voices on reset."
+      },
+      {
+        "id": "telemetry",
+        "label": "Live FPS & Telemetry HUD",
+        "clause": "Show rolling measured FPS, frame time and two live scene quantities with units. Update labels four times per second and discard samples from hidden tabs."
+      },
+      {
+        "id": "controls",
+        "label": "Mobile Touch + Keyboard Controls",
+        "clause": "Provide equivalent touch and keyboard actions with visible hints. Capture pointers independently, clear held actions on blur or cancellation and keep controls reachable in portrait mode."
+      },
+      {
+        "id": "physics",
+        "label": "Zero-Tunneling Substep Physics",
+        "clause": "Sweep moving objects against boundaries over each fixed step, accounting for relative motion. Resolve first contact and consume residual time with adaptive subdivision. For a visual-only scene use a draggable probe against the animated surface. Include a crossing faster than one obstacle width per frame."
+      },
+      {
+        "id": "sliders",
+        "label": "Interactive Tuning Sliders",
+        "clause": "Expose three meaningful numerical parameters with safe ranges, current values, units where relevant and a restore-defaults button. Apply edits live without recreating the scene. Isolate control gestures from camera input."
+      },
+      {
+        "id": "self-test",
+        "label": "Built-in Self-Test & Console Cleanliness",
+        "clause": "Add a Run tests action that checks finite state, deterministic reset and one scene-specific invariant under scripted input. Display actual and expected values, then restore the user’s state. Fix console errors and warnings at their source."
+      }
+    ]
+  }
+}

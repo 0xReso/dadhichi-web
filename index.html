@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--DISCOVERY-->
+    <meta name="theme-color" content="#f6f4ee" />
+    <link rel="icon" href="./brand/favicon.ico?v=relay-d" sizes="32x32" />
+    <link rel="icon" href="./brand/favicon.svg?v=relay-d" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png?v=relay-d" />
+    <link rel="manifest" href="./brand/site.webmanifest?v=relay-d" />
+    <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        if (localStorage.getItem('dadhichi.mode') === 'dark')
+          document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
+    <style>
+      /* The page before the app, and every load failure. It must work when no other file arrives. */
+      body { margin: 0; }
+      .boot { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 16px 2.5vw; display: grid; grid-template-rows: auto 1fr; background: var(--bg, #f6f4ee); color: var(--ink, #121620); font: 15px/1.6 Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+      .boot main { display: grid; }
+      .boot-mark { display: flex; align-items: center; gap: 9px; font: 640 24px/1 Newsreader, Georgia, serif; letter-spacing: -0.034em; }
+      .boot-mark img { width: 32px; }
+      .boot-status, .problem { place-self: center; width: min(100%, 440px); padding: 24px 0 14vh; box-sizing: border-box; }
+      .boot-status { animation: boot-in 0.2s 0.35s both; }
+      .boot-status p, .problem p { margin: 0 0 12px; color: var(--muted, #586174); }
+      .boot-status progress { display: block; width: 100%; height: 3px; margin-bottom: 14px; appearance: none; border: 0; background: var(--recess, #edeae2); }
+      .boot-status progress::-webkit-progress-bar { background: var(--recess, #edeae2); }
+      .boot-status progress::-webkit-progress-value { background: var(--accent, #b8331a); }
+      .boot-status progress::-moz-progress-bar { background: var(--accent, #b8331a); }
+      .problem h1 { margin: 0 0 10px; font: 500 36px/1.12 Newsreader, Georgia, serif; letter-spacing: -0.02em; text-wrap: balance; }
+      .problem button { min-height: 44px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink, #121620); color: var(--bg, #f6f4ee); font: 550 15px Inter, -apple-system, sans-serif; cursor: pointer; }
+      .problem button + p { margin-top: 12px; min-height: 1.6em; }
+      .problem button:focus-visible { outline: 2px solid var(--accent, #b8331a); outline-offset: 3px; }
+      .problem button[aria-disabled='true'] { opacity: 0.7; cursor: default; }
+      .problem-page { display: grid; min-height: 60vh; padding: 0 20px; }
+      .problem-page.over { position: fixed; inset: 0; z-index: 90; background: var(--bg, #f6f4ee); }
+      .problem-close { position: absolute; top: 16px; right: 16px; min-height: 44px; }
+      [data-theme='dark'] .boot-mark .light, :root:not([data-theme='dark']) .boot-mark .dark { display: none; }
+      [data-theme='dark'] .boot { background: var(--bg, #0a0d12); color: var(--ink, #f5f3ed); }
+      [data-theme='dark'] :is(.boot, .problem-page) p { color: var(--muted, #9aa4b8); }
+      [data-theme='dark'] .problem button { background: var(--ink, #f5f3ed); color: var(--bg, #0a0d12); }
+      @media (max-width: 1060px) { .boot { padding: 10px 18px; } }
+      @media (max-width: 700px) { .boot { padding: 12px; } .boot-mark { gap: 6px; font-size: 20.75px; } .boot-mark img { width: 27px; height: 27px; } .boot-status, .problem { padding-inline: 8px; } }
+      @media (max-width: 365px) { .boot-mark { font-size: 18.6px; } }
+      @keyframes boot-in { from { opacity: 0; } }
+    </style>
+    <script>
+      // Plain script on purpose: it still runs when the app's own files fail to load.
+      window.boot = (() => {
+        const messages = {
+          offline: ['You are offline', 'Dadhichi needs a connection to load the library. It will try again when you reconnect.'],
+          http: ['The library did not load', 'The server returned an error. This is usually temporary.'],
+          damaged: ['The library arrived incomplete', 'The file was cut short or changed on the way. Trying again downloads a fresh copy.'],
+          slow: ['The library stopped loading', 'Nothing has arrived for 20 seconds. Check your connection, then try again.'],
+          network: ['The library could not be reached', 'The connection failed before the file arrived. Check your network, then try again.'],
+          outdated: ['Part of this page did not load', 'A newer version may have been published while the page was open. Reload to get it.', 'Reload'],
+          crash: ['Something went wrong on this page', 'Your saved prompts and stack are still on this device. Reload to continue.', 'Reload'],
+        }
+        const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text })
+        // Reloading while the site is unreachable would replace this page with the browser's error.
+        async function reload(status) {
+          try {
+            const page = await fetch(location.pathname + location.search, { cache: 'reload' })
+            if (!page.ok) throw Error()
+            location.reload()
+          } catch {
+            status.textContent = 'The site cannot be reached yet. Try again in a moment.'
+            return false
+          }
+        }
+        function problem(host, kind, action, code) {
+          const [title, text, label = 'Try again'] = messages[kind]
+          const box = el('div', '')
+          box.className = 'problem'
+          box.dataset.problem = kind
+          const alert = el('div', '')
+          alert.setAttribute('role', 'alert')
+          alert.append(el('h1', title), el('p', text + (code ? ' Error code: ' + code + '.' : '')))
+          const status = el('p', '')
+          status.setAttribute('role', 'status')
+          const button = el('button', label)
+          button.type = 'button'
+          button.onclick = async () => {
+            if (button.ariaDisabled === 'true') return
+            button.ariaDisabled = 'true'
+            status.textContent = 'Trying again…'
+            if ((await (action || reload)(status)) === false) button.ariaDisabled = 'false'
+          }
+          box.append(alert, button, status)
+          host.replaceChildren(box)
+          // The browser announces a connection slightly before requests succeed.
+          if (kind === 'offline')
+            addEventListener('online', () => setTimeout(() => button.isConnected && button.click(), 800), { once: true })
+          return button
+        }
+        function request(cache) {
+          const stop = new AbortController()
+          const response = fetch('./data/library.json', { cache, signal: stop.signal })
+          response.catch(() => {})
+          return { response, stop }
+        }
+        // The library starts downloading beside the app instead of after it.
+        return { problem, request, first: request('no-cache') }
+      })()
+      addEventListener('error', (e) => {
+        const main = document.getElementById('boot')
+        if (main && (e.target?.type === 'module' || e.target?.rel === 'modulepreload'))
+          boot.problem(main.lastElementChild, navigator.onLine ? 'outdated' : 'offline')
+      }, true)
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" id="boot">
+        <div class="boot-mark">
+          <!-- The build puts both marks in the page, so they show when nothing else loads. -->
+          <img class="light" src="__MARK_LIGHT__" width="32" height="32" alt="" />
+          <img class="dark" src="__MARK_DARK__" width="32" height="32" alt="" />
+          Dadhichi
+        </div>
+        <main>
+          <div class="boot-status">
+            <progress aria-label="Loading the library" max="__LIBRARY_BYTES__"></progress>
+            <p role="status">Loading the library…</p>
+          </div>
+          <noscript>
+            <style>.boot-status { display: none }</style>
+            <p>Dadhichi is an interactive library of AI workflows. Turn on JavaScript for this site, then reload the page.</p>
+          </noscript>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

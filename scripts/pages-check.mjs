@@ -1,0 +1,281 @@
+// Check the crawlable pages of the filtered artifact as a static host serves them.
+// node scripts/pages-check.mjs [dist]. Set SCREENSHOT_DIR to keep pictures, REPORT to save the counts.
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { extname, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+import { everywhere, searchLibrary } from '../src/search.ts'
+
+const dist = resolve(process.argv[2] || 'dist')
+const shots = process.env.SCREENSHOT_DIR
+if (shots) mkdirSync(shots, { recursive: true })
+const data = JSON.parse(readFileSync(dist + '/data/library.json', 'utf8'))
+assert.equal(data.meta.publicRelease, true, 'Build the filtered catalog first')
+const prompts = data.prompts.filter(p => p.status === 'current')
+const people = new Map(data.engineers.map(p => [p.account, p]))
+const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain' }
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  const send = (file, code = 200) => {
+    const body = readFileSync(file)
+    res.writeHead(code, { 'content-type': types[extname(file)] || 'application/octet-stream' }).end(body)
+  }
+  try {
+    const file = resolve(dist, '.' + path.replace(/\/$/, '/index.html'))
+    if (!file.startsWith(dist + '/')) throw Error()
+    send(file)
+  } catch {
+    try { send(dist + '/404.html', 404) } catch { res.writeHead(404).end() }
+  }
+})
+await new Promise(done => server.listen(0, '127.0.0.1', done))
+const base = `http://127.0.0.1:${server.address().port}/`
+
+// Collect every failure, so a run on an older build reports how far it is from the target.
+const failures = {}
+const note = (rule, where, ok) => {
+  failures[rule] ??= []
+  if (!ok) failures[rule].push(where)
+}
+const caution = p => p.export?.caution ? `> **Caution, added by Dadhichi:** ${p.export.caution.text}\n\n` : ''
+const markdown = /\]\(|`|\*\*/
+
+// Search by task in the catalog visitors get.
+// First scores, recorded on 25 December 2026. They only stop it getting worse. Both sets have
+// been read since, so a claim that search improved needs a new unseen set.
+for (const [file, floor] of [['search-public', 17], ['search-public-held-out', 22]]) {
+  const { queries, offTopic } = JSON.parse(readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url)))
+  const find = q => everywhere(searchLibrary(data, q)).map(hit => hit.doc.id)
+  const found = queries.filter(([q, ids]) => find(q).slice(0, 3).some(id => ids.includes(id))).length
+  note('public search keeps its recorded score', `${file} ${found} of ${queries.length}`, found >= floor)
+  note('unrelated searches return nothing', file, offTopic.every(q => !find(q).length))
+}
+
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  // 1. Every page, read with the browser's own HTML parser.
+  const parser = await browser.newPage()
+  const paths = ['creators', 'playbooks', 'prompts'].flatMap(dir =>
+    readdirSync(resolve(dist, dir), { recursive: true }).filter(f => f.endsWith('index.html')).map(f => dir + '/' + f))
+  const files = paths.map(path => [path, readFileSync(resolve(dist, path), 'utf8')])
+  const parsed = new Map(await parser.evaluate(list => list.map(([path, html]) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const main = doc.querySelector('main').cloneNode(true)
+    main.querySelectorAll('pre').forEach(pre => pre.remove())
+    return [path, {
+      text: main.textContent,
+      prompt: doc.querySelector('pre')?.textContent,
+      button: !!doc.querySelector('button[data-copy]'),
+      prefix: doc.querySelector('button[data-copy]')?.dataset.prefix ?? '',
+      description: doc.querySelector('meta[name=description]').content,
+      schema: JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent),
+      links: Array.from(main.querySelectorAll('a'), a => a.getAttribute('href')),
+    }]
+  }), files))
+  await parser.close()
+  for (const [path, page] of parsed) {
+    note('notes have no raw Markdown', path, !markdown.test(page.text))
+    note('descriptions have no raw Markdown', path, !markdown.test(page.description))
+    note('descriptions end cleanly within 160 characters', path,
+      page.description.length <= 160 && /[.!?…]["”')]?$/.test(page.description) && !/\s…$/.test(page.description))
+  }
+  note('descriptions are distinct', 'duplicates', new Set(Array.from(parsed.values(), p => p.description)).size === parsed.size)
+  for (const p of prompts) {
+    const page = parsed.get(`prompts/${p.id}/index.html`)
+    const person = people.get(p.account)
+    const work = page.schema.mainEntity
+    note('page text matches the catalog', p.id, page.prompt === p.prompt)
+    note('prompt has a copy control', p.id, page.button && page.prefix === caution(p))
+    note('author, source and license are named', p.id, page.text.includes('By ' + p.author) &&
+      page.links.includes(p.source) && page.text.includes(p.provenance.licence.name))
+    note('structured data credits the author', p.id, work?.author?.name === p.author && work.isBasedOn === p.source &&
+      work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && /^https:/.test(work.license))
+  }
+
+  // 2. What a visitor sees and can do, at phone and desktop widths in both themes.
+  const longest = prompts.reduce((a, b) => (a.prompt.length > b.prompt.length ? a : b))
+  const linked = prompts.find(p => p.note?.includes(']('))
+  const cautioned = prompts.find(p => p.export?.caution)
+  const samples = [...new Set([prompts[0], longest, linked, cautioned])]
+  const views = [320, 390, 1366].flatMap(width => ['light', 'dark'].map(theme => [width, theme]))
+  await Promise.all(views.map(async ([width, theme]) => {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] })
+    await context.addInitScript(mode => localStorage.setItem('dadhichi.mode', mode), theme)
+    const page = await context.newPage()
+    page.setDefaultTimeout(5000)
+    const problems = []
+    page.on('pageerror', e => problems.push(e.message))
+    page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
+    const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
+      ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
+    for (const [path, p] of targets) {
+      const where = `${path} ${width} ${theme}`
+      await page.goto(base + path)
+      const look = await page.evaluate(async () => {
+        await document.fonts.ready
+        const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        const rgb = color => {
+          canvas.clearRect(0, 0, 1, 1)
+          canvas.fillStyle = color
+          canvas.fillRect(0, 0, 1, 1)
+          return [...canvas.getImageData(0, 0, 1, 1).data]
+        }
+        const light = c => c.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+          .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+        const background = el => {
+          for (; el; el = el.parentElement) {
+            const c = rgb(getComputedStyle(el).backgroundColor)
+            if (c[3] === 255) return c
+          }
+          return [255, 255, 255]
+        }
+        let contrast = 21
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) {
+          const el = walk.currentNode.parentElement
+          if (!walk.currentNode.data.trim() || !el.checkVisibility() || el.closest('script,style')) continue
+          const [a, b] = [light(rgb(getComputedStyle(el).color)), light(background(el))].sort((x, y) => y - x)
+          contrast = Math.min(contrast, (a + 0.05) / (b + 0.05))
+        }
+        const face = q => document.querySelector(q) && getComputedStyle(document.querySelector(q)).fontFamily.split(',')[0].replace(/["']/g, '')
+        return {
+          contrast, dark: light(background(document.body)) < 0.2,
+          faces: [face('h1'), face('main p, main li'), face('pre')],
+          loaded: Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')),
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        }
+      })
+      note('no horizontal overflow', where, look.overflow <= 0)
+      note('text contrast is at least 4.5', where, look.contrast >= 4.5)
+      note('page follows the chosen theme', where, look.dark === (theme === 'dark'))
+      note('page uses the site typefaces', where, look.faces[0] === 'Newsreader' && look.faces[1] === 'Inter' &&
+        [null, 'JetBrains Mono'].includes(look.faces[2]) && look.faces.every(f => !f || look.loaded.includes(f)))
+      if (shots) await page.screenshot({ path: `${shots}/${path.replaceAll('/', '-')}${width}-${theme}.png` })
+      if (!p) continue
+      const button = page.locator('button[data-copy]')
+      const box = await button.count() ? await button.boundingBox() : null
+      note('copy control is in the first screen and at least 44px tall', where, !!box && box.height >= 44 && box.y + box.height <= 844)
+      if (!box) {
+        note('copy gives the exact text', where, false)
+        note('blocked clipboard leaves the text selected', where, false)
+        continue
+      }
+      await button.focus()
+      await page.keyboard.press('Enter')
+      await page.locator('[role=status]:not(:empty)').waitFor()
+      note('copy gives the exact text', where, await page.evaluate(() => navigator.clipboard.readText()) === caution(p) + p.prompt)
+      await page.reload()
+      await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(Error('blocked')) })
+      await button.click()
+      await page.locator('[role=status]:not(:empty)').waitFor()
+      note('blocked clipboard leaves the text selected', where,
+        (await page.evaluate(() => getSelection().toString())).trim().slice(-40) === p.prompt.trim().slice(-40))
+    }
+    note('no page errors or failed requests', `${width} ${theme}: ${problems[0]}`, !problems.length)
+    await context.close()
+  }))
+
+  // 3. Without JavaScript the prompt and its source stay readable and no dead button shows.
+  const plain = await browser.newPage({ javaScriptEnabled: false })
+  await plain.goto(base + 'prompts/' + samples[0].id + '/')
+  note('page works without JavaScript', samples[0].id, await plain.locator('pre').isVisible() &&
+    !(await plain.locator('button').count() && await plain.locator('button').isVisible()))
+
+  // 4. Links to entries that are not here. They must never open someone else's work instead.
+  const absent = 'not-in-this-library'
+  const dead = [['library?id=' + absent, 'library'], ['library?creator=' + absent, 'library'],
+    ['library?view=playbooks&id=' + absent, 'library'], ['library?view=creators&id=' + absent, 'library'],
+    ['trending?id=' + absent, 'trending']].map(([route, section]) => ['#/' + route, section])
+  dead.push(['#p-' + absent, 'library'])
+  const book = data.playbooks[0], item = data.trending.items[0], [mine, shared] = prompts
+  await Promise.all([390, 1366].map(async width => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' })
+    page.setDefaultTimeout(5000)
+    const open = async url => {
+      await page.goto('about:blank')
+      await page.goto(base + url)
+      await page.locator('.header').waitFor()
+      await page.locator('.studio, .desk, .pages').first().waitFor()
+      await page.waitForTimeout(150)
+    }
+    const attempt = async (rule, where, check) => {
+      try { note(rule, where, await check()) } catch (error) { note(rule, where + ' (' + error.message.split('\n')[0] + ')', false) }
+    }
+    for (const [url, section] of dead) {
+      const where = url + ' ' + width
+      await open(url)
+      const pane = page.locator('.studio > .missing')
+      await attempt('missing entry says so and shows nobody else’s work', where, async () =>
+        await pane.isVisible() && !(await page.locator('.reader, .collection').count()) &&
+        !(await page.locator('.index-row[aria-current=true]').count()) &&
+        /isn’t in the library/.test(await pane.innerText()) && !(await page.locator('body').innerText()).includes(absent))
+      await attempt('missing entry has a clear tab title', where, async () => /^Not found · /.test(await page.title()))
+      await attempt('search and browsing recover by keyboard', where, async () => {
+        await pane.getByRole('button', { name: 'Search the library' }).press('Enter')
+        await page.locator('dialog.palette input').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog.palette').waitFor({ state: 'detached' })
+        await pane.getByRole('button', { name: 'Browse all' }).press('Enter')
+        await pane.waitFor({ state: 'detached' })
+        await page.locator('.index-row').first().waitFor()
+        return new URL(page.url()).hash.startsWith('#/' + section)
+      })
+      if (shots && url === dead[1][0]) {
+        await open(url)
+        await page.screenshot({ path: `${shots}/missing-creator-${width}.png` })
+      }
+    }
+    await attempt('entries open in their own section', 'trending item in library ' + width, async () => {
+      await open('#/library?id=' + encodeURIComponent(item.id))
+      return new URL(page.url()).hash.startsWith('#/trending?id=') && (await page.locator('.reader h1').first().innerText()) === item.title
+    })
+    await attempt('entries open in their own section', 'link from another vault ' + width, async () => {
+      await open('#/')
+      await page.evaluate(id => localStorage.setItem('dadhichi.vault', JSON.stringify([id])), mine.id)
+      await open('#/library?view=saved&id=' + shared.id)
+      return (await page.locator('.reader h1').first().innerText()) === shared.title
+    })
+    for (const [url, title] of [['#/library?view=playbooks&id=' + book.id, book.problem], ['#/library?id=' + shared.id, shared.title],
+      ['#/library?creator=' + shared.account, people.get(shared.account).name]]) {
+      await attempt('tab titles name the open entry', url + ' ' + width, async () => {
+        await open(url)
+        return await page.title() === title + ' · Dadhichi'
+      })
+    }
+    await attempt('unknown section opens Home with its title', '#/nope ' + width, async () => {
+      await open('#/nope')
+      return /^Dadhichi · /.test(await page.title())
+    })
+    for (const path of ['nope', 'prompts/' + absent + '/', 'creators/a/b/c/']) {
+      await attempt('missing page address shows the site’s own 404', path + ' ' + width, async () => {
+        const response = await page.goto(base + path)
+        const links = await page.locator('main a').evaluateAll(list => list.map(a => a.href))
+        if (shots && path !== 'nope') await page.screenshot({ path: `${shots}/404-${width}.png` })
+        return response.status() === 404 && links.length >= 3 && await page.locator('meta[name=robots][content^=noindex]').count() === 1 &&
+          (await Promise.all(links.map(url => page.request.get(url)))).every(r => r.ok()) &&
+          await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Newsreader') &&
+            Array.from(document.images).every(img => !img.checkVisibility() || img.naturalWidth > 0)))
+      })
+    }
+    await attempt('prompt index lists every prompt with its author', String(width), async () => {
+      const response = await page.goto(base + 'prompts/')
+      const rows = await page.locator('main li').allInnerTexts()
+      if (shots) await page.screenshot({ path: `${shots}/prompts-${width}.png` })
+      return response.status() === 200 && rows.length === prompts.length &&
+        prompts.every(p => rows.some(row => row.includes(p.title) && row.includes(p.author))) &&
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+    })
+    await page.close()
+  }))
+} finally {
+  await browser.close()
+  server.close()
+}
+note('sitemap leaves out the 404 page', 'sitemap.xml', !readFileSync(dist + '/sitemap.xml', 'utf8').includes('404'))
+const report = Object.entries(failures).map(([rule, list]) => `${list.length ? 'FAIL' : 'pass'}  ${rule}${list.length ? ` · ${list.length} · ${list.slice(0, 3).join(' | ')}` : ''}`).join('\n')
+console.log(report)
+if (process.env.REPORT) writeFileSync(process.env.REPORT, report + '\n')
+assert(Object.values(failures).every(list => !list.length), 'Crawlable pages need work')
+console.log(`Crawlable pages passed · ${prompts.length} prompts, ${data.engineers.length} creators, ${data.playbooks.length} playbooks`)

@@ -1,0 +1,102 @@
+/* The same pen stroke runs through the desk, the directory and the reader. */
+.ink {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.ink svg {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: .16em;
+  bottom: -.09em;
+  overflow: visible;
+  z-index: -1;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-width: 4.4;
+  fill: none;
+}
+
+.intro h1 .ink svg { bottom: -.11em; }
+
+.ink.mark svg {
+  height: .54em;
+  bottom: .2em;
+  stroke-width: 17;
+  stroke-linecap: square;
+  opacity: .22;
+  transform: rotate(-1.5deg);
+}
+.intro h1, .intro p, .intro-links, .pick, .pick-list {
+  animation: settle .62s cubic-bezier(.2,.7,.25,1) backwards;
+}
+.intro p, .pick { animation-delay: .1s; }
+.intro-links, .pick-list { animation-delay: .19s; }
+@keyframes settle {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Paint on the text rather than changing its dimensions or moving click targets. */
+:is(.spotlight b, .door h3, .section-title a, .shelves footer a,
+    .pick-author, .author b, .external,  .tabs span,
+    .study-layout nav b, .collection-rows b, .assets small, .shortcuts) {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0 1.5px;
+  background-position: left bottom;
+  transition: background-size .32s ease, color .2s, background-color .2s;
+}
+.door h3 { width: fit-content; }
+:is(a, button):is(:hover, :focus-visible) :is(.spotlight b, .door h3, .author b,
+     .tabs span, .study-layout nav b, .collection-rows b, .assets small),
+:is(.section-title a, .shelves footer a, .pick-author, .external, .shortcuts):is(:hover, :focus-visible) {
+  background-size: 100% 1.5px;
+}
+:is(.door, .section-title a, .intro-links > *, .destinations a, .pick-title,
+    .collection-rows button, .assets a, .study-layout nav button, .external) > svg.lucide {
+  transition: translate .25s ease;
+}
+:is(.door, .section-title a, .intro-links > *, .destinations a, .pick-title,
+    .collection-rows button, .assets a, .study-layout nav button, .external):is(:hover, :focus-visible) > svg.lucide {
+  translate: 3px -2px;
+}
+.intro-links a:is(:hover, :focus-visible) svg.lucide { translate: 4px 0; }
+.intro-links button:is(:hover, :focus-visible) svg.lucide { translate: 0 4px; }
+.section-title a:is(:hover, :focus-visible) svg.lucide { translate: 4px 0; }
+.assets a, .destinations > * {
+  transition: translate .2s, scale .14s cubic-bezier(.23,1,.32,1), box-shadow .2s, border-color .2s, background-color .2s, color .2s;
+}
+:is(.assets a, .destinations > *, .radar-types button):active { scale: .97; }
+:is(.assets a, .destinations > *):is(:hover, :focus-visible) {
+  translate: 0 -1px;
+  box-shadow: 0 4px 12px var(--shadow);
+}
+.pick-title, .index-row .row-text b, .commands .truncate, .cover-text strong {
+  max-width: 100%;
+  background-image: linear-gradient(var(--tint), var(--tint));
+  background-position: 0 90%;
+  background-repeat: no-repeat;
+  background-size: 0 40%;
+  transition: background-size .34s, color .2s;
+}
+
+.pick-title:is(:hover, :focus-visible),
+:is(.index-row, .commands button, .cover):is(:hover, :focus-within) :is(.row-text b, .truncate, strong) {
+  background-size: 100% 40%;
+}
+.prose a {
+  background: linear-gradient(var(--tint), var(--tint)) left bottom / 0 100% no-repeat;
+  transition: background-size .32s, color .2s;
+}
+.prose a:is(:hover, :focus-visible) { background-size: 100% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .spotlight { scrollbar-width: thin; }
+  .spotlight a .avatar { transform: none !important; }
+  :is(.assets a, .destinations > *, svg.lucide) {
+    translate: none !important;
+  }
+}
