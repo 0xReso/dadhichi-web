@@ -2,7 +2,7 @@
 
 Search AI prompts, agent skills and developer workflows by task. Read the source, compare approaches and export a stack for your editor.
 
-[Open the library](https://dadhichi.pages.dev/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
+[Open the library](https://dadhichi.works/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
 
 ## Run locally
 
