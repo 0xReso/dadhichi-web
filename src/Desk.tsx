@@ -1,4 +1,4 @@
-import { copyText, problemContact } from './provenance'
+import { copyText, problemContact, publicRepo } from './provenance'
 import { Ink } from './Ink'
 import { Spotlight } from './Spotlight'
 import { Landing, LibraryCredit } from './Landing'
@@ -11,6 +11,7 @@ import {
   BookOpen,
   Box,
   Eye,
+  GitPullRequest,
   GraduationCap,
   Keyboard,
   LibraryBig,
@@ -331,6 +332,19 @@ export function Desk() {
             To us, <Ink highlight>the marrow of a craft</Ink> is knowing what to try first, what to check, and
             when to change course. We choose prompts that put those decisions in your hands.
           </p>
+        </section>
+        <section className="origin contribute" aria-labelledby="contribute-heading">
+          <h2 id="contribute-heading">Open source</h2>
+          <div>
+            <p>
+              You can run Dadhichi locally or build on the app under the{' '}
+              <a href={publicRepo + '/blob/main/LICENSE'}>MIT license</a>.
+              Each creator’s work keeps its own terms.
+            </p>
+            <a className="contribute-link" href={publicRepo + '/blob/main/CONTRIBUTING.md'}>
+              <GitPullRequest aria-hidden="true" /> How to contribute <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </section>
         <footer>
           <LibraryCredit />

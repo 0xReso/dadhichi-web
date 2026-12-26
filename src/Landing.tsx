@@ -1,4 +1,4 @@
-import { copyText } from './provenance'
+import { copyText, publicRepo } from './provenance'
 import { Ink } from './Ink'
 import { memo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
@@ -41,9 +41,10 @@ export function LibraryCredit() {
         <CuratorAvatar size={26} />
         <span>Curated by <strong>{meta.curator.handle}</strong></span>
       </a>
-      <a href="https://github.com/0xReso/dadhichi-web" aria-label="Dadhichi source on GitHub">
+      <a href={publicRepo} aria-label="Open source on GitHub">
         <BrandMark brand="github" size={18} />
-        GitHub <ArrowUpRight aria-hidden="true" />
+        <span>Open source<span className="repo-host"> on GitHub</span></span>
+        <ArrowUpRight aria-hidden="true" />
       </a>
     </div>
   )

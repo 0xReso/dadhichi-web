@@ -23,7 +23,8 @@ function validContact(value: unknown): string {
   return email && email[1].length <= 64 && value.length <= 254 && publicDomain(email[2]) ? value : ''
 }
 
-export const problemContact = validContact(import.meta.env?.VITE_PROBLEM_CONTACT ?? 'https://github.com/0xReso/dadhichi-web/issues/new')
+export const publicRepo = 'https://github.com/0xReso/dadhichi-web'
+export const problemContact = validContact(import.meta.env?.VITE_PROBLEM_CONTACT ?? `${publicRepo}/issues/new`)
 
 type Reportable = Pick<Entry, 'id' | 'title' | 'source'>
 export function reportUrl(p: Reportable, contact = problemContact) {

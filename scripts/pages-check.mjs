@@ -121,7 +121,7 @@ try {
       const [profile, repo] = links
       note('curator and public repository are distinct', where, links.length === 2 &&
         profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
-        repo.href === 'https://github.com/0xReso/dadhichi-web')
+        repo.text.includes('Open source') && repo.href === 'https://github.com/0xReso/dadhichi-web')
       note('credit links fit and have touch targets', where, profile.left >= 0 && profile.right < repo.left &&
         repo.right <= width && profile.top === repo.top && Math.min(profile.height, repo.height) >= 44)
       const logo = credit.locator('.mark-github:visible')
@@ -129,6 +129,10 @@ try {
         await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))
       if (shots) await page.locator(area).screenshot({ path: `${shots}/credit-${area.replace('.', '')}-${width}-${theme}.png`, animations: 'disabled' })
     }
+    const sourceLinks = await page.locator('.contribute a').evaluateAll(list => list.map(a => a.href))
+    note('application licensing and contribution guide are public', `${width} ${theme}`,
+      sourceLinks[0] === 'https://github.com/0xReso/dadhichi-web/blob/main/LICENSE' &&
+      sourceLinks[1] === 'https://github.com/0xReso/dadhichi-web/blob/main/CONTRIBUTING.md')
     const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
     for (const [path, p] of targets) {

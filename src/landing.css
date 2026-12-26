@@ -61,9 +61,13 @@
 }
 .library-credit .lucide { width: 14px; height: 14px; margin-left: -4px; }
 .library-credit a:is(:hover, :focus-visible) strong { color: var(--accent); }
+@media (max-width: 435px), (min-width: 801px) and (max-width: 940px) {
+  .library-credit .repo-host { display: none; }
+}
 @media (max-width: 360px) {
-  .library-credit { column-gap: 22px; }
-  .library-credit a + a::before { left: -11px; }
+  .library-credit { column-gap: 20px; }
+  .library-credit a, .shelves footer .library-credit a { gap: 6px; font-size: 12px; }
+  .library-credit a + a::before { left: -10px; }
 }
 .showcase { position: relative; min-width: 0; align-self: start; container-type: inline-size; }
 .pick {
