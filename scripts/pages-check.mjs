@@ -108,6 +108,27 @@ try {
     const problems = []
     page.on('pageerror', e => problems.push(e.message))
     page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
+    await page.goto(base)
+    await page.locator('.intro .library-credit').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    for (const area of ['.intro', 'footer']) {
+      const where = `${area} ${width} ${theme}`
+      const credit = page.locator(area + ' .library-credit')
+      const links = await credit.locator('a').evaluateAll(items => items.map(a => {
+        const { left, right, height, top } = a.getBoundingClientRect()
+        return { href: a.href, text: a.innerText, left, right, height, top }
+      }))
+      const [profile, repo] = links
+      note('curator and public repository are distinct', where, links.length === 2 &&
+        profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
+        repo.href === 'https://github.com/0xReso/dadhichi-web')
+      note('credit links fit and have touch targets', where, profile.left >= 0 && profile.right < repo.left &&
+        repo.right <= width && profile.top === repo.top && Math.min(profile.height, repo.height) >= 44)
+      const logo = credit.locator('.mark-github:visible')
+      note('GitHub mark matches the theme', where, await logo.count() === 1 &&
+        await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))
+      if (shots) await page.locator(area).screenshot({ path: `${shots}/credit-${area.replace('.', '')}-${width}-${theme}.png`, animations: 'disabled' })
+    }
     const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
     for (const [path, p] of targets) {

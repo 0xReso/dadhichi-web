@@ -416,7 +416,7 @@
   font-size: 13px;
   color: var(--muted);
 }
-.shelves footer span {
+.shelves footer .library-credit {
   margin-right: auto;
 }
 @media (min-width: 700px) {

@@ -1,7 +1,7 @@
 import { copyText, problemContact } from './provenance'
 import { Ink } from './Ink'
 import { Spotlight } from './Spotlight'
-import { Landing } from './Landing'
+import { Landing, LibraryCredit } from './Landing'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import {
@@ -30,7 +30,7 @@ import {
 } from './data'
 import { useDesk, useFocusAction, useKeys } from './state'
 import type { Entry } from './types'
-import { Avatar, CuratorAvatar, CopyButton, EntryMark, IconButton, Print, Tabs } from './ui'
+import { Avatar, CopyButton, EntryMark, IconButton, Print, Tabs } from './ui'
 
 const featured = resolve([
   'karpathy-autoresearch-loop',
@@ -333,9 +333,7 @@ export function Desk() {
           </p>
         </section>
         <footer>
-          <span>
-            Curated by <a href={meta.curator.githubUrl}><CuratorAvatar size={22} />{meta.curator.handle}</a>
-          </span>
+          <LibraryCredit />
           {problemContact && (
             <a data-enquiries="" href={problemContact.startsWith('https://') ? problemContact : 'mailto:' + problemContact}>
               {problemContact.startsWith('https://') ? 'Contact us' : problemContact}

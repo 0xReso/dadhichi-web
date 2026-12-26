@@ -3,8 +3,8 @@ import { Ink } from './Ink'
 import { memo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { itemUrl, pad, resolve } from './data'
-import { Avatar } from './ui'
+import { itemUrl, meta, pad, resolve } from './data'
+import { Avatar, BrandMark, CuratorAvatar } from './ui'
 import { Launch } from './Launch'
 
 const picks = [
@@ -34,6 +34,21 @@ export const Engraving = memo(function Engraving({ index }: { index: number }) {
   )
 })
 
+export function LibraryCredit() {
+  return (
+    <div className="library-credit">
+      <a href={meta.curator.githubUrl}>
+        <CuratorAvatar size={26} />
+        <span>Curated by <strong>{meta.curator.handle}</strong></span>
+      </a>
+      <a href="https://github.com/0xReso/dadhichi-web" aria-label="Dadhichi source on GitHub">
+        <BrandMark brand="github" size={18} />
+        GitHub <ArrowUpRight aria-hidden="true" />
+      </a>
+    </div>
+  )
+}
+
 export function Landing() {
   const [index, select] = useState(0)
   const [paused, pause] = useState(false)
@@ -50,6 +65,7 @@ export function Landing() {
           <a href="#/verify">Verify a change <ArrowRight /></a>
           <a href="#/library?view=creators">Browse creators <ArrowRight /></a>
         </div>
+        <LibraryCredit />
       </div>
       <div className="showcase">
         <article className="pick">
