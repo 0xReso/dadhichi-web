@@ -276,7 +276,7 @@ export function homeStaticHtml(data) {
   return `<section class="boot-overview" aria-label="Dadhichi creator-first workflow library">
   ${navigation('./')}
   <div class="boot-intro">
-    <a class="source-link" href="${escape(publicRepo)}">Open source</a>
+    <a class="source-link" href="${escape(publicRepo)}">Give a star here</a>
     <h1>${escape(heading.plain)}<br> <em>${escape(heading.italic)}</em></h1>
     <p class="boot-lede">${escape(intro)}</p>
     <div class="intro-links"><a href="${escape(staticHref)}">${escape(buttonLabel)}</a></div>
@@ -409,7 +409,7 @@ document.addEventListener('error', function(event) {
       )
       .join('')}Dadhichi</a>
 ${navigation(root, activeSection)}</header><main>${body}</main>
-<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait(curator.x.src, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Open source (MIT)</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
+<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait(curator.x.src, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Give a star here</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
   }
 
   function publish(path, heading, summary, body, root, options = {}) {

@@ -4,7 +4,6 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { HOME_COPY } from '../src/home-copy.ts'
-import { revisions } from './route-cases.mjs'
 import { discovery, homeStaticHtml } from './discovery.mjs'
 import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
 import { simplifyCatalog } from './simplify-catalog.mjs'
@@ -43,12 +42,11 @@ test('Theo has ten distinct, verbatim prompts in the reader', () => {
   assert.ok(everywhere(searchLibrary(catalog, 'Theo')).some(hit => hit.doc.id === 'theo'))
 })
 
-test('catalog is the repeatable simplified release and keeps all three revisions', () => {
+test('catalog is the repeatable simplified release', () => {
   const raw = readFileSync('public/data/library.json', 'utf8')
   assert(!hasRetiredId(raw))
   assert(simplifyCatalog(JSON.parse(raw)) === raw)
-  for (const key of ['arena', 'tree', 'activityLog', 'originals']) assert(!(key in catalog))
-  assert.deepEqual(catalog.diffs.map(d => d.id).sort(), [...revisions].sort())
+  for (const key of ['arena', 'tree', 'activityLog', 'originals', 'diffs']) assert(!(key in catalog))
   assert.doesNotMatch(JSON.stringify(catalog.meta), /\btested\b/i)
 })
 
@@ -61,12 +59,11 @@ test('app copy is free of testing claims and retired IDs stay confined to redire
   }
 })
 
-test('playbooks, stacks, study tracks, revisions and Home picks resolve to current prompts', () => {
+test('playbooks, stacks, study tracks and Home picks resolve to current prompts', () => {
   const current = new Map(catalog.prompts.filter(p => p.status === 'current').map(p => [p.id, p]))
   const check = id => assert(current.has(id), id)
   assert.equal(HOME_COPY.picks.length, 6)
   HOME_COPY.picks.forEach(p => check(p.id))
-  catalog.diffs.forEach(d => check(d.id))
   for (const b of catalog.playbooks) {
     assert(b.entries.length)
     for (const e of b.entries) {

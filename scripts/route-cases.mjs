@@ -39,7 +39,7 @@ export const routeCases = [
   ...Object.entries(stackBooks).map(([id, book]) => [library + '?view=stacks&id=' + id, books + '&id=' + book]),
   [library + '?view=stacks&id=deep-codebase-onboarding', books, moved],
   [library + '?view=diffs', library],
-  ...revisions.map(id => [library + '?view=diffs&id=' + id, library + '?id=' + id + '&mode=changes']),
+  ...revisions.map(id => [library + '?view=diffs&id=' + id, library + '?id=' + id]),
   [library + '?view=originals', library, moved],
   ...Object.entries(originals).flatMap(([id, target]) => forms(id).map(from => [from, target, related])),
   ['#/search', library],

@@ -17,8 +17,8 @@ const additions = [
 // Transform the reviewed export in memory so an invalid import fails before replacing public/.
 export function simplifyCatalog(data) {
   assert.equal(data.meta.publicRelease, true)
-  for (const key of ['originals', 'arena', 'tree', 'activityLog']) delete data[key]
-  const { meta, engineers, playbooks, students, trending, prompts, diffs } = data
+  for (const key of ['originals', 'arena', 'tree', 'activityLog', 'diffs']) delete data[key]
+  const { meta, engineers, playbooks, students, trending, prompts } = data
   const current = new Map(prompts.filter(p => p.status === 'current').map(p => [p.id, p]))
   function prompt(id) {
     assert(current.has(id), 'Missing current prompt ' + id)
@@ -64,7 +64,7 @@ export function simplifyCatalog(data) {
     curatedPrompts: current.size, totalPromptFiles: prompts.length, engineers: engineers.length,
     regimes: meta.regimes.length, trendingExtracted: trending.items.length,
     trendingNewToday: trending.items.filter(t => t.isNewToday).length,
-    trendingReposScanned: trending.reposScanned, promptDiffs: diffs.length,
+    trendingReposScanned: trending.reposScanned,
     stacks: data.stacks.length, playbooks: playbooks.length, studentTracks: students.tracks.length,
   }
   return JSON.stringify(data, null, 2) + '\n'

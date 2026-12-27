@@ -173,7 +173,6 @@ export function Studio({ radar }: { radar: boolean }) {
   const filters = Object.fromEntries(query)
   // A deep-linked source block or reader mode belongs only to the entry the link opened.
   const linkedBlock = Number(filters.block)
-  const linkedMode = filters.mode
   delete filters.block
   delete filters.mode
   const { q = '', regime = '', text = '' } = filters
@@ -575,7 +574,6 @@ export function Studio({ radar }: { radar: boolean }) {
         <Reader
           key={p.id + ':' + initialBlock}
           initialBlock={initialBlock}
-          initialMode={linkedMode === 'changes' ? 'Changes' : undefined}
           p={p}
           back={() => setMobile(false)}
         />

@@ -71,8 +71,7 @@ export function redirect(
       return book ? library({ view: 'playbooks', id: book }) : library({ id })
     }
     case 'diffs':
-      if (!id) return library()
-      return library(catalog.prompts.some((p) => p.id === id) ? { id, mode: 'changes' } : { id })
+      return id ? library({ id }) : library()
     case 'originals':
       return id ? library({ id }) : library({}, moved)
   }

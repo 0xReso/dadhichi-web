@@ -90,7 +90,7 @@ export type Focus = {
   p: Entry
   from?: HTMLElement
   block?: number
-  mode?: 'Reader' | 'Customize' | 'Changes'
+  mode?: 'Reader' | 'Customize'
 }
 interface Workspace {
   location: ReturnType<typeof parseRoute>

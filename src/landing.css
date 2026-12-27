@@ -64,10 +64,10 @@
 @media (max-width: 435px), (min-width: 801px) and (max-width: 940px) {
   .library-credit .repo-host { display: none; }
 }
-@media (max-width: 360px) {
-  .library-credit { column-gap: 20px; }
-  .library-credit a, .shelves footer .library-credit a { gap: 6px; font-size: 12px; }
-  .library-credit a + a::before { left: -10px; }
+@media (max-width: 375px) {
+  .library-credit { column-gap: 14px; }
+  .library-credit a, .shelves footer .library-credit a { gap: 5px; font-size: 11px; }
+  .library-credit a + a::before { left: -7px; }
 }
 .showcase { position: relative; min-width: 0; align-self: start; container-type: inline-size; }
 .pick {

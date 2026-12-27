@@ -2,9 +2,8 @@ import { createDrafts } from './drafts'
 import { Launch } from './Launch'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { diffWordsWithSpace } from 'diff'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, Maximize, MessageSquareText, Minimize, Star } from 'lucide-react'
-import { diffFor, hue, minutes } from './data'
+import { hue, minutes } from './data'
 import { blanks } from './placeholders'
 import { useDesk, useFocusAction, useStored, type Focus } from './state'
 import type { Entry } from './types'
@@ -194,43 +193,6 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
   )
 }
 
-function Changes({ diff }: { diff: NonNullable<ReturnType<typeof diffFor>> }) {
-  const [layout, setLayout] = useState('Side by side')
-  const delta = useMemo(() => diffWordsWithSpace(diff.oldText, diff.newText), [diff.oldText, diff.newText])
-  return (
-    <div className="changes">
-      <div className="changes-head">
-        <div>
-          <span className="eyebrow">Revision · {diff.date}</span>
-          <p>{diff.note}</p>
-        </div>
-        <Tabs
-          labels={['Side by side', 'Unified']}
-          name="Diff layout"
-          active={layout}
-          onChange={setLayout}
-        />
-      </div>
-      <div className="compare-grid">
-        {(layout === 'Unified' ? ['Changes'] : ['Before', 'After']).map((side) => (
-          <div className="diff" key={side}>
-            <b>{side}</b>
-            <pre>
-              {delta.map(({ added, removed, value }, i) =>
-                added
-                  ? side !== 'Before' && <ins key={i}>{value}</ins>
-                  : removed
-                    ? side !== 'After' && <del key={i}>{value}</del>
-                    : value,
-              )}
-            </pre>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function Notes({ active, toggle }: { active: boolean; toggle: () => void }) {
   return (
     <IconButton label="Margin Notes" active={active} onClick={toggle}>
@@ -355,12 +317,11 @@ interface ReaderProps {
   zen?: Focus
   notes?: boolean
   initialBlock?: number
-  initialMode?: 'Changes'
   block?: number
   select?: (i: number) => void
   back?: () => void
 }
-export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, select, back }: ReaderProps) {
+export function Reader({ p, zen, notes, initialBlock = 0, block, select, back }: ReaderProps) {
   const { read } = useDesk()
   const [annotate, toggle] = useStored('marginNotes', false)
   const [localBlock, setBlock] = useState(initialBlock)
@@ -369,19 +330,13 @@ export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, se
   const section = index ? p.blocks[index - 1] : undefined
   const text = section?.text ?? p.text
   const hasBlanks = useMemo(() => blanks(text).length > 0, [text])
-  const diff = diffFor(p.id)
   const [mode, change] = useState<string>(() => {
     if (zen?.mode === 'Customize' && hasBlanks) return 'Customize'
-    if (zen?.mode === 'Changes' && diff) return 'Changes'
-    if (initialMode === 'Changes' && diff) return 'Changes'
     return 'Reader'
   })
   const [drafts] = useState(() => zen?.drafts ?? createDrafts())
   const [openedCustomize, setOpenedCustomize] = useState(() => mode === 'Customize')
-  const activeMode =
-    (mode === 'Customize' && !hasBlanks) || (mode === 'Changes' && !diff)
-      ? 'Reader'
-      : mode
+  const activeMode = mode === 'Customize' && !hasBlanks ? 'Reader' : mode
   const root = useRef<HTMLDivElement>(null)
   const progress = useRef<HTMLDivElement>(null)
   const handoff = useRef<HTMLDivElement>(null)
@@ -402,14 +357,11 @@ export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, se
       drafts,
       from: root.current ?? undefined,
       block: index,
-      mode: activeMode === 'Customize' || activeMode === 'Changes' ? activeMode : 'Reader',
+      mode: activeMode === 'Customize' ? 'Customize' : 'Reader',
     })
   useFocusAction(() => {
     if (!zen) launch()
   })
-  useEffect(() => {
-    if (initialMode === 'Changes' && diff) change('Changes')
-  }, [initialMode, diff])
   function measure() {
     const el = root.current!
     const ratio = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)
@@ -466,12 +418,10 @@ export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, se
     'Verbatim',
     'X-Ray',
     ...(hasBlanks ? ['Customize'] : []),
-    ...(diff ? ['Changes'] : []),
   ]
   const zenFields = [
     'Reader',
     ...(hasBlanks ? ['Customize'] : []),
-    ...(diff ? ['Changes'] : []),
   ]
   return (
     <section className={'reader ' + (zen ? 'focus-paper' : '')}>
@@ -495,8 +445,8 @@ export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, se
               />
             </div>
           )}
-          {activeMode !== 'Reader' && activeMode !== 'Changes' && <WorkflowGuide p={p} text={text} />}
-          {activeMode !== 'Reader' && activeMode !== 'Customize' && activeMode !== 'Changes' && (
+          {activeMode !== 'Reader' && <WorkflowGuide p={p} text={text} />}
+          {activeMode !== 'Reader' && activeMode !== 'Customize' && (
             <Launch key={index} text={copyText(p, text)} />
           )}
           {!zen && (
@@ -582,8 +532,6 @@ export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, se
                 change('Verbatim')
               }}
             />
-          ) : activeMode === 'Changes' && diff ? (
-            <Changes diff={diff} />
           ) : null}
           {openedCustomize && hasBlanks && (
             <div hidden={activeMode !== 'Customize'}>

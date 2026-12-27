@@ -40,10 +40,10 @@ export function LibraryCredit({ compact = false }: { compact?: boolean }) {
         </span>
       </a>
       {!compact && (
-        <a href={publicRepo} aria-label="Open source on GitHub">
+        <a href={publicRepo} aria-label="Give a star here on GitHub">
           <BrandMark brand="github" size={18} />
           <span>
-            Open source<span className="repo-host"> on GitHub</span>
+            Give a star here<span className="repo-host"> on GitHub</span>
           </span>
           <ArrowUpRight aria-hidden="true" />
         </a>
@@ -62,8 +62,8 @@ export function Landing() {
   return (
     <section className="landing" aria-label="Featured creators">
       <div className="intro">
-        <a className="chapter source-link" href={publicRepo} aria-label="Open source on GitHub">
-          <BrandMark brand="github" size={16} /> Open source <ArrowUpRight size={14} aria-hidden="true" />
+        <a className="chapter source-link" href={publicRepo} aria-label="Give a star here on GitHub">
+          <BrandMark brand="github" size={16} /> Give a star here <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <h1>
           {HOME_COPY.heading.plain}

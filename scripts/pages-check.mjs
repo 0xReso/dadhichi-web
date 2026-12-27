@@ -151,7 +151,6 @@ try {
       await app.locator('.studio > .missing').waitFor()
       note('unknown legacy IDs never substitute a prompt', from, !(await app.locator('.reader, .collection').count()))
     }
-    if (target.includes('mode=changes')) await app.locator('.changes').waitFor()
     if (target.startsWith('#/library?view=') && target.includes('&id=')) {
       const id = target.split('&id=')[1]
       const title = data.playbooks.find(b => b.id === id)?.problem ?? data.students.tracks.find(t => t.id === id)?.name
@@ -162,11 +161,10 @@ try {
       note('Brand Kit lists the interface and reader fonts', target, text.includes('Manrope') && text.includes('Geist'))
     }
   }
-  assert.deepEqual(data.diffs.map(d => d.id).sort(), [...revisions].sort())
   for (const id of revisions) {
-    await app.goto(base + '#/library?id=' + id + '&mode=changes')
-    await app.locator('.changes').waitFor()
-    note('revised prompts open Changes directly', id, await button('Changes').getAttribute('aria-pressed') === 'true')
+    await app.goto(base + '#/library?id=' + id)
+    await app.locator('.reader .actions').waitFor()
+    note('reader hides Changes tab', id, await button('Changes').count() === 0)
   }
   await app.close()
   console.log(`Checked ${routeCases.length} addresses in Chrome`)
@@ -251,7 +249,7 @@ try {
       const where = `${name}-${width}-${theme}`
       const overflow = await page.evaluate(async () => {
         await document.fonts.ready
-        const panes = document.querySelectorAll('html, .header, .collection, .reading-scroll, .paper, .actions, .changes, .fill')
+        const panes = document.querySelectorAll('html, .header, .collection, .reading-scroll, .paper, .actions, .fill')
         return [...panes].filter(el => el.scrollWidth > el.clientWidth).map(el => el.className || el.tagName)
       })
       note('app pages fit without horizontal overflow', where + ' ' + overflow.join(', '), !overflow.length)
@@ -281,7 +279,7 @@ try {
       const [profile, repo] = area === '.intro' ? links.reverse() : links
       note('curator and public repository are distinct', where, links.length === 2 &&
         profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
-        repo.text.includes('Open source') && repo.href === 'https://github.com/0xReso/dadhichi-web')
+        repo.text.includes('Give a star here') && repo.href === 'https://github.com/0xReso/dadhichi-web')
       note('credit links fit and have touch targets', where, links.every(link => link.left >= 0 && link.right <= width && link.height >= 44) &&
         (area === '.intro' ? repo.top + repo.height <= profile.top : profile.right < repo.left && profile.top === repo.top))
       const logo = credit.locator('.library-credit .mark-github:visible, .source-link .mark-github:visible')
@@ -300,9 +298,6 @@ try {
     await page.locator('.track-principles').waitFor()
     assert.equal(await page.locator('.collection-rows button').count(), 4)
     await screen('students')
-    await page.goto(base + '#/library?id=steipete-local-proof&mode=changes')
-    await page.locator('.changes').waitFor()
-    await screen('changes')
     await page.goto(base + '#/library?id=doylegarvan-support-ticket')
     await page.getByRole('button', { name: 'Customize', exact: true }).click()
     const fields = page.locator('.fill textarea')

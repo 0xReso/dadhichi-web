@@ -3,12 +3,9 @@ import { hashFor, parseAddress } from './routes'
 import type { Entry, Library, Trend } from './types'
 
 export const data: Library = await loadLibrary()
-export const { meta, engineers, playbooks, stacks, diffs, students } = data
+export const { meta, engineers, playbooks, stacks, students } = data
 export function stackFor(playbookId: string) {
   return stacks.find(stack => stack.playbookId === playbookId)
-}
-export function diffFor(promptId: string) {
-  return diffs.find((diff) => diff.id === promptId)
 }
 export const authors = new Map(engineers.map((e) => [e.account, e]))
 export const prompts: Entry[] = data.prompts.map((p) => ({

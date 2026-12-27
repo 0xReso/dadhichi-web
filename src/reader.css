@@ -601,23 +601,6 @@ mark {
   resize: vertical;
   line-height: 1.5;
 }
-.changes {
-  display: grid;
-  gap: 18px;
-}
-.changes-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px 20px;
-}
-.changes-head p {
-  margin-top: 6px;
-  color: var(--muted);
-  font: 14px/1.55 var(--ui);
-  max-width: 54ch;
-}
 @container reader (max-width:785px) {
   .paper {
     width: calc(100% - 48px);
@@ -703,8 +686,7 @@ mark {
   font: 14px/1.5 var(--ui);
   margin-bottom: 14px;
 }
-.focus-paper .fill,
-.focus-paper .changes {
+.focus-paper .fill {
   font: 14px/1.5 var(--ui);
 }
 .focus-paper .fill p {

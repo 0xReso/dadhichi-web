@@ -460,8 +460,7 @@
   gap: 15px;
   width: 100%;
 }
-.compare-grid button,
-.diff {
+.compare-grid button {
   border: 1px solid var(--line);
   padding: 20px;
   border-radius: 18px;
@@ -474,19 +473,6 @@
 }
 .compare-grid button p {
   font-size: 16px;
-}
-.diff pre {
-  font: 13px/1.8 var(--mono);
-  white-space: pre-wrap;
-}
-.diff del {
-  background: var(--tint);
-  color: var(--accent);
-}
-.diff ins {
-  background: color-mix(in srgb, var(--good) 12%, transparent);
-  color: var(--good);
-  text-decoration: none;
 }
 .index-rows .index-row {
   position: relative;

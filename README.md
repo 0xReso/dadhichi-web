@@ -10,7 +10,7 @@ Dadhichi ([dadhichi.works](https://dadhichi.works/)) is an open-source, creator-
 
 Home features six workflows. Choose **Find your problem** to compare creators’ approaches in Playbooks. Some playbooks group related prompts under **Use these together**. Add one prompt or the whole group to open Stack Studio, where you can reorder and export the stack.
 
-Use **Playbooks**, **Creators** or **Library** in the app header. Library includes all prompts, long and short reads, creators, playbooks, study tracks under **For students**, and your Saved Vault. The reader offers Reader, Verbatim and X-Ray. Customize appears for prompts with fillable blanks. Changes shows the previous and current wording of revised prompts. Search also opens Trending and Brand Kit. Brand Kit is in the Home footer.
+Use **Playbooks**, **Creators** or **Library** in the app header. Library includes all prompts, long and short reads, creators, playbooks, study tracks under **For students**, and your Saved Vault. The reader offers Reader, Verbatim and X-Ray. Customize appears for prompts with fillable blanks. Search also opens Trending and Brand Kit. Brand Kit is in the Home footer.
 
 Public pages at `/playbooks/`, `/creators/` and `/prompts/` work without JavaScript. Their Search link opens the app. Footer links lead to `/collections/`, `/guides/` and `/about/` for topic directories, editorial guides and attribution details.
 
