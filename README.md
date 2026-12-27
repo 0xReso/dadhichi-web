@@ -32,8 +32,10 @@ The build runs catalog integrity tests and TypeScript before Vite produces the s
 - `public/data/` contains the released catalog, evidence and notices.
 - `scripts/` generates discovery pages and checks the release.
 
-Version 1.0.0 was uploaded directly from a clean build. For Git integration use the repository root, build command `npm run build`, output directory `dist` and production branch `main`. For a fork, set `VITE_SITE_URL` and `VITE_PROBLEM_CONTACT` and update `public/_redirects`.
+## Deployments
 
-## License
+Pull requests to `main` run the build and browser checks. Pushes to `main` run the same checks and publish the tested files to the existing Cloudflare Pages project `dadhichi`. The deployment checks both custom domains against the build. To redeploy the current revision, run [Test and deploy Dadhichi](https://github.com/0xReso/dadhichi-web/actions/workflows/pages.yml) on `main`.
 
-The application code uses the [MIT license](LICENSE). Catalog entries, evidence, images, trademarks and fonts retain their respective terms. Follow the source and license links on each entry. See [notices](public/data/notices), [licenses](public/licenses) and [font licenses](public/fonts).
+The GitHub `production` environment only allows the `main` branch. It stores `CLOUDFLARE_ACCOUNT_ID` as a variable and `CLOUDFLARE_API_TOKEN` as a secret. When rotating the token, grant Cloudflare Pages Edit on the hosting account only. The deployment job receives the tested artifact without checking out the repository. Only the publish step receives the Cloudflare token.
+
+For a fork, set `VITE_SITE_URL` and `VITE_PROBLEM_CONTACT` and update `public/_redirects`. The production job is restricted to the upstream repository.

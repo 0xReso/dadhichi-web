@@ -1,0 +1,93 @@
+name: Test and deploy Dadhichi
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          DADHICHI_BUILD_ID: ${{ github.sha }}
+      - run: npm run verify
+      - name: Package the tested site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == '0xReso/dadhichi-web'
+    environment:
+      name: production
+      url: https://dadhichi.works/
+    concurrency:
+      group: dadhichi-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: site
+          path: dist
+      - name: Install Wrangler
+        run: npm install --global wrangler@4.177.0 --no-fund --no-audit
+      - name: Check release against current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          grep -Fq "name=\"dadhichi-build\" content=\"$GITHUB_SHA\"" dist/index.html
+      - name: Publish the tested files to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          wrangler pages deploy dist --project-name dadhichi --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "Deploy $GITHUB_SHA from GitHub Actions"
+      - name: Verify the release on both domains
+        run: |
+          for host in dadhichi.works www.dadhichi.works; do
+            for file in index.html data/library.json fonts/manrope.woff2 fonts/geist.woff2; do
+              path="$file"
+              if [ "$file" = index.html ]; then path=""; fi
+              for attempt in {1..12}; do
+                if curl --fail --silent --show-error --location --max-time 15 \
+                    "https://$host/$path" -o live-file && cmp -s "dist/$file" live-file; then
+                  echo "Verified $host/$path"
+                  break
+                fi
+                if [ "$attempt" = 12 ]; then
+                  echo "::error::Release mismatch at $host/$path"
+                  exit 1
+                fi
+                sleep 5
+              done
+            done
+          done
