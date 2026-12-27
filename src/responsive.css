@@ -61,23 +61,6 @@
     max-width: 110px;
     padding: 7px 8px;
   }
-  .filters button {
-    font-size: 12px;
-    padding-inline: 11px;
-  }
-  .dock .copy-dock span:last-child,
-  .dock kbd {
-    display: none;
-  }
-  .front {
-    --card: 27vw;
-  }
-  .cover-meta {
-    font-size: max(0.77em, 8px);
-  }
-  .doors {
-    grid-template-columns: 1fr;
-  }
   .studio,
   .studio:not(.radar),
   .studio.radar {
@@ -136,60 +119,8 @@
     font-size: 12px;
     padding-inline: 3px;
   }
-  .front {
-    --card: min(70vw, 35vh, 308px);
-    padding: 37px 0 46px;
-  }
-  .front h2 {
-    font-size: clamp(46px, 14vw, 66px);
-  }
-  .desk-stats {
-    font-size: 11px;
-    max-width: 335px;
-    margin: 5px 0 17px;
-    gap: 3px 0;
-  }
-  .desk-stats span + span:before {
-    margin: 0 6px;
-  }
-  .filters {
-    width: 100%;
-    padding-inline: 14px;
-    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
-  }
-  .fan {
-    height: calc(var(--card) * 1.27 + 48px);
-    margin-top: 26px;
-  }
-  .cover-text span {
-    font-size: 1.09em;
-  }
-  .dock {
-    border-radius: 24px;
-    display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    gap: 1px;
-    padding: 7px;
-  }
-  .dock .counter {
-    grid-column: 1;
-    justify-content: space-around;
-  }
-  .dock .vr {
-    display: none;
-  }
-  .dock .primary {
-    grid-row: 2;
-    grid-column: 1/-1;
-    margin-top: 4px;
-  }
-  .dock .btn,
-  .dock .icon {
-    padding-inline: 10px;
-    min-height: 39px;
-  }
   .shelves {
-    padding-top: 10px;
+    padding-top: 24px;
   }
   .section-title h2,
   .pages h2 {
@@ -252,23 +183,11 @@
   .section-title > .eyebrow {
     display: none;
   }
-  .dock .peek-btn span {
-    display: none;
-  }
-  .desk-stats {
-    max-width: 250px;
-  }
   .logo {
     font-size: 18.6px;
   }
 }
 @media (max-width: 700px) {
-  .desk-stats {
-    max-width: 208px;
-  }
-  .desk-stats span:nth-child(3):before {
-    display: none;
-  }
   .focus-paper .reading-scroll {
     mask-image: linear-gradient(#000 calc(100% - 160px), transparent calc(100% - 100px));
   }

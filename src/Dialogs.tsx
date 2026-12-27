@@ -146,7 +146,7 @@ function Peek({ p, block = 0 }: { p: Entry; block?: number }) {
   )
 }
 function Palette() {
-  const { show, toggleDark, dark, focus, read, location, stack } = useDesk()
+  const { show, toggleDark, dark, focus, read, stack } = useDesk()
   const [q, type] = useState(''),
     [index, set] = useState(0)
   const list = useRef<HTMLDivElement>(null)
@@ -183,7 +183,6 @@ function Palette() {
         ([name]) =>
           !name.includes('Zen') ||
           focus ||
-          !location.page ||
           !!document.querySelector('.reading-scroll'),
       )
       .map(([title, action]) => ({ title, action, kind: 'Action' })),
@@ -531,7 +530,6 @@ function Help() {
     <dl>
       {[
         ['⌘ / Ctrl K', 'Search everything'],
-        ['← →', 'Deal a card'],
         ['/', 'Filter the index'],
         ['J / K', 'Next or previous prompt'],
         ['Space', 'Quick Peek'],

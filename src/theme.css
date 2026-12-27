@@ -321,8 +321,7 @@ kbd {
 }
 .header nav,
 .utilities,
-.tabs,
-.counter {
+.tabs {
   display: flex;
   align-items: center;
 }
