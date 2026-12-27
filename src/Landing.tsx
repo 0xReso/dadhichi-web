@@ -2,41 +2,12 @@ import { copyText, publicRepo } from './provenance'
 import { memo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { itemUrl, meta, pad, resolve } from './data'
+import { current, engineers, itemUrl, meta, pad, resolve } from './data'
+import { HOME_COPY } from './home-copy'
 import { Avatar, BrandMark, CuratorAvatar } from './ui'
 import { Launch } from './Launch'
 
-const picks = [
-  [
-    'anthropic-frontend-design',
-    'Start with what makes your product distinct. Let that guide the type, color, and layout.',
-  ],
-  [
-    'karpathy-autoresearch-loop',
-    'Run each experiment on a fixed budget. Weigh every gain against the complexity it adds.',
-  ],
-  [
-    'openai-define-goal',
-    'Before your agent starts, decide what success looks like and what evidence would prove it.',
-  ],
-  [
-    'emollick-updated-tutor',
-    'Give the tutor a topic. It asks one question at a time and adjusts to your answers.',
-  ],
-  ['google-labs-code-enhance-prompt', 'Turn a rough product idea into a detailed brief for Stitch.'],
-  [
-    'danielmiessler-explain-code',
-    'Paste a snippet after this prompt to unpack the code and the tools it uses.',
-  ],
-  [
-    'notion-notion-meeting-intelligence',
-    'Use your connected Notion workspace to prepare an agenda and a pre-read.',
-  ],
-  [
-    'coreyhaines31-copy-editing',
-    'Edit your landing page in seven passes. Check clarity first, then come back for voice and proof.',
-  ],
-].flatMap(([id, reason]) => resolve([id]).map((p) => ({ p, reason })))
+const picks = HOME_COPY.picks.flatMap(({ id, reason }) => resolve([id]).map((p) => ({ p, reason })))
 
 // A family of engraved waves, with a different phase for each featured workflow.
 export const Engraving = memo(function Engraving({ index }: { index: number }) {
@@ -95,21 +66,16 @@ export function Landing() {
           <BrandMark brand="github" size={16} /> Open source <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <h1>
-          Learn how
-          <br /> <em>they work.</em>
+          {HOME_COPY.heading.plain}
+          <br /> <em>{HOME_COPY.heading.italic}</em>
         </h1>
-        <p>
-          Check what your coding agent built. Try prompts and skills from the people who use them to ship
-          software.
-        </p>
+        <p>{HOME_COPY.intro}</p>
         <div className="intro-links">
-          <a href="#/verify">
-            Verify a change <ArrowRight />
-          </a>
-          <a href="#/library?view=creators">
-            Browse creators <ArrowRight />
+          <a href={HOME_COPY.appHref}>
+            {HOME_COPY.buttonLabel} <ArrowRight />
           </a>
         </div>
+        <p className="intro-meta">{HOME_COPY.smallLine(current.length, engineers.length)}</p>
         <LibraryCredit compact />
       </div>
       <div className="showcase">

@@ -42,8 +42,8 @@
 
 /* Paint on the text rather than changing its dimensions or moving click targets. */
 :is(.spotlight b, .door h3, .section-title a, .shelves footer a,
-    .pick-author, .author b, .external,  .tabs span,
-    .study-layout nav b, .collection-rows b, .assets small, .shortcuts) {
+    .pick-author, .author b, .external, .tabs span,
+    .collection-rows b, .assets small, .shortcuts) {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-size: 0 1.5px;
@@ -52,16 +52,16 @@
 }
 .door h3 { width: fit-content; }
 :is(a, button):is(:hover, :focus-visible) :is(.spotlight b, .door h3, .author b,
-     .tabs span, .study-layout nav b, .collection-rows b, .assets small),
+     .tabs span, .collection-rows b, .assets small),
 :is(.section-title a, .shelves footer a, .pick-author, .external, .shortcuts):is(:hover, :focus-visible) {
   background-size: 100% 1.5px;
 }
 :is(.door, .section-title a, .intro-links > *, .destinations a, .pick-title,
-    .collection-rows button, .assets a, .study-layout nav button, .external) > svg.lucide {
+    .collection-rows button, .assets a, .external) > svg.lucide {
   transition: translate .25s ease;
 }
 :is(.door, .section-title a, .intro-links > *, .destinations a, .pick-title,
-    .collection-rows button, .assets a, .study-layout nav button, .external):is(:hover, :focus-visible) > svg.lucide {
+    .collection-rows button, .assets a, .external):is(:hover, :focus-visible) > svg.lucide {
   translate: 3px -2px;
 }
 .intro-links a:is(:hover, :focus-visible) svg.lucide { translate: 4px 0; }

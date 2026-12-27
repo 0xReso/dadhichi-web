@@ -1,15 +1,17 @@
 import { createDrafts } from './drafts'
 import { Launch } from './Launch'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { diffWordsWithSpace } from 'diff'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, Maximize, MessageSquareText, Minimize, Star } from 'lucide-react'
-import { evidenceUrl, hue, meta, minutes, students } from './data'
+import { diffFor, hue, minutes } from './data'
+import { blanks } from './placeholders'
 import { useDesk, useFocusAction, useStored, type Focus } from './state'
-import type { Entry, Track } from './types'
-import { Avatar, CuratorAvatar, CopyButton, External, IconButton, Print, RepoMark, SaveButton, StackButton, Tabs } from './ui'
+import type { Entry } from './types'
+import { Avatar, CopyButton, External, IconButton, Print, RepoMark, SaveButton, StackButton, Tabs } from './ui'
 import { cautionPrefix, copyLabel, copyText, noteParts, reportUrl, showDate } from './provenance'
 import { Prose, Verbatim } from './Prose'
-import { Fill, Signals, type Passage } from './Analysis'
+import { Customize, Signals, type Passage } from './Analysis'
 
 // Only attach editorial guidance to the published instruction reviewed at the linked revision.
 function WorkflowGuide({ p, text }: { p: Entry; text: string }) {
@@ -30,59 +32,9 @@ function WorkflowGuide({ p, text }: { p: Entry; text: string }) {
       </aside>
     )
   }
-  if (
-    p.id !== 'simonw-showboat-and-tdd' ||
-    p.source !== 'https://simonwillison.net/2026/Feb/10/showboat-and-rodney/' ||
-    p.blocks[0]?.label !== 'Showboat demo' || text !== p.blocks[0].text
-  ) return null
-  return (
-    <aside className="evidence workflow-guide" aria-label="Dadhichi guide">
-      <strong>Use a coding agent</strong> with terminal access to your project and <code>uvx</code> installed.
-      <details>
-        <summary>How to check the demo</summary>
-        <p>
-          After a feature is built, tell the agent which behavior to demonstrate and provide a sample input.
-          Open <code>demo.md</code>, rerun one safe command with that input and compare the output.
-        </p>
-        <p>
-          <External href={p.source}>Simon Willison</External> describes using Claude and Showboat for
-          this <External href="https://github.com/simonw/sqlite-history-json/blob/1320b668183c9110acdb32e3195827f78b80d2cb/demos/cli.md">SQLite CLI demo</External>.
-          He doesn’t specify the exact wording used for that run.
-        </p>
-      </details>
-    </aside>
-  )
+  return null
 }
 
-function OriginalInfo({ p }: { p: Entry }) {
-  const o = p.original!
-  return (
-    <div className="evidence">
-      <b>
-        {o.stage} · {o.version}
-      </b>
-      {o.candidate && (
-        <div>
-          Frozen source shown here.{' '}
-          <External href={evidenceUrl(o.candidate.filePath)}>
-            {o.candidate.version} · {o.candidate.stage}
-          </External>
-        </div>
-      )}
-      <details>
-        <summary>Evaluation evidence · {o.testRuns.length} runs</summary>
-        <p>{o.evidenceSummary}</p>
-        {o.metrics.map((m) => (
-          <div className="my-3" key={m.label}>
-            <External href={evidenceUrl(m.source)}>{m.label}</External>
-            <b> {m.value}</b>
-            <p>{m.detail}</p>
-          </div>
-        ))}
-      </details>
-    </div>
-  )
-}
 function ReportProblem({ p }: { p: Entry }) {
   const url = reportUrl(p)
   return url ? (
@@ -91,13 +43,13 @@ function ReportProblem({ p }: { p: Entry }) {
     </a>
   ) : null
 }
+
 // One line in the header. The panel floats, so opening it never moves the text.
 function ProvenanceLine({ p }: { p: Entry }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const id = useId()
   const { label, reason, dateLabel, date, commit, licence } = p.provenance
-  const house = !!(p.original || p.benchmark)
   const when = showDate(date)
   const license = licence.name ? licence.name + ' License' : ''
   useEffect(() => {
@@ -129,7 +81,7 @@ function ProvenanceLine({ p }: { p: Entry }) {
         <span>
           <b>{label}</b>
           {when && ` · ${dateLabel} ${when}`}
-          {licence.name ? ' · ' + licence.name : !house && !licence.url && ' · License not recorded'}
+          {licence.name ? ' · ' + licence.name : !licence.url && ' · License not recorded'}
           {p.note && ' · Note'}
         </span>
         <ChevronDown aria-hidden size={12} />
@@ -148,20 +100,16 @@ function ProvenanceLine({ p }: { p: Entry }) {
               </dd>
             </>
           )}
-          {!house && (
-            <>
-              <dt>License</dt>
-              <dd>
-                {licence.url ? (
-                  <a href={licence.url.startsWith('https:') ? licence.url : './' + licence.url} target="_blank" rel="noopener noreferrer">
-                    {license || 'License file'}
-                  </a>
-                ) : (
-                  license || 'Not recorded'
-                )}
-              </dd>
-            </>
-          )}
+          <dt>License</dt>
+          <dd>
+            {licence.url ? (
+              <a href={licence.url.startsWith('https:') ? licence.url : './' + licence.url} target="_blank" rel="noopener noreferrer">
+                {license || 'License file'}
+              </a>
+            ) : (
+              license || 'Not recorded'
+            )}
+          </dd>
           {p.trend && (
             <>
               <dt>Discovery score</dt>
@@ -187,8 +135,9 @@ function ProvenanceLine({ p }: { p: Entry }) {
     </div>
   )
 }
+
 function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => void }) {
-  const { creator: c, trend: t, benchmark: b } = p
+  const { creator: c, trend: t } = p
   const { read } = useDesk()
   return (
     <header className="reader-head" style={{ '--hue': hue(c?.account) } as CSSProperties}>
@@ -196,7 +145,7 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
       <div className="chapter">
         <i />
         {p.archived ? 'Superseded · ' : ''}
-        {t ? 'Trending / ' : b ? 'Benchmark / ' : p.original ? 'Original / ' : ''}
+        {t ? 'Trending / ' : ''}
         {p.regime}
         {p.artifactLabel && ' / ' + p.artifactLabel}
       </div>
@@ -222,11 +171,6 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
             {t.repo} <Star />
             {t.stars.toLocaleString()}
           </External>
-        ) : p.original ? (
-          <a className="author" href={meta.curator.githubUrl}>
-            <CuratorAvatar size={40} />
-            <b>{p.author}</b>
-          </a>
         ) : (
           <b>{p.author}</b>
         )}
@@ -240,7 +184,7 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
       </div>
       {onUse && (
         <div className="prompt-actions">
-          <CopyButton key={p.id} text={copyText(p, p.text)} label={p.benchmark ? 'Copy Benchmark' : copyLabel(p)} />
+          <CopyButton key={p.id} text={copyText(p, p.text)} label={copyLabel(p)} />
           <button className="jump-use" onClick={onUse}>
             Use prompt <ArrowDown size={14} />
           </button>
@@ -249,6 +193,44 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
     </header>
   )
 }
+
+function Changes({ diff }: { diff: NonNullable<ReturnType<typeof diffFor>> }) {
+  const [layout, setLayout] = useState('Side by side')
+  const delta = useMemo(() => diffWordsWithSpace(diff.oldText, diff.newText), [diff.oldText, diff.newText])
+  return (
+    <div className="changes">
+      <div className="changes-head">
+        <div>
+          <span className="eyebrow">Revision · {diff.date}</span>
+          <p>{diff.note}</p>
+        </div>
+        <Tabs
+          labels={['Side by side', 'Unified']}
+          name="Diff layout"
+          active={layout}
+          onChange={setLayout}
+        />
+      </div>
+      <div className="compare-grid">
+        {(layout === 'Unified' ? ['Changes'] : ['Before', 'After']).map((side) => (
+          <div className="diff" key={side}>
+            <b>{side}</b>
+            <pre>
+              {delta.map(({ added, removed, value }, i) =>
+                added
+                  ? side !== 'Before' && <ins key={i}>{value}</ins>
+                  : removed
+                    ? side !== 'After' && <del key={i}>{value}</del>
+                    : value,
+              )}
+            </pre>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Notes({ active, toggle }: { active: boolean; toggle: () => void }) {
   return (
     <IconButton label="Margin Notes" active={active} onClick={toggle}>
@@ -271,12 +253,7 @@ export function Zen({ focus }: { focus: Focus }) {
     root.current?.focus({ preventScroll: true })
     return () => before?.focus({ preventScroll: true })
   }, [])
-  const card = !reduced && focus.cover
-  const frame = card
-    ? `inset(${card.top}px ${innerWidth - card.right}px ${innerHeight - card.bottom}px ${card.left}px round 22px)`
-    : undefined
-  const open = 'inset(0px 0px 0px 0px round 0px)'
-  const folded = frame ? { clipPath: frame, opacity: 0.55 } : { opacity: 0, y: reduced ? 0 : 14 }
+  const folded = { opacity: 0, y: reduced ? 0 : 14 }
   return (
     <motion.div
       className="zen"
@@ -287,7 +264,7 @@ export function Zen({ focus }: { focus: Focus }) {
       aria-modal="true"
       aria-label="Zen Reader"
       initial={folded}
-      animate={{ opacity: 1, y: 0, clipPath: frame ? open : undefined }}
+      animate={{ opacity: 1, y: 0 }}
       exit={folded}
       transition={{ type: 'spring', stiffness: 270, damping: 30, mass: 0.88, opacity: { duration: 0.2 } }}
       style={
@@ -298,7 +275,6 @@ export function Zen({ focus }: { focus: Focus }) {
         } as CSSProperties
       }
     >
-      {card && <motion.div aria-hidden className="morph-surface" layoutId="desk-cover" />}
       <Reader p={focus.p} zen={focus} notes={style.notes} block={block} select={select} />
       <motion.div
         className="comfort glass"
@@ -373,27 +349,39 @@ export function Zen({ focus }: { focus: Focus }) {
     </motion.div>
   )
 }
+
 interface ReaderProps {
   p: Entry
   zen?: Focus
   notes?: boolean
   initialBlock?: number
+  initialMode?: 'Changes'
   block?: number
   select?: (i: number) => void
   back?: () => void
-  track?: Track
 }
-export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, track }: ReaderProps) {
-  const { read, student } = useDesk()
+export function Reader({ p, zen, notes, initialBlock = 0, initialMode, block, select, back }: ReaderProps) {
+  const { read } = useDesk()
   const [annotate, toggle] = useStored('marginNotes', false)
-  const [mode, change] = useState(zen?.fill ? 'Fill' : 'Reader')
-  const [drafts] = useState(() => zen?.drafts ?? createDrafts())
-  const [openedFill, setOpenedFill] = useState(!!zen?.fill)
   const [localBlock, setBlock] = useState(initialBlock)
   const [hit, highlight] = useState<Passage>()
   const index = block ?? localBlock
   const section = index ? p.blocks[index - 1] : undefined
   const text = section?.text ?? p.text
+  const hasBlanks = useMemo(() => blanks(text).length > 0, [text])
+  const diff = diffFor(p.id)
+  const [mode, change] = useState<string>(() => {
+    if (zen?.mode === 'Customize' && hasBlanks) return 'Customize'
+    if (zen?.mode === 'Changes' && diff) return 'Changes'
+    if (initialMode === 'Changes' && diff) return 'Changes'
+    return 'Reader'
+  })
+  const [drafts] = useState(() => zen?.drafts ?? createDrafts())
+  const [openedCustomize, setOpenedCustomize] = useState(() => mode === 'Customize')
+  const activeMode =
+    (mode === 'Customize' && !hasBlanks) || (mode === 'Changes' && !diff)
+      ? 'Reader'
+      : mode
   const root = useRef<HTMLDivElement>(null)
   const progress = useRef<HTMLDivElement>(null)
   const handoff = useRef<HTMLDivElement>(null)
@@ -408,13 +396,20 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
     pane.scrollTop = readingPosition.current
     pane.querySelector<HTMLButtonElement>('.jump-use')?.focus({ preventScroll: true })
   }
-  const study =
-    zen?.track ?? track ?? (student ? students.tracks.find((t) => t.promptIds.includes(p.id)) : undefined)
   const launch = () =>
-    read({ p, drafts, from: root.current ?? undefined, block: index, track: study, fill: mode === 'Fill' })
+    read({
+      p,
+      drafts,
+      from: root.current ?? undefined,
+      block: index,
+      mode: activeMode === 'Customize' || activeMode === 'Changes' ? activeMode : 'Reader',
+    })
   useFocusAction(() => {
     if (!zen) launch()
   })
+  useEffect(() => {
+    if (initialMode === 'Changes' && diff) change('Changes')
+  }, [initialMode, diff])
   function measure() {
     const el = root.current!
     const ratio = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)
@@ -441,14 +436,14 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
     root.current?.querySelector('mark')?.scrollIntoView({ block: 'center' })
   }, [hit])
   const passage = useRef(0)
-  const previousView = useRef({ mode, index })
+  const previousView = useRef({ mode: activeMode, index })
   useLayoutEffect(() => {
     const prev = previousView.current
-    previousView.current = { mode, index }
+    previousView.current = { mode: activeMode, index }
     if (prev.index !== index) passage.current = 0
-    if (prev.mode === mode && prev.index === index) return
+    if (prev.mode === activeMode && prev.index === index) return
     const pane = root.current!
-    if (mode !== 'Reader' || !passage.current) {
+    if (activeMode !== 'Reader' || !passage.current) {
       pane.scrollTop = 0
       return
     }
@@ -458,15 +453,26 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
       if (zen) pane.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
-  }, [mode, index, zen])
+  }, [activeMode, index, zen])
   function switchMode(v: string) {
-    if (v === mode) return
-    if (mode === 'Reader') passage.current = root.current?.scrollTop ?? 0
-    if (v === 'Fill') setOpenedFill(true)
+    if (v === activeMode) return
+    if (activeMode === 'Reader') passage.current = root.current?.scrollTop ?? 0
+    if (v === 'Customize') setOpenedCustomize(true)
     change(v)
     highlight(undefined)
   }
-  const fields = ['Reader', 'Verbatim', 'X-Ray', study ? 'Try with my topic' : 'Fill']
+  const fields = [
+    'Reader',
+    'Verbatim',
+    'X-Ray',
+    ...(hasBlanks ? ['Customize'] : []),
+    ...(diff ? ['Changes'] : []),
+  ]
+  const zenFields = [
+    'Reader',
+    ...(hasBlanks ? ['Customize'] : []),
+    ...(diff ? ['Changes'] : []),
+  ]
   return (
     <section className={'reader ' + (zen ? 'focus-paper' : '')}>
       <div className="progress" ref={progress} />
@@ -478,26 +484,28 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
       )}
       <div className="reading-scroll" ref={root} onScroll={measure} tabIndex={0} aria-label="Reading pane">
         <div className="paper">
-          <ReaderHead p={p} zen={!!zen} onUse={mode === 'Reader' ? jumpToApps : undefined} />
-          {zen && (
+          <ReaderHead p={p} zen={!!zen} onUse={activeMode === 'Reader' ? jumpToApps : undefined} />
+          {zen && zenFields.length > 1 && (
             <div className="study-tabs">
               <Tabs
-                name={study ? "Study mode" : "Prompt mode"}
-                labels={['Reader', study ? 'Try with my topic' : 'Adapt prompt']}
-                active={mode === 'Fill' ? (study ? 'Try with my topic' : 'Adapt prompt') : 'Reader'}
-                onChange={(v) => switchMode(v === 'Reader' ? v : 'Fill')}
+                name="Prompt mode"
+                labels={zenFields}
+                active={zenFields.includes(activeMode) ? activeMode : 'Reader'}
+                onChange={switchMode}
               />
             </div>
           )}
-          {mode !== 'Reader' && <WorkflowGuide p={p} text={text} />}
-          {mode !== 'Reader' && mode !== 'Fill' && <Launch key={index} text={copyText(p, text)} />}
+          {activeMode !== 'Reader' && activeMode !== 'Changes' && <WorkflowGuide p={p} text={text} />}
+          {activeMode !== 'Reader' && activeMode !== 'Customize' && activeMode !== 'Changes' && (
+            <Launch key={index} text={copyText(p, text)} />
+          )}
           {!zen && (
             <div className="actions">
               <Tabs
                 labels={fields}
-                active={mode === 'Fill' ? fields[3] : mode}
+                active={activeMode}
                 name="Reading mode"
-                onChange={(v) => switchMode(v === fields[3] ? 'Fill' : v)}
+                onChange={switchMode}
               />
               <div className="action-buttons">
                 <Notes active={annotate} toggle={() => toggle(!annotate)} />
@@ -505,9 +513,9 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 <StackButton p={p} />
                 <CopyButton
                   text={copyText(p, p.text)}
-                  icon={mode === 'Reader'}
-                  className={mode === 'Reader' ? 'icon' : 'btn outline-btn'}
-                  label={p.benchmark ? 'Copy Benchmark' : copyLabel(p)}
+                  icon={activeMode === 'Reader'}
+                  className={activeMode === 'Reader' ? 'icon' : 'btn outline-btn'}
+                  label={copyLabel(p)}
                 />
                 <button className="btn outline-btn focus-action" onClick={launch}>
                   <Maximize />
@@ -522,7 +530,10 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 aria-label="Source block"
                 value={index}
                 onChange={(e) => {
-                  ;(select ?? setBlock)(+e.target.value)
+                  const nextIndex = +e.target.value
+                  const nextText = nextIndex ? p.blocks[nextIndex - 1]?.text ?? p.text : p.text
+                  ;(select ?? setBlock)(nextIndex)
+                  if (mode === 'Customize' && !blanks(nextText).length) change('Reader')
                   highlight(undefined)
                 }}
               >
@@ -541,9 +552,8 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
               <strong>Caution</strong> {p.caution}
             </aside>
           )}
-          {mode === 'Reader' ? (
+          {activeMode === 'Reader' ? (
             <>
-              {p.original && <OriginalInfo p={p} />}
               <Prose
                 text={text}
                 title={p.title}
@@ -551,22 +561,6 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 source={p.source}
                 long={text.split(/\s+/).length >= 350}
               />
-              {p.benchmark && (
-                <article className="prose">
-                  <h2>Acceptance criteria</h2>
-                  <ul>
-                    {p.benchmark.passChecklist.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
-                  <h2>Failure cases</h2>
-                  <ul>
-                    {p.benchmark.whatBreaksOnWeakModels.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
-                </article>
-              )}
               <div className="reader-handoff" ref={handoff} tabIndex={-1} role="region" aria-label="Use this prompt">
                 <WorkflowGuide p={p} text={text} />
                 <Launch key={index} text={copyText(p, text)} />
@@ -577,9 +571,9 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 <Print kind={0} />
               </div>
             </>
-          ) : mode === 'Verbatim' ? (
+          ) : activeMode === 'Verbatim' ? (
             <Verbatim text={text} hit={hit} />
-          ) : mode === 'X-Ray' ? (
+          ) : activeMode === 'X-Ray' ? (
             <Signals
               text={text}
               revision={p.revision && !index}
@@ -588,10 +582,18 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 change('Verbatim')
               }}
             />
+          ) : activeMode === 'Changes' && diff ? (
+            <Changes diff={diff} />
           ) : null}
-          {openedFill && (
-            <div hidden={mode !== 'Fill'}>
-              <Fill key={index} text={text} preface={cautionPrefix(p)} track={study} drafts={drafts} draftKey={JSON.stringify([p.id, index, study?.id])} />
+          {openedCustomize && hasBlanks && (
+            <div hidden={activeMode !== 'Customize'}>
+              <Customize
+                key={index}
+                text={text}
+                preface={cautionPrefix(p)}
+                drafts={drafts}
+                draftKey={JSON.stringify([p.id, index])}
+              />
             </div>
           )}
         </div>

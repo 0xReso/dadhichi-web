@@ -39,33 +39,6 @@
   .studio.radar {
     grid-template-columns: 328px minmax(0, 1fr);
   }
-  .arena-inner {
-    padding: 22px;
-  }
-  .stage-controls {
-    gap: 2px;
-    padding: 6px;
-    flex-wrap: wrap;
-  }
-  .stage-controls .btn {
-    font-size: 12px;
-    padding: 0 6px;
-  }
-  .study-layout {
-    grid-template-columns: 242px minmax(0, 1fr);
-    gap: 16px;
-  }
-  .steps {
-    grid-template-columns: 1fr;
-  }
-  .steps > div {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-  }
-  .steps p {
-    margin: 0;
-  }
 }
 @media (max-width: 860px) {
   :root {
@@ -117,7 +90,7 @@
     flex: 1;
     border: none;
   }
-  .studio:not(.arena):not(.show-reader) > :is(.reader, .collection, .empty),
+  .studio:not(.show-reader) > :is(.reader, .collection, .empty),
   .show-reader .index {
     display: none;
   }
@@ -131,37 +104,8 @@
     border-bottom: 1px solid var(--line);
     font-size: 13px;
   }
-  .studio.arena {
-    height: auto;
-  }
-  .bench-list {
-    display: flex;
-    overflow: auto;
-    padding: 12px 16px;
-  }
-  .bench-list .index-row {
-    min-width: 240px;
-    max-width: 240px;
-    border: 1px solid var(--line);
-    margin-right: 8px;
-  }
-  .benchmarks {
-    border-bottom: 1px solid var(--line);
-  }
-  .principles,
   .assets {
     grid-template-columns: 1fr 1fr;
-  }
-  .study-layout {
-    display: block;
-  }
-  .study-layout nav {
-    display: flex;
-    overflow: auto;
-    padding-bottom: 14px;
-  }
-  .study-layout nav button {
-    min-width: 238px;
   }
 }
 @media (max-width: 700px) {
@@ -288,47 +232,11 @@
   .focus-paper .paper {
     padding-top: 35px;
   }
-  .stage-id {
-    left: 12px;
-    font-size: 9px;
-  }
-  .stage .hint {
-    display: none;
-  }
-  .arena-inner {
-    padding: 18px 14px 48px;
-  }
-  .criteria,
-  .choices,
-  .forge-checks,
-  .principles,
   .assets {
     grid-template-columns: 1fr;
   }
-  .stage-controls input {
-    width: 65px;
-  }
-  .stage-controls .btn {
-    gap: 4px;
-    font-size: 11px;
-  }
-  .stage-controls .btn .lucide {
-    display: none;
-  }
   .pages {
     padding-top: 32px;
-  }
-  .page-intro .print {
-    display: none;
-  }
-  .study {
-    padding: 18px;
-  }
-  .study .collection-rows button {
-    padding-inline: 0;
-  }
-  .study .collection-rows .grade {
-    display: none;
   }
 }
 @media (max-width: 365px) {
@@ -370,8 +278,7 @@
 }
 @media (max-width: 860px) {
   /* Phones have no Space, slash or F key to press. */
-  .index kbd,
-  .arena-inner kbd {
+  .index kbd {
     display: none;
   }
 }
@@ -384,8 +291,7 @@
     position: absolute;
     inset: -5px 0;
   }
-  .index .radar-types button::after,
-  .benchmarks .radar-types button::after {
+  .index .radar-types button::after {
     inset: -8px 0;
   }
   .index .radar-types button {

@@ -1,9 +1,6 @@
 // Created by a Reader and shared only with its focus view. No browser storage.
 type Draft = {
-  brief: Record<string, string>
   values: Record<string, string>
-  context: string
-  review: string[]
 }
 
 export function createDrafts() {

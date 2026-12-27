@@ -1,100 +1,9 @@
-import { motion } from 'motion/react'
-import { ArrowUpRight, Check, Download, Layers, X } from 'lucide-react'
-import { meta, minutes, pad, resolve, route, students, studyItems } from './data'
+import { ArrowUpRight, Check, Download, X } from 'lucide-react'
+import { meta } from './data'
 import { useDesk } from './state'
-import { EntryMark, BrandMark, Print } from './ui'
+import { BrandMark } from './ui'
 import visuals from './visuals.json'
 import './brand.css'
-
-export function Students() {
-  const {
-    location: { query },
-    read,
-    add,
-  } = useDesk()
-  const { tracks, hero, antiCheatRules } = students
-  const selected = tracks.find((t) => t.id === query.get('track')) || tracks[0]
-  return (
-    <main className="pages student-page">
-      <div className="page-intro">
-        <div>
-          <div className="chapter">
-            <i />
-            Student Hub · {tracks.length} tracks · {studyItems.length} prompts
-          </div>
-          <h1>{hero.title}</h1>
-          <p>{hero.subtitle}</p>
-        </div>
-        <Print kind={3} />
-      </div>
-      <div className="study-layout">
-        <nav>
-          {tracks.map((t, i) => (
-            <button
-              key={t.id}
-              onClick={() => route('students', { track: t.id })}
-              aria-current={t === selected}
-            >
-              <span>{pad(i + 1)}</span>
-              <div>
-                <b>{t.name}</b>
-                <small>{t.promptIds.length} prompts</small>
-              </div>
-              <ArrowUpRight />
-            </button>
-          ))}
-        </nav>
-        <motion.section
-          className="study"
-          key={selected.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="eyebrow accent">{selected.accentTag}</div>
-          <h2>{selected.tagline}</h2>
-          <div className="steps">
-            {selected.recommendedWorkflow.map((s, i) => (
-              <div key={s}>
-                <b>{pad(i + 1)}</b>
-                <p>{s.replace(/^\d+\. /, '')}</p>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-3 justify-between items-center">
-            <h3>Track prompts</h3>
-            <button className="btn primary" onClick={() => add(selected.promptIds, undefined, true)}>
-              <Layers />
-              Load Track into My Stack
-            </button>
-          </div>
-          <div className="collection-rows">
-            {resolve(selected.promptIds).map((p) => (
-              <button key={p.id} onClick={() => read({ p, track: selected })}>
-                <EntryMark p={p} />
-                <div>
-                  <b>{p.title}</b>
-                  <small>
-                    {p.author} · {minutes(p)}
-                  </small>
-                </div>
-                <ArrowUpRight />
-              </button>
-            ))}
-          </div>
-        </motion.section>
-      </div>
-      <h2>Four learning principles</h2>
-      <div className="principles">
-        {antiCheatRules.map((rule, i) => (
-          <div key={rule}>
-            <span className="eyebrow accent">{pad(i + 1)}</span>
-            <p>{rule}</p>
-          </div>
-        ))}
-      </div>
-    </main>
-  )
-}
 
 const logoRules = [
   { ok: true, name: 'mark', title: 'Keep the colours', text: 'Keep the D in ink and the bookmark in red.' },
@@ -102,6 +11,13 @@ const logoRules = [
   { ok: false, name: 'recolour', title: 'Don’t recolour it', text: 'For one colour, use the one-colour file.' },
   { ok: false, name: 'frame', title: 'Don’t draw a frame', text: 'Use the tile file if you need a shape behind it.' },
 ]
+
+const typefaces = [
+  ['Manrope', 'Interface and headings'],
+  ['Geist', 'Prompt reader'],
+  ['Source Serif 4', 'Long reading'],
+  ['JetBrains Mono', 'Code'],
+] as const
 
 export function Brand() {
   const { toast, dark } = useDesk()
@@ -204,9 +120,12 @@ export function Brand() {
         </section>
       ))}
       <h2>Typography</h2>
-      {['Newsreader', 'Source Serif 4', 'Inter', 'JetBrains Mono'].map((font) => (
+      {typefaces.map(([font, role]) => (
         <div key={font} style={{ fontFamily: `'${font}'` }} className="specimen">
-          <small>{font}</small>The craft of a good prompt.
+          <small>
+            {font} · {role}
+          </small>
+          The craft of a good prompt.
         </div>
       ))}
       <section aria-labelledby="mark-sources">

@@ -1,7 +1,6 @@
 import { everywhere, searchLibrary, type Kind, type LibraryDoc } from './search'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { motion } from 'motion/react'
-import { diffWordsWithSpace } from 'diff'
 import {
   ArrowDownWideNarrow,
   ArrowUpRight,
@@ -13,11 +12,10 @@ import {
   ChevronRight,
   Eye,
   FileText,
-  GitCompareArrows,
+  GraduationCap,
   Layers,
   LibraryBig,
   PanelLeft,
-  PenTool,
   Radio,
   Search,
   Users,
@@ -26,7 +24,6 @@ import {
 import {
   current,
   data,
-  diffs,
   engineers,
   get,
   hue,
@@ -35,16 +32,16 @@ import {
   meta,
   minutes,
   pad,
-  originals,
   playbooks,
   prompts,
   resolve,
   route,
   snapshot,
-  stacks,
-  studyItems,
+  stackFor,
+  students,
   trending,
 } from './data'
+import { isRetired } from './routes'
 import type { Creator, Entry } from './types'
 import { editorialRank } from './provenance'
 import { useDesk, useKeys } from './state'
@@ -53,15 +50,16 @@ import { Reader } from './Reader'
 
 const long = current.filter((p) => p.words >= 350)
 const short = current.filter((p) => p.words < 350)
+const tracks = students.tracks
+  .filter((t) => t.id !== 'exam-mastery')
+  .map((t) => ({ ...t, promptIds: t.promptIds.filter((pid) => !isRetired(pid)) }))
 const collections = [
   ['all', 'All Prompts', LibraryBig, current.length],
   ['long', 'Long Reads', BookOpen, long.length],
   ['short', 'Short Reads', FileText, short.length],
   ['creators', 'Creators', Users, engineers.length],
   ['playbooks', 'Playbooks', BookMarked, playbooks.length],
-  ['stacks', 'Starter Stacks', Layers, stacks.length],
-  ['diffs', 'Diffs', GitCompareArrows, diffs.length],
-  ['originals', 'Originals', PenTool, originals.length],
+  ['students', 'For students', GraduationCap, tracks.length],
   ['saved', 'Saved Vault', Bookmark, 0],
 ] as const
 const pageSize = 12
@@ -92,7 +90,6 @@ function Rank({ t, sort }: { t: NonNullable<Entry['trend']>; sort: string }) {
 }
 const textLabels: Record<string, string> = { Exact: 'Exact text', Excerpt: 'Excerpt' }
 const editorial = editorialRank(playbooks)
-const studyIds = new Set(studyItems.map((p) => p.id))
 type Row = { id: string; title: string; subtitle: string; p?: Entry; person?: Creator }
 const promptRow = (p: Entry): Row => ({
   id: p.id,
@@ -114,28 +111,22 @@ function collect(view: string, saved: string[], id: string): Row[] {
         person,
       }))
     case 'playbooks':
-      return playbooks.map((t) => ({
-        id: t.id,
-        title: t.problem,
-        subtitle: t.entries.length + ' perspectives',
-      }))
-    case 'stacks':
-      return stacks.map((t) => ({
+      return playbooks.map((t) => {
+        const count = t.entries.filter((e) => !isRetired(e.promptId)).length
+        return {
+          id: t.id,
+          title: t.problem,
+          subtitle: count + (count === 1 ? ' perspective' : ' perspectives'),
+        }
+      })
+    case 'students':
+      return tracks.map((t) => ({
         id: t.id,
         title: t.name,
-        subtitle: t.promptIds.length + ' prompts · ' + t.stats.tokens + ' tokens',
+        subtitle: t.promptIds.length + (t.promptIds.length === 1 ? ' prompt · ' : ' prompts · ') + t.accentTag,
       }))
-    case 'diffs':
-      return diffs.map((d) => ({
-        id: d.id,
-        title: d.title,
-        subtitle: d.author + ' · ' + d.date,
-        person: get(d.id)?.creator,
-      }))
-    case 'originals':
-      return originals.map(promptRow)
     case 'saved':
-      return resolve(saved).map(promptRow)
+      return resolve(saved.filter((sid) => !isRetired(sid))).map(promptRow)
     case 'short':
       return short.map(promptRow)
     case 'long':
@@ -147,10 +138,9 @@ function collect(view: string, saved: string[], id: string): Row[] {
 const collectionKinds: Record<string, Kind> = {
   creators: 'Creator',
   playbooks: 'Playbook',
-  stacks: 'Stack',
-  diffs: 'Diff',
+  students: 'Track',
 }
-const notEntries = new Set<Kind>([...Object.values(collectionKinds), 'Track'])
+const notEntries = new Set<Kind>(Object.values(collectionKinds))
 // Links to matches, or to nearby problems, outside the open section.
 function Elsewhere({ label, docs }: { label: string; docs: LibraryDoc[] }) {
   return (
@@ -174,22 +164,20 @@ export function Studio({ radar }: { radar: boolean }) {
   const {
     location: { page, query },
     saved,
-    student,
     show,
     focus,
     modal,
   } = useDesk()
+  const activeSaved = saved.filter((sid) => !isRetired(sid))
   const person = query.get('creator')?.replace(/^@/, '')
-  const view = radar
-    ? 'radar'
-    : person
-      ? 'creators'
-      : query.get('view') || (get(query.get('id') || '')?.original ? 'originals' : 'all')
+  const view = radar ? 'radar' : person ? 'creators' : query.get('view') || 'all'
   const id = person || query.get('id') || ''
   const filters = Object.fromEntries(query)
-  // A deep-linked source block belongs only to the entry the search result opened.
+  // A deep-linked source block or reader mode belongs only to the entry the link opened.
   const linkedBlock = Number(filters.block)
+  const linkedMode = filters.mode
   delete filters.block
+  delete filters.mode
   const { q = '', regime = '', text = '' } = filters
   // An old link to New shows everything once the snapshot is too old to call new.
   const type = filters.type === 'new' && !snapshot.fresh ? 'all' : filters.type || 'all'
@@ -207,19 +195,17 @@ export function Studio({ radar }: { radar: boolean }) {
   const list = useRef<HTMLDivElement>(null)
   const title = radar ? 'Trending Radar' : collections.find((c) => c[0] === view)?.[1] || 'All Prompts'
   const publisher = view === 'creators' ? query.get('publisher') : null
-  const candidates = (radar ? byType(type).map(promptRow) : collect(view, saved, id))
-    .filter(r => !publisher || (r.person?.tier === 'lab' ? 'Teams' : 'People') === publisher)
+  const candidates = (radar ? byType(type).map(promptRow) : collect(view, activeSaved, id))
+    .filter((r) => !publisher || (r.person?.tier === 'lab' ? 'Teams' : 'People') === publisher)
     .filter(
       (r) =>
         (!regime || (r.p?.regime || r.person?.regime) === regime) && (!text || r.p?.provenance.label === textLabels[text]),
     )
-  const sortable = candidates.some(r => r.p)
+  const sortable = candidates.some((r) => r.p)
   if (sortable)
     candidates.sort((a, b) => {
       const x = a.p!,
         y = b.p!
-      if (!radar && student && !query.has('sort') && studyIds.has(x.id) !== studyIds.has(y.id))
-        return studyIds.has(x.id) ? -1 : 1
       switch (sort) {
         case 'Longest read':
           return y.words - x.words
@@ -240,7 +226,7 @@ export function Studio({ radar }: { radar: boolean }) {
   let rows: (Row & { section?: number })[] = candidates
   if (results) {
     const kind = collectionKinds[view]
-    const hits = results.hits.filter((h) => (kind ? h.doc.kind === kind : !notEntries.has(h.doc.kind)))
+    const hits = results.hits.filter((h) => !isRetired(h.doc.id) && (kind ? h.doc.kind === kind : !notEntries.has(h.doc.kind)))
     const order = new Map(hits.map((h, i) => [h.doc.id, i]))
     rows = candidates
       .filter((r) => order.has(r.id))
@@ -252,27 +238,28 @@ export function Studio({ radar }: { radar: boolean }) {
       if (complete.length) rows = complete
     }
   }
-  const outside = results ? everywhere(results) : []
+  const outside = results ? everywhere(results).filter((h) => !isRetired(h.doc.id)) : []
   // The open section leads unless something elsewhere is among the best three.
   const elsewhere = !rows.length
     ? outside.slice(0, 5)
     : view === 'all' && ranked && !regime && !text
       ? outside.slice(0, 3).filter((h) => h.doc.kind !== 'Prompt' && h.score > outside[0].score * 0.3)
       : []
-  const activeId =
-    view === 'originals'
-      ? get(id)?.id || (!query.has('sort') && originals.find((p) => p.original?.stage === 'Promoted')?.id)
-      : id
   // Never open the first entry in place of a missing one. That credits the wrong person.
-  const missing = linked(query)?.title === ''
-  const selected = missing ? -1 : Math.max(
-    0,
-    rows.findIndex((r) => r.id === activeId),
-  )
+  const missing = linked(query)?.title === '' || (view === 'students' && id === 'exam-mastery')
+  const selected = missing
+    ? -1
+    : Math.max(
+        0,
+        rows.findIndex((r) => r.id === id),
+      )
   const row: (typeof rows)[number] | undefined = rows[selected],
     p = row?.p
-  const initialBlock = row?.section ?? (p && p.id === id && Number.isInteger(linkedBlock) &&
-    linkedBlock > 0 && linkedBlock <= p.blocks.length ? linkedBlock : 0)
+  const initialBlock =
+    row?.section ??
+    (p && p.id === id && Number.isInteger(linkedBlock) && linkedBlock > 0 && linkedBlock <= p.blocks.length
+      ? linkedBlock
+      : 0)
   const start = Math.max(0, Math.floor(selected / pageSize)) * pageSize
   useEffect(() => {
     list.current?.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' })
@@ -283,7 +270,7 @@ export function Studio({ radar }: { radar: boolean }) {
   // A link can name the wrong section, or come from another visitor's vault. Open the entry where it lives.
   useLayoutEffect(() => {
     const entry = person ? undefined : get(id)
-    if (entry && (radar ? !entry.trend : entry.trend || entry.benchmark || (view === 'saved' && !saved.includes(id))))
+    if (entry && (radar ? !entry.trend : entry.trend || (view === 'saved' && !activeSaved.includes(id))))
       window.location.replace(itemUrl(entry))
     // Removing the open entry from the vault should not navigate, so saved is left out.
   }, [id, view, radar])
@@ -338,7 +325,7 @@ export function Studio({ radar }: { radar: boolean }) {
   }
   const railToggle = () =>
     matchMedia('(max-width: 1060px)').matches ? toggle(!menu) : collapse(!collapsed)
-  const canFilter = !['stacks', 'playbooks', 'diffs', 'creators', 'originals'].includes(view)
+  const canFilter = !['playbooks', 'creators', 'students'].includes(view)
   return (
     <main
       className={
@@ -372,7 +359,7 @@ export function Studio({ radar }: { radar: boolean }) {
                   {key === view && <motion.i layoutId="rail" className="slider" />}
                   <Icon />
                   <span>{label}</span>
-                  <small>{key === 'saved' ? saved.length : count}</small>
+                  <small>{key === 'saved' ? activeSaved.length : count}</small>
                 </button>
               ))}
             </nav>
@@ -422,13 +409,18 @@ export function Studio({ radar }: { radar: boolean }) {
           </div>
           {radar && (
             <div className="radar-types">
-              {radarFilters.filter(([key]) => key !== 'new' || snapshot.fresh).map(([key, label]) => (
-                <button
-                  title={key === 'new' ? 'New since ' + snapshot.since : undefined}
-                  aria-pressed={type === key} onClick={() => filter({ type: key })} key={key}>
-                  {label} <span>{byType(key).length}</span>
-                </button>
-              ))}
+              {radarFilters
+                .filter(([key]) => key !== 'new' || snapshot.fresh)
+                .map(([key, label]) => (
+                  <button
+                    title={key === 'new' ? 'New since ' + snapshot.since : undefined}
+                    aria-pressed={type === key}
+                    onClick={() => filter({ type: key })}
+                    key={key}
+                  >
+                    {label} <span>{byType(key).length}</span>
+                  </button>
+                ))}
             </div>
           )}
           {view === 'creators' && (
@@ -437,7 +429,7 @@ export function Studio({ radar }: { radar: boolean }) {
                 name="Publisher"
                 labels={['All', 'People', 'Teams']}
                 active={publisher || 'All'}
-                onChange={value => filter({ publisher: value === 'All' ? '' : value })}
+                onChange={(value) => filter({ publisher: value === 'All' ? '' : value })}
               />
             </div>
           )}
@@ -450,7 +442,7 @@ export function Studio({ radar }: { radar: boolean }) {
               placeholder={radar ? 'Find an artifact…' : 'Filter ' + title.toLowerCase() + '…'}
               value={q}
               onChange={(e) => filter({ q: e.target.value })}
-              onKeyDown={e => {
+              onKeyDown={(e) => {
                 if (e.key === 'Enter' && (rows.length || elsewhere.length) && !e.nativeEvent.isComposing) {
                   e.preventDefault()
                   if (rows.length) choose(0)
@@ -500,7 +492,7 @@ export function Studio({ radar }: { radar: boolean }) {
           {results && !rows.length && !elsewhere.length && (
             <Elsewhere
               label={results.related ? 'No close match. Nearest entries:' : 'No close match. Common problems:'}
-              docs={results.suggestions}
+              docs={results.suggestions.filter((d) => !isRetired(d.id))}
             />
           )}
           {rows.slice(start, start + pageSize).map((r, i) => (
@@ -537,7 +529,7 @@ export function Studio({ radar }: { radar: boolean }) {
                     <span> · {r.p.artifactLabel}</span>
                   </small>
                 ) : (
-                  <small>{r.section && r.p ? r.p.blocks[r.section-1].label + ' · ' + r.p.author : r.subtitle}</small>
+                  <small>{r.section && r.p ? r.p.blocks[r.section - 1].label + ' · ' + r.p.author : r.subtitle}</small>
                 )}
               </div>
               {radar && (
@@ -550,7 +542,7 @@ export function Studio({ radar }: { radar: boolean }) {
           ))}
           {!rows.length && !results && (
             <div className="empty">
-              {view === 'saved' && !saved.length
+              {view === 'saved' && !activeSaved.length
                 ? 'Save a prompt to find it here.'
                 : 'No results. Try a different filter.'}
             </div>
@@ -582,20 +574,35 @@ export function Studio({ radar }: { radar: boolean }) {
         </footer>
       </section>
       {p ? (
-        <Reader key={p.id + ':' + initialBlock} initialBlock={initialBlock} p={p} back={() => setMobile(false)} />
+        <Reader
+          key={p.id + ':' + initialBlock}
+          initialBlock={initialBlock}
+          initialMode={linkedMode === 'changes' ? 'Changes' : undefined}
+          p={p}
+          back={() => setMobile(false)}
+        />
       ) : row ? (
         <Collection key={view + row.id} view={view} row={row} back={() => setMobile(false)} />
       ) : missing ? (
         <div className="empty missing">
           <Print />
-          <h2>{(view === 'creators' ? 'This creator' : 'This entry') + ' isn’t in the library'}</h2>
+          <h2>
+            {(view === 'creators'
+              ? 'This creator'
+              : view === 'students'
+                ? 'This study track'
+                : 'This entry') + ' isn’t in the library'}
+          </h2>
           <p>The link may be old, or the entry may have been removed. Try searching for a name or a task.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button className="btn primary" onClick={() => show({ kind: 'palette' })}>
               <Search />
               Search the library
             </button>
-            <button className="btn outline-btn" onClick={() => route(page, { view: person ? 'creators' : query.get('view') ?? '' })}>
+            <button
+              className="btn outline-btn"
+              onClick={() => route(page, { view: person ? 'creators' : query.get('view') ?? '' })}
+            >
               Browse all
             </button>
           </div>
@@ -616,15 +623,14 @@ export function Studio({ radar }: { radar: boolean }) {
 function Collection({ view, row, back }: { view: string; row: Row; back: () => void }) {
   const { add, read } = useDesk()
   const c = row.person
-  const stack = stacks.find((s) => s.id === row.id)
-  const book = playbooks.find((s) => s.id === row.id)
-  const diff = diffs.find((d) => d.id === row.id)
-  const [mode, setMode] = useState('Side by side')
-  const delta = diff && diffWordsWithSpace(diff.oldText, diff.newText)
+  const book = view === 'playbooks' ? playbooks.find((s) => s.id === row.id) : undefined
+  const bundle = book ? stackFor(book.id) : undefined
+  const bundleIds = bundle ? bundle.promptIds.filter((pid) => !isRetired(pid)) : []
+  const track = view === 'students' ? tracks.find((t) => t.id === row.id) : undefined
   function links(ids: string[]) {
     return (
       <div className="collection-rows">
-        {resolve(ids).map((p, i) => (
+        {resolve(ids.filter((pid) => !isRetired(pid))).map((p, i) => (
           <button key={p.id} onClick={() => read({ p })}>
             {c ? <span className="row-no">{pad(i + 1)}</span> : <EntryMark p={p} />}
             <div>
@@ -677,7 +683,9 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
               </div>
             </motion.div>
             <p>{c.bio}</p>
-            <h3>Workflows <small>{c.promptIds.length}</small></h3>
+            <h3>
+              Workflows <small>{c.promptIds.length}</small>
+            </h3>
             {links(c.promptIds)}
           </>
         )}
@@ -688,70 +696,69 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
             <p>{book.symptom}</p>
             <blockquote>{book.consensusRule}</blockquote>
             <div className="compare-grid">
-              {book.entries.map((e) => {
-                const p = get(e.promptId)!
-                return (
-                  <button key={e.promptId} onClick={() => read({ p })}>
-                    <EntryMark p={p} size={38} />
-                    <b>{e.engineerName}</b>
-                    <h3>{e.angle}</h3>
-                    <p>{e.takeaway}</p>
-                    <span className="external">
-                      Read prompt <ArrowUpRight />
-                    </span>
+              {book.entries
+                .filter((e) => !isRetired(e.promptId))
+                .map((e) => {
+                  const p = get(e.promptId)
+                  if (!p) return null
+                  return (
+                    <button key={e.promptId} onClick={() => read({ p })}>
+                      <EntryMark p={p} size={38} />
+                      <b>{e.engineerName}</b>
+                      <h3>{e.angle}</h3>
+                      <p>{e.takeaway}</p>
+                      <span className="external">
+                        Read prompt <ArrowUpRight />
+                      </span>
+                    </button>
+                  )
+                })}
+            </div>
+            {bundle && bundleIds.length > 0 && (
+              <section className="playbook-stack" aria-labelledby="playbook-stack-heading">
+                <div className="playbook-stack-head">
+                  <div>
+                    <span className="eyebrow">Use these together</span>
+                    <h2 id="playbook-stack-heading">{bundle.name}</h2>
+                  </div>
+                  <button className="btn primary" onClick={() => add(bundleIds, bundle.targetFile, true)}>
+                    <Layers />
+                    Add all to your stack
                   </button>
-                )
-              })}
-            </div>
+                </div>
+                <p>{bundle.tagline}</p>
+                {links(bundleIds)}
+              </section>
+            )}
           </>
         )}
-        {stack && (
+        {track && (
           <>
-            <div className="chapter">
-              {stack.accentTag} · {stack.stats.tokens} tokens
+            <div className="chapter">For students · {track.accentTag}</div>
+            <h1>{track.name}</h1>
+            <p className="track-suits">
+              <strong>Best for:</strong> {track.bestFor}
+            </p>
+            <p>{track.tagline}</p>
+            <div className="flex flex-wrap gap-3 justify-between items-center w-full">
+              <h3>
+                Prompts <small>{track.promptIds.length}</small>
+              </h3>
+              <button className="btn primary" onClick={() => add(track.promptIds, undefined, true)}>
+                <Layers />
+                Add all to your stack
+              </button>
             </div>
-            <h1>{stack.name}</h1>
-            <p>{stack.tagline}</p>
-            <button className="btn primary" onClick={() => add(stack.promptIds, stack.targetFile, true)}>
-              <Layers />
-              Load Entire Stack into Stack Studio
-            </button>
-            <h3>Why it works</h3>
-            <p>{stack.whyItWorks}</p>
-            {links(stack.promptIds)}
-          </>
-        )}
-        {diff && delta && (
-          <>
-            <div className="chapter">Revision · {diff.date}</div>
-            <h1>{diff.title}</h1>
-            <External href={diff.source}>{diff.author}</External>
-            <p>{diff.note}</p>
-            <Tabs
-              labels={['Side by side', 'Unified']}
-              name="Diff layout"
-              active={mode}
-              onChange={setMode}
-            />
-            <div className="compare-grid">
-              {(mode === 'Unified' ? ['Changes'] : ['Before', 'After']).map((side) => (
-                <div className="diff" key={side}>
-                  <b>{side}</b>
-                  <pre>
-                    {delta.map(({ added, removed, value }, i) =>
-                      added
-                        ? side !== 'Before' && <ins key={i}>{value}</ins>
-                        : removed
-                          ? side !== 'After' && <del key={i}>{value}</del>
-                          : value,
-                    )}
-                  </pre>
+            {links(track.promptIds)}
+            <h3>Four learning principles</h3>
+            <div className="track-principles">
+              {students.antiCheatRules.map((rule, i) => (
+                <div key={rule}>
+                  <span className="eyebrow accent">{pad(i + 1)}</span>
+                  <p>{rule}</p>
                 </div>
               ))}
             </div>
-            <button className="btn primary" onClick={() => read({ p: get(row.id)! })}>
-              Read revision
-            </button>
           </>
         )}
       </div>

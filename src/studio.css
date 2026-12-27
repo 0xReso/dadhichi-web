@@ -12,8 +12,7 @@
   grid-template-columns: clamp(365px, 30vw, 460px) minmax(0, 1fr);
 }
 .rail,
-.index,
-.benchmarks {
+.index {
   border-right: 1px solid var(--line);
   overflow: auto;
   min-width: 0;
@@ -128,8 +127,7 @@
 .collapsed .open-rail {
   display: inline-flex;
 }
-.index,
-.benchmarks {
+.index {
   display: flex;
   flex-direction: column;
 }
@@ -546,14 +544,52 @@
 .byline .external .avatar {
   margin-right: 4px;
 }
-.stage-note {
-  margin: -18px 0 26px;
-  color: var(--muted);
-  font: 12px/1.5 var(--ui) !important;
+.collection-rows b {
+  font-weight: 550;
 }
-.stage-controls small {
-  min-width: 5ch;
-  font-variant-numeric: tabular-nums;
+.playbook-stack {
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.playbook-stack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+.playbook-stack-head h2 {
+  font-size: 24px;
+  margin-top: 4px;
+}
+.track-suits {
+  font: 14px/1.55 var(--ui) !important;
+  color: var(--muted);
+}
+.track-suits strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.track-principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+  width: 100%;
+}
+.track-principles > div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.track-principles p {
+  margin-top: 10px;
+  font: 16px/1.55 var(--book);
 }
 .destinations .app-mark {
   width: 16px;
@@ -569,10 +605,4 @@
 }
 .destinations .mark-cursor {
   scale: 0.95;
-}
-
-.bench-list .renderer-mark {
-  display: inline-flex;
-  vertical-align: -2px;
-  margin-right: 4px;
 }

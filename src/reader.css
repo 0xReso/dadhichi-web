@@ -587,22 +587,36 @@ mark {
   color: var(--accent);
 }
 .fill,
-.fill label:not(.check) {
+.fill label {
   display: grid;
   gap: 14px;
 }
-.fill label:not(.check) {
+.fill label {
   gap: 5px;
   font-size: 12px;
   font-weight: 550;
 }
-.check {
+.fill textarea {
+  min-height: 82px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.changes {
+  display: grid;
+  gap: 18px;
+}
+.changes-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+.changes-head p {
+  margin-top: 6px;
   color: var(--muted);
-  margin-block: 8px;
+  font: 14px/1.55 var(--ui);
+  max-width: 54ch;
 }
 @container reader (max-width:785px) {
   .paper {
@@ -684,18 +698,13 @@ mark {
     display: none;
   }
 }
-.morph-surface {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  pointer-events: none;
-}
 .study-tabs {
   display: flex;
   font: 14px/1.5 var(--ui);
   margin-bottom: 14px;
 }
-.focus-paper .fill {
+.focus-paper .fill,
+.focus-paper .changes {
   font: 14px/1.5 var(--ui);
 }
 .focus-paper .fill p {

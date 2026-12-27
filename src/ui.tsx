@@ -120,11 +120,6 @@ export function BrandMark({ brand, size = 16 }: { brand: string; size?: number }
 }
 export function EntryMark({ p, size = 32 }: { p: Entry; size?: number }) {
   if (p.trend) return <RepoMark trend={p.trend} size={size} />
-  if (p.original) return <CuratorAvatar size={size} />
-  // Identify the renderer separately from creator attribution.
-  if (p.benchmark) return p.benchmark.engine.startsWith('Three.js')
-    ? <BrandMark brand="threejs" size={size} />
-    : null
   return <Avatar person={p.creator} size={size} />
 }
 // Where a person works, per their profile. Teams already show their own logo.

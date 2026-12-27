@@ -107,15 +107,11 @@
     box-shadow 0.2s,
     background-color 0.2s;
 }
-.intro-links a:last-child {
-  box-shadow: inset 0 0 0 1px var(--hair);
-  background: color-mix(in srgb, var(--surface) 65%, transparent);
-}
-.intro-links a:last-child:hover {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.intro-links a:last-child svg {
-  display: none;
+html:root .landing .intro .intro-meta {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
 }
 .intro .library-credit {
   margin-top: 16px;
@@ -202,7 +198,7 @@
   line-height: 1.14;
   font-weight: var(--weight);
 }
-.app :is(.studio, .reader, .verify) p {
+.app :is(.studio, .reader) p {
   line-height: 1.65;
 }
 :root .landing:before {

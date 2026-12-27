@@ -12,12 +12,12 @@ import {
   Trash2,
 } from 'lucide-react'
 import { authors, data, excerpt, get, minutes, stacks } from './data'
+import { isRetired } from './routes'
 import { everywhere, libraryList, searchLibrary, searchRows, warmSearch, type LibraryDoc } from './search'
-import { stackEntries, useDesk, useKeys, useStored, type Modal, type Stack } from './state'
+import { stackEntries, useDesk, useKeys, type Modal, type Stack } from './state'
 import type { Entry } from './types'
 import { copyLabel, copyText } from './provenance'
 import { Avatar, Close, CopyButton, EntryMark, IconButton, Print, StackButton } from './ui'
-import { Signals } from './Analysis'
 import {
   buildInstallScript,
   cursor,
@@ -42,7 +42,6 @@ export function Dialogs() {
 }
 const titles = {
   palette: 'Command palette',
-  lab: 'X-Ray Lab',
   stack: 'Stack Studio',
   help: 'Keyboard shortcuts',
   peek: 'Quick Peek',
@@ -89,10 +88,8 @@ function Dialog({ modal }: { modal: Modal }) {
           <StackDrawer />
         ) : modal.kind === 'peek' ? (
           <Peek p={modal.p} block={modal.block} />
-        ) : modal.kind === 'lab' ? (
-          <Lab imported={modal.text} />
         ) : modal.kind === 'import' ? (
-          <Import next={modal.stack} />
+          <Import next={modal.stack} dropped={modal.dropped} />
         ) : (
           <Help />
         )}
@@ -123,10 +120,13 @@ function Peek({ p, block = 0 }: { p: Entry; block?: number }) {
         <b>{p.author}</b>
         <small>{minutes(p)} read</small>
       </div>
-      <small className="muted">{p.provenance.label}{p.provenance.licence.name && ' · ' + p.provenance.licence.name}</small>
+      <small className="muted">
+        {p.provenance.label}
+        {p.provenance.licence.name && ' · ' + p.provenance.licence.name}
+      </small>
       {p.caution && <p className="peek-caution">{p.caution}</p>}
       {section && <strong>{section.label}</strong>}
-      <p>{section ? excerpt({...p, text, summary: undefined}) : excerpt(p)}</p>
+      <p>{section ? excerpt({ ...p, text, summary: undefined }) : excerpt(p)}</p>
       <Launch text={copyText(p, text)} />
       <div className="eyebrow">Structure found in the text</div>
       <div className="chips">
@@ -146,13 +146,12 @@ function Peek({ p, block = 0 }: { p: Entry; block?: number }) {
   )
 }
 function Palette() {
-  const { show, toggleDark, dark, focus, read, location } = useDesk()
+  const { show, toggleDark, dark, focus, read, location, stack } = useDesk()
   const [q, type] = useState(''),
     [index, set] = useState(0)
   const list = useRef<HTMLDivElement>(null)
   const actions: [string, () => void][] = [
-    ['Open Stack Studio', () => show({ kind: 'stack' })],
-    ['Open X-Ray Lab', () => show({ kind: 'lab' })],
+    ...(stack.ids.length > 0 ? [['Open Stack Studio', () => show({ kind: 'stack' })] as [string, () => void]] : []),
     [
       'Theme · ' + (dark ? 'Porcelain' : 'Obsidian'),
       () => {
@@ -178,21 +177,22 @@ function Palette() {
       else window.location.hash = url
     }
   }
-  const commands: {title: string; kind: string; action: () => void; mark?: ReactNode}[] = [
-    { title: 'Verify a change', kind: 'Page', action: nav('#/verify') },
+  const commands: { title: string; kind: string; action: () => void; mark?: ReactNode }[] = [
     ...actions
       .filter(
         ([name]) =>
           !name.includes('Zen') ||
           focus ||
           !location.page ||
-          !!document.querySelector('.reading-scroll,.arena-stage'),
+          !!document.querySelector('.reading-scroll'),
       )
       .map(([title, action]) => ({ title, action, kind: 'Action' })),
-    ...['Home', 'Creators', 'Library', 'Trending', 'Arena', 'Students', 'Brand Kit'].map((title, i) => ({
+    ...['Home', 'Playbooks', 'Creators', 'Library', 'Trending', 'Brand Kit'].map((title, i) => ({
       title,
       kind: 'Page',
-      action: nav('#/' + ['', 'library?view=creators', 'library', 'trending', 'arena', 'students', 'brand'][i]),
+      action: nav(
+        '#/' + ['', 'library?view=playbooks', 'library?view=creators', 'library', 'trending', 'brand'][i],
+      ),
     })),
   ]
   const command = (doc: LibraryDoc, section?: number) => {
@@ -217,9 +217,17 @@ function Palette() {
   const items = results
     ? [
         ...searchRows(commands, q, (c) => [c.title, c.kind]),
-        ...everywhere(results).slice(0, 40).map((hit) => command(hit.doc, hit.section)),
+        ...everywhere(results)
+          .filter((hit) => !isRetired(hit.doc.id))
+          .slice(0, 40)
+          .map((hit) => command(hit.doc, hit.section)),
       ]
-    : [...commands, ...libraryList(data).map(doc => command(doc))]
+    : [
+        ...commands,
+        ...libraryList(data)
+          .filter((doc) => !isRetired(doc.id))
+          .map((doc) => command(doc)),
+      ]
   useEffect(() => {
     list.current?.children[index]?.scrollIntoView({ block: 'nearest' })
   }, [index])
@@ -267,60 +275,37 @@ function Palette() {
             <p className="muted px-4 py-3" role="status">
               {results.related ? 'No close match. Nearest entries:' : 'No close match. Common problems:'}
             </p>
-            {results.suggestions.map(doc => command(doc)).map((r) => (
-              <button key={r.kind + r.title} data-suggestion onClick={r.action}>
-                {r.mark}
-                <span className="truncate">{r.title}</span>
-                <small>{r.kind}</small>
-                <ChevronRight />
-              </button>
-            ))}
+            {results.suggestions
+              .filter((doc) => !isRetired(doc.id))
+              .map((doc) => command(doc))
+              .map((r) => (
+                <button key={r.kind + r.title} data-suggestion onClick={r.action}>
+                  {r.mark}
+                  <span className="truncate">{r.title}</span>
+                  <small>{r.kind}</small>
+                  <ChevronRight />
+                </button>
+              ))}
           </>
         )}
       </div>
     </>
   )
 }
-function Lab({ imported }: { imported?: string }) {
-  const [saved, save] = useStored('xray.v7', { remember: false, draft: '' })
-  const [text, edit] = useState(imported ?? saved.draft)
-  return (
-    <div className="lab-body">
-      <div>
-        <textarea
-          value={text}
-          data-autofocus
-          aria-label="Prompt to inspect"
-          placeholder="Paste a prompt to inspect its signals…"
-          onChange={(e) => {
-            edit(e.target.value)
-            if (saved.remember && imported === undefined) save({ ...saved, draft: e.target.value })
-          }}
-        />
-        {imported !== undefined ? (
-          <small>Forge snapshot · Your saved draft is unchanged.</small>
-        ) : (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={saved.remember}
-              onChange={(e) => save({ remember: e.target.checked, draft: e.target.checked ? text : '' })}
-            />{' '}
-            Remember my draft on this device
-          </label>
-        )}
-      </div>
-      <Signals text={text} />
-    </div>
-  )
-}
-function Import({ next }: { next: Stack }) {
+function Import({ next, dropped = 0 }: { next: Stack; dropped?: number }) {
   const { stack, setStack, show, toast } = useDesk()
   return (
     <div className="grid gap-4">
       <p>
         {next.ids.length} prompts · {next.target}
       </p>
+      {dropped > 0 && (
+        <small>
+          {dropped === 1
+            ? '1 prompt in this link is no longer in the library and was removed.'
+            : `${dropped} prompts in this link are no longer in the library and were removed.`}
+        </small>
+      )}
       <ol>
         {stackEntries(next).map((p) => (
           <li key={p.id}>{p.title}</li>
@@ -354,13 +339,16 @@ function ExportNotes({ p, asSkill }: { p: ReturnType<typeof withInfo>; asSkill: 
   const licence = entry?.provenance.licence
   return (
     <>
-      {entry && !entry.original && !entry.benchmark && licence && (
+      {entry && licence && (
         <small className="block muted">
-          {entry.provenance.label} · {licence.url ? (
+          {entry.provenance.label} ·{' '}
+          {licence.url ? (
             <a href={licence.url} className="underline" target="_blank" rel="noreferrer">
               {licence.name || 'Source'} license
             </a>
-          ) : licence.name || 'License unverified'}
+          ) : (
+            licence.name || 'License unverified'
+          )}
         </small>
       )}
       {caution && (
@@ -384,7 +372,7 @@ function ExportNotes({ p, asSkill }: { p: ReturnType<typeof withInfo>; asSkill: 
   )
 }
 function StackDrawer() {
-  const { stack, setStack, add } = useDesk()
+  const { stack, setStack } = useDesk()
   const { ids, target, custom } = stack,
     items = stackEntries(stack).map(withInfo),
     identity = identify(ids, stacks)
@@ -429,25 +417,10 @@ function StackDrawer() {
       <p className="muted">
         {ids.length} prompts · ≈ {tokens.toLocaleString()} tokens
       </p>
-      <select
-        aria-label="Load starter stack"
-        value=""
-        onChange={(e) => {
-          const s = stacks.find((s) => s.id === e.target.value)
-          if (s) add(s.promptIds, s.targetFile)
-        }}
-      >
-        <option value="">Load a starter stack…</option>
-        {stacks.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </select>
       {!ids.length ? (
         <div className="empty">
           <Print kind={3} />
-          <p>Add prompts with + Stack or choose a starter above.</p>
+          <p>Add prompts with + Stack or from a playbook.</p>
         </div>
       ) : (
         <>

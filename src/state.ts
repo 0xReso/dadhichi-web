@@ -1,9 +1,10 @@
 import type { Drafts } from './drafts'
 import { createContext, useContext, useEffect, useState } from 'react'
-import type { Entry, Source, Track } from './types'
+import type { Entry, Source } from './types'
 import type { parseRoute } from './data'
 import { get } from './data'
 import { targets } from './export'
+import { isRetired } from './routes'
 
 export function useStored<T>(key: string, initial: T) {
   const id = 'dadhichi.' + key
@@ -57,10 +58,10 @@ export function sanitizeStack(input: Partial<Stack>): Stack {
   const ids: string[] = [],
     custom: Record<string, string> = {}
   for (const id of Array.isArray(input.ids) ? input.ids : []) {
-    if (typeof id !== 'string' || ids.includes(id)) continue
+    if (typeof id !== 'string' || ids.includes(id) || isRetired(id)) continue
     const p = get(id)
     if (p) {
-      if (!ids.includes(p.id)) ids.push(p.id)
+      if (!ids.includes(p.id) && !isRetired(p.id)) ids.push(p.id)
     } else if (/^local-[\w-]+$/.test(id) && typeof input.custom?.[id] === 'string') {
       ids.push(id)
       custom[id] = input.custom[id]
@@ -82,17 +83,14 @@ export function stackEntries(s: Stack): Source[] {
 }
 export type Modal =
   | { kind: 'palette' | 'help' | 'stack' }
-  | { kind: 'lab'; text?: string }
   | { kind: 'peek'; p: Entry; block?: number }
-  | { kind: 'import'; stack: Stack }
+  | { kind: 'import'; stack: Stack; dropped?: number }
 export type Focus = {
   drafts?: Drafts
   p: Entry
-  track?: Track
   from?: HTMLElement
-  cover?: DOMRect
   block?: number
-  fill?: boolean
+  mode?: 'Reader' | 'Customize' | 'Changes'
 }
 interface Workspace {
   location: ReturnType<typeof parseRoute>
@@ -102,8 +100,6 @@ interface Workspace {
   read: (focus: Focus | null) => void
   dark: boolean
   toggleDark: () => void
-  student: boolean
-  toggleStudent: () => void
   saved: string[]
   save: (id: string) => void
   stack: Stack

@@ -179,31 +179,9 @@
 .stack-body .code-well {
   max-height: 25vh;
 }
-.lab {
-  width: min(1020px, calc(100vw - 24px));
-}
-.lab-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 26px;
-}
-.lab textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 390px;
-  height: calc(100% - 50px);
-  font: 14px/1.65 var(--mono);
-  background: var(--bg);
-}
 @media (max-width: 780px) {
   .sheet {
     padding: 20px;
-  }
-  .lab-body {
-    grid-template-columns: 1fr;
-  }
-  .lab textarea {
-    min-height: 165px;
   }
   .peek-body h1 {
     font-size: 34px;

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react'
-import { Focus as Scan, GraduationCap, Layers, Moon, Search, Sun } from 'lucide-react'
+import { Layers, Moon, Search, Sun } from 'lucide-react'
 import {
   Context,
   sanitizeStack,
@@ -12,12 +12,13 @@ import {
   type Focus,
   type Stack,
 } from './state'
-import { get, itemUrl, linked, parseRoute } from './data'
+import { get, linked, parseRoute } from './data'
+import { isRetired } from './routes'
 import { Recovery } from './Recovery'
 import { IconButton } from './ui'
 import { Desk } from './Desk'
 
-import { Brand, Students } from './Pages'
+import { Brand } from './Pages'
 import { Dialogs } from './Dialogs'
 import './theme.css'
 import './desk.css'
@@ -31,30 +32,29 @@ import './presentation.css'
 import './motion.css'
 
 const Studio = lazy(() => import('./Studio').then((m) => ({ default: m.Studio })))
-const Arena = lazy(() => import('./Arena').then((m) => ({ default: m.Arena })))
-const Verify = lazy(() => import('./Verify').then((m) => ({ default: m.Verify })))
 const Zen = lazy(() => import('./Reader').then((m) => ({ default: m.Zen })))
 const homeTitle = document.title
 const pages = [
-  ['', 'Home'],
+  ['library?view=playbooks', 'Playbooks'],
   ['library?view=creators', 'Creators'],
   ['library', 'Library'],
-  ['trending', 'Trending'],
-  ['arena', 'Arena'],
-  ['students', 'Students'],
-]
+] as const
 function Header() {
   const {
     dark,
     toggleDark,
-    student,
-    toggleStudent,
     stack,
     show,
     location: { page, query },
   } = useDesk()
-  const active = page === 'library' && (query.has('creator') || query.get('view') === 'creators')
-    ? 'library?view=creators' : page
+  const active =
+    page === 'library'
+      ? query.get('view') === 'playbooks'
+        ? 'library?view=playbooks'
+        : query.has('creator') || query.get('view') === 'creators'
+          ? 'library?view=creators'
+          : 'library'
+      : page
   return (
     <header className="header">
       <a className="logo" href="#/">
@@ -85,23 +85,17 @@ function Header() {
           <span>Search</span>
           <kbd>⌘ K</kbd>
         </button>
-        <IconButton label="X-Ray Lab" onClick={() => show({ kind: 'lab' })}>
-          <Scan />
-        </IconButton>
-        <IconButton label="Stack Studio" onClick={() => show({ kind: 'stack' })}>
-          <Layers />
-          {stack.ids.length > 0 && (
+        {stack.ids.length > 0 && (
+          <IconButton label="Stack Studio" onClick={() => show({ kind: 'stack' })}>
+            <Layers />
             <motion.b key={stack.ids.length} initial={{ scale: 0 }} animate={{ scale: 1 }}>
               {stack.ids.length}
             </motion.b>
-          )}
-        </IconButton>
+          </IconButton>
+        )}
         <i className="vr" />
         <IconButton label={dark ? 'Use Porcelain' : 'Use Obsidian'} onClick={toggleDark}>
           {dark ? <Sun /> : <Moon />}
-        </IconButton>
-        <IconButton label="Student Mode" active={student} onClick={toggleStudent}>
-          <GraduationCap />
         </IconButton>
       </div>
     </header>
@@ -112,7 +106,6 @@ function App() {
   const [modal, show] = useState<Modal | null>(null)
   const [focus, setFocus] = useState<Focus | null>(null)
   const [mode, setMode] = useStored('mode', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
-  const [student, setStudent] = useStored('studentMode', false)
   const [saved, setSaved] = useStored<string[]>('vault', [])
   const [stored, store] = useStored<Stack>('stack.v7', { ids: [], custom: {}, target: 'CLAUDE.md' })
   const stack = sanitizeStack(stored)
@@ -121,26 +114,14 @@ function App() {
   function toast(message: string) {
     clearTimeout(timer.current)
     setNotice(message)
-    timer.current = window.setTimeout(() => setNotice(''), 2400)
+    timer.current = window.setTimeout(() => setNotice(''), 3500)
   }
   function read(next: Focus | null) {
-    // Capture the visible cover before making the underlying desk inert.
-    const cover =
-      next && !location.page
-        ? document.querySelector('.cover[aria-current=true]')?.getBoundingClientRect()
-        : undefined
-    // Keep the deck mounted through the morph. A reload opens the canonical Studio URL.
-    if (next && cover) history.pushState(null, '', itemUrl(next.p))
-    else if (!next && focus?.cover) history.back()
     show(null)
-    setFocus(next && cover ? { ...next, cover } : next)
+    setFocus(next)
   }
   const dark = mode === 'dark'
   const toggleDark = () => setMode(dark ? 'light' : 'dark')
-  const toggleStudent = () => {
-    setStudent(!student)
-    toast(student ? 'Student Mode off' : 'Student Mode on · Study prompts come first')
-  }
   const save = (id: string) => setSaved(saved.includes(id) ? saved.filter((v) => v !== id) : [id, ...saved])
   function setStack(next: Stack) {
     store(sanitizeStack(next))
@@ -161,16 +142,34 @@ function App() {
   useEffect(() => {
     function change() {
       const next = parseRoute()
+      if (next.moved) history.replaceState(null, '', next.moved.hash)
       setLocation(next)
-      show(null)
+      show(next.openSearch ? { kind: 'palette' } : null)
       setFocus(null)
+      if (next.moved?.notice) toast(next.moved.notice)
       if (next.query.has('stack')) {
-        const ids = next.query.get('stack')!.split(',')
+        const rawIds = next.query.get('stack')!.split(',').filter(Boolean)
+        const uniqueRaw = [...new Set(rawIds)]
+        const retiredCount = uniqueRaw.filter((id) => isRetired(id)).length
+        const activeRaw = uniqueRaw.filter((id) => !isRetired(id))
         try {
           const custom = JSON.parse(next.query.get('custom') || '{}')
-          const value = sanitizeStack({ ids, custom, target: next.query.get('t') || '' })
-          if (!value.ids.length || value.ids.length !== new Set(ids).size) throw Error()
-          show({ kind: 'import', stack: value })
+          const value = sanitizeStack({ ids: activeRaw, custom, target: next.query.get('t') || '' })
+          if (!value.ids.length) {
+            if (retiredCount) toast('The prompts in this shared stack are no longer in the library.')
+            else throw Error()
+          } else if (value.ids.length !== activeRaw.length) {
+            throw Error()
+          } else {
+            show({ kind: 'import', stack: value, dropped: retiredCount })
+            if (retiredCount) {
+              toast(
+                retiredCount === 1
+                  ? '1 retired prompt was removed from this shared stack.'
+                  : `${retiredCount} retired prompts were removed from this shared stack.`,
+              )
+            }
+          }
         } catch {
           toast('This stack link is incomplete.')
         }
@@ -208,10 +207,21 @@ function App() {
   useEffect(() => {
     const { query } = location
     const entry = page === 'library' || page === 'trending' ? linked(query) : undefined
-    const label = focus?.p.title || (entry && (entry.title || 'Not found')) ||
+    const view = query.get('view')
+    const viewLabel =
+      view === 'creators'
+        ? 'Creators'
+        : view === 'playbooks'
+          ? 'Playbooks'
+          : view === 'students'
+            ? 'For students'
+            : ''
+    const label =
+      focus?.p.title ||
+      (entry && (entry.title || 'Not found')) ||
       get(query.get('id') || '')?.title ||
-      (query.get('view') === 'creators' ? 'Creators' : '') ||
-      { verify: 'Verify a change', brand: 'Brand Kit' }[page] ||
+      viewLabel ||
+      { brand: 'Brand Kit', trending: 'Trending' }[page] ||
       pages.find(([slug]) => slug && page === slug)?.[1]
     document.title = label ? label + ' · Dadhichi' : homeTitle
   }, [location, focus, page])
@@ -225,8 +235,6 @@ function App() {
         read,
         dark,
         toggleDark,
-        student,
-        toggleStudent,
         saved,
         save,
         stack,
@@ -238,27 +246,21 @@ function App() {
       <div aria-hidden={!!focus} inert={!!focus} className="app">
         <Header />
         <Recovery view={page}>
-        <Suspense fallback={<div className="empty">Opening the library…</div>}>
-          {page === 'library' || page === 'trending' ? (
-            <Studio key={page} radar={page === 'trending'} />
-          ) : page === 'arena' ? (
-            <Arena />
-          ) : page === 'students' ? (
-            <Students />
-          ) : page === 'verify' ? (
-            <Verify />
-          ) : page === 'brand' ? (
-            <Brand />
-          ) : (
-            <Desk />
-          )}
-        </Suspense>
+          <Suspense fallback={<div className="empty">Opening the library…</div>}>
+            {page === 'library' || page === 'trending' ? (
+              <Studio key={page} radar={page === 'trending'} />
+            ) : page === 'brand' ? (
+              <Brand />
+            ) : (
+              <Desk />
+            )}
+          </Suspense>
         </Recovery>
       </div>
       <Recovery view={focus?.p.id || ''} close={() => read(null)}>
-      <Suspense fallback={null}>
-        <AnimatePresence>{focus && <Zen key={focus.p.id} focus={focus} />}</AnimatePresence>
-      </Suspense>
+        <Suspense fallback={null}>
+          <AnimatePresence>{focus && <Zen key={focus.p.id} focus={focus} />}</AnimatePresence>
+        </Suspense>
       </Recovery>
       <Dialogs />
       <AnimatePresence>

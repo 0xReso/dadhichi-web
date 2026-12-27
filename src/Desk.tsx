@@ -8,7 +8,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Box,
   Eye,
   GitPullRequest,
   GraduationCap,
@@ -28,6 +27,7 @@ import {
   studyItems,
   trending,
 } from './data'
+import { isRetired } from './routes'
 import { useDesk, useFocusAction, useKeys } from './state'
 import type { Entry } from './types'
 import { Avatar, CopyButton, EntryMark, IconButton, Print, Tabs } from './ui'
@@ -47,6 +47,7 @@ const featured = resolve([
   'obra-writing-plans',
 ])
 const trendingDeck = snapshot.fresh ? 'Fresh Trending' : 'Trending'
+const activeStudyItems = studyItems.filter((p) => !isRetired(p.id))
 const decks: Record<string, Entry[]> = {
   Featured: featured,
   'Long Reads': current.filter((p) => p.words >= 350).sort((a, b) => b.words - a.words),
@@ -54,7 +55,7 @@ const decks: Record<string, Entry[]> = {
   [trendingDeck]: trending.filter((p) => p.trend?.isNewToday),
   'Design Craft': current.filter((p) => p.regime === 'Design & UI Craft'),
   'Systems & Debug': current.filter((p) => /system|bug|debug|engineering|architecture|test/i.test(p.title)),
-  'For Students': studyItems,
+  'For Students': activeStudyItems,
 }
 // A crawl with no new entries should still leave a usable deck.
 if (decks[trendingDeck].length < 5)
@@ -64,7 +65,7 @@ const doors = [
   [
     'Prompt library',
     'library',
-    `${current.length} prompts · ${stats.playbooks} playbooks · ${stats.stacks} stacks`,
+    `${current.length} prompts · ${stats.playbooks} playbooks`,
     LibraryBig,
   ],
   [
@@ -77,15 +78,9 @@ const doors = [
     Radio,
   ],
   [
-    'Benchmark arena',
-    'arena',
-    `${stats.arenaBenchmarks} interactive 3D tests`,
-    Box,
-  ],
-  [
-    'Student tracks',
-    'students',
-    `${stats.studentTracks} study tracks · ${studyItems.length} prompts · Guided workflows`,
+    'For students',
+    'library?view=students',
+    `${activeStudyItems.length} prompts · Study tracks`,
     GraduationCap,
   ],
 ] as const
@@ -184,8 +179,8 @@ function Cover({
   )
 }
 export function Desk() {
-  const { student, focus, modal, read, show } = useDesk()
-  const [filter, setFilter] = useState(student ? 'For Students' : 'Featured')
+  const { focus, modal, read, show } = useDesk()
+  const [filter, setFilter] = useState('Featured')
   const [index, setIndex] = useState(0)
   const [small, setSmall] = useState(innerWidth < 700)
   const list = decks[filter],
@@ -199,10 +194,6 @@ export function Desk() {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
-  useEffect(() => {
-    setFilter(student ? 'For Students' : 'Featured')
-    setIndex(0)
-  }, [student])
   const deal = (by: number) => setIndex((i) => mod(i + by, list.length))
   const open = () => read({ p })
   const peek = () => show({ kind: 'peek', p })
@@ -236,7 +227,6 @@ export function Desk() {
             current.length + ' curated prompts',
             engineers.length + ' creators',
             trending.length + ' trending',
-            stats.arenaBenchmarks + ' 3D arena tests',
           ].map((t) => (
             <span key={t}>{t}</span>
           ))}

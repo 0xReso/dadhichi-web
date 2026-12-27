@@ -4,10 +4,9 @@ import type { Drafts } from './drafts'
 import { motion } from 'motion/react'
 import { ArrowDownRight, Check, Lightbulb } from 'lucide-react'
 import { meta } from './data'
-import { slug } from './export'
+import { blanks } from './placeholders'
 import { CopyButton } from './ui'
-import { highlightRanges, scanFields, scoreXray } from './xray'
-import type { Track } from './types'
+import { highlightRanges, scoreXray } from './xray'
 
 const rules = meta.xray
 const dimensions = [
@@ -107,96 +106,42 @@ export function Signals({
   )
 }
 
-export function Fill({ text, preface = '', track, drafts, draftKey }: {
+export function Customize({ text, preface = '', drafts, draftKey }: {
   text: string
   preface?: string
-  track?: Track
   drafts: Drafts
   draftKey: string
 }) {
-  const spans = useMemo(() => scanFields(text, rules), [text])
+  const spans = useMemo(() => blanks(text), [text])
   const fields = [...new Set(spans.map((s) => s.name))]
   const draft = useSyncExternalStore(drafts.subscribe, () => drafts.get(draftKey))
-  const brief: Record<string,string> = draft?.brief ?? Object.fromEntries(Object.entries(track?.starterVariables ?? {}))
-  const { values = {}, context = '', review = [] } = draft ?? {}
-  const update = (brief: Record<string, string>) => drafts.update(draftKey, { brief })
-  const set = (values: Record<string, string>) => drafts.update(draftKey, { values })
-  const change = (context: string) => drafts.update(draftKey, { context })
-  const allow = (review: string[]) => drafts.update(draftKey, { review })
-  const topic = brief.TOPIC || brief.PROJECT || ''
-  function value(name: string) {
-    if (Object.hasOwn(values, name)) return values[name]
-    if (name === 'slug' && topic) return slug(topic)
-    return brief[name.toUpperCase()] || ''
-  }
-  const intro = track
-    ? Object.entries(brief)
-        .filter(([, v]) => v)
-        .map(([k, v]) => k + ': ' + v)
-        .join('\n')
-    : context
-  let result = preface + (intro ? intro + '\n\n' : ''),
+  const values = draft?.values ?? {}
+  const set = (next: Record<string, string>) => drafts.update(draftKey, { values: next })
+  let result = preface,
     pos = 0
   for (const s of spans) {
-    result +=
-      text.slice(pos, s.start) + (((!s.review || review.includes(s.name)) && value(s.name)) || s.raw)
+    result += text.slice(pos, s.start) + (values[s.name] || s.raw)
     pos = s.end
   }
   result += text.slice(pos)
   return (
     <div className="fill">
-      <h2>{track ? 'Study brief' : 'Fill the prompt'}</h2>
-      {track ? (
-        <>
-          <p>{track.studyGoal}</p>
-          {Object.entries(brief).map(([name, v]) => (
-            <label key={name}>
-              {name}
-              <input value={v} onChange={(e) => update({ ...brief, [name]: e.target.value })} />
-            </label>
-          ))}
-        </>
-      ) : (
-        <label>
-          Optional context
+      <h2>Customize this prompt</h2>
+      {fields.map((name) => (
+        <label key={name}>
+          {name}
           <textarea
-            placeholder="Add your own brief…"
-            value={context}
-            onChange={(e) => change(e.target.value)}
+            rows={3}
+            placeholder={spans.find((s) => s.name === name)?.raw}
+            value={values[name] ?? ''}
+            onChange={(e) => set({ ...values, [name]: e.target.value })}
           />
         </label>
-      )}
-      {fields.map((name) => {
-        const check = spans.some((s) => s.name === name && s.review)
-        return (
-          <div key={name}>
-            <label>
-              {name}
-              <input
-                placeholder={spans.find((s) => s.name === name)?.raw}
-                value={value(name)}
-                onChange={(e) => set({ ...values, [name]: e.target.value })}
-              />
-            </label>
-            {check && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={review.includes(name)}
-                  onChange={(e) =>
-                    allow(e.target.checked ? [...review, name] : review.filter((n) => n !== name))
-                  }
-                />
-                Replace “{name}” inside code or ambiguous tags
-              </label>
-            )}
-          </div>
-        )
-      })}
+      ))}
       <small>Empty fields keep their original text.</small>
       <div className="flex flex-wrap gap-2 items-center justify-between">
         <b>Live preview</b>
-        <CopyButton label="Copy Filled Prompt" text={result} />
+        <CopyButton label="Copy customized prompt" text={result} />
       </div>
       <Launch text={result} edited />
       <pre className="code-well" data-filled>
