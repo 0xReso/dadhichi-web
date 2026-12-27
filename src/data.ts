@@ -1,9 +1,19 @@
 import evidence from './evidence.json'
 import { loadLibrary } from './load'
+import { hashFor, redirect, STACK_TO_PLAYBOOK } from './routes'
 import type { Entry, Library, Trend } from './types'
 
 export const data: Library = await loadLibrary()
 export const { meta, engineers, playbooks, stacks, diffs, students, arena } = data
+export function stackFor(playbookId: string) {
+  return stacks.find((stack) => {
+    const book = 'playbookId' in stack ? stack.playbookId : undefined
+    return (book ?? STACK_TO_PLAYBOOK.get(stack.id)) === playbookId
+  })
+}
+export function diffFor(promptId: string) {
+  return diffs.find((diff) => diff.id === promptId)
+}
 export function evidenceUrl(path: string) {
   const hash = (evidence as Record<string, string>)[path]
   if (!hash) throw new Error('Unknown evidence source ' + path)
@@ -154,12 +164,13 @@ export function linked(query: URLSearchParams) {
   const title =
     view === 'creators' ? authors.get(id)?.name
     : view === 'playbooks' ? playbooks.find((b) => b.id === id)?.problem
+    : view === 'students' ? students.tracks.find((t) => t.id === id)?.name
     : view === 'stacks' ? stacks.find((s) => s.id === id)?.name
     : view === 'diffs' ? diffs.find((d) => d.id === id)?.title
     : get(id)?.title
   return { title: title ?? '' }
 }
-export function parseRoute() {
+function readRoute() {
   const hash = location.hash.slice(1)
   const [page, query] = hash.split('?')
   if (hash.startsWith('/')) return { page: page.slice(1), query: new URLSearchParams(query) }
@@ -174,10 +185,30 @@ export function parseRoute() {
   }
   return { page: '', query: legacy }
 }
+export type ParsedRoute = {
+  page: string
+  query: URLSearchParams
+  moved?: { hash: string; notice?: string }
+  openSearch?: boolean
+}
+
+/** App owns replaceState and the one-time notice or search dialog. */
+export function parseRoute(): ParsedRoute {
+  const original = readRoute()
+  const next = redirect(original.page, original.query, data)
+  if (!next) return original
+  const { page, query, notice, openSearch } = next
+  return {
+    page,
+    query,
+    moved: { hash: hashFor(page, query), ...(notice && { notice }) },
+    ...(openSearch && { openSearch }),
+  }
+}
 export function route(page: string, params: Record<string, string | undefined> = {}, replace = false) {
   const q = new URLSearchParams()
   for (const [key, v] of Object.entries(params)) if (v) q.set(key, v)
-  const hash = '#/' + page + (q.size ? '?' + q : '')
+  const hash = hashFor(page, q)
   if (!replace) location.hash = hash
   else {
     history.replaceState(null, '', hash)
