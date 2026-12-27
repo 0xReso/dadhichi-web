@@ -1,3 +1,4 @@
+import { isTheoPost } from './theo.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -11,7 +12,7 @@ test('catalog is public and includes credited prompts', () => {
   for (const p of catalog.prompts.filter(p => p.status === 'current')) {
     assert.ok(p.author && p.prompt && p.source.startsWith('https://'), p.id)
     const url = p.provenance.licence.url
-    assert.ok(url.startsWith('https://') || (/^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(url) && existsSync('public/' + url)), p.id)
+    assert.ok(isTheoPost(p) || url.startsWith('https://') || (/^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(url) && existsSync('public/' + url)), p.id)
   }
 })
 test('each evidence file and license notice matches its content hash', () => {
@@ -24,13 +25,14 @@ test('each evidence file and license notice matches its content hash', () => {
 test('reader can find code review prompts', () => {
   assert.ok(everywhere(searchLibrary(catalog, 'code review')).length)
 })
-test('Theo’s ten posts are discoverable without importing unlicensed text', () => {
-  const person = catalog.engineers.find(e => e.account === 'theo')
-  assert.equal(new Set(person.linkedPrompts.map(p => p.url)).size, 10)
-  assert.equal(person.promptCount, person.linkedPrompts.length)
-  assert.deepEqual(person.promptIds, [])
-  assert.match(person.linkedPrompts[3].summary, /@tobi/)
-  for (const query of ['@theo', 'CPU and memory bottlenecks']) {
-    assert.ok(everywhere(searchLibrary(catalog, query)).some(hit => hit.doc.id === person.account))
-  }
+
+test('Theo has ten distinct, verbatim prompts in the reader', () => {
+  const creator = catalog.engineers.find(c => c.account === 'theo')
+  const entries = creator.promptIds.map(id => catalog.prompts.find(p => p.id === id))
+  assert.equal(entries.length, 10)
+  assert.equal(new Set(entries.map(p => p.source)).size, 10)
+  assert.ok(entries.every(p => p.status === 'current' && isTheoPost(p)))
+  assert.match(entries[3].note, /@tobi/)
+  assert.equal(isTheoPost({ ...entries[0], prompt: 'changed' }), false)
+  assert.ok(everywhere(searchLibrary(catalog, 'Theo')).some(hit => hit.doc.id === 'theo'))
 })

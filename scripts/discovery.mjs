@@ -1,3 +1,4 @@
+import { isTheoPost } from './theo.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { cautionPrefix, copyLabel, noteParts, opening } from '../src/provenance.ts'
@@ -149,16 +150,17 @@ document.addEventListener('error', function(event) {
   for (const p of entries.values()) {
     const { licence, reason, label } = p.provenance
     const local = /^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(licence.url)
-    if (!/^https:\/\//.test(p.source) || !(local || /^https:\/\//.test(licence.url)) ||
-        !['MIT', 'Apache 2.0'].includes(licence.name)) throw Error('Unreviewed source ' + p.id)
+    const social = isTheoPost(p)
+    if (!social && (!/^https:\/\//.test(p.source) || !(local || /^https:\/\//.test(licence.url)) ||
+        !['MIT', 'Apache 2.0'].includes(licence.name))) throw Error('Unreviewed source ' + p.id)
     const caution = p.export?.caution?.text
     const person = people.get(p.account)
-    const licenceUrl = new URL(licence.url, base).href
+    const licenceUrl = social ? undefined : new URL(licence.url, base).href
     publish('prompts/' + p.id + '/', p.title + ' — ' + p.author,
       `${p.title} by ${p.author}. ${opening(p.prompt) || reason}`,
       `<a href="../../creators/${encodeURIComponent(p.account)}/">← ${portrait(portraits.get(p.account), '../../', 28)}${escape(p.author)}</a>
       <h1>${escape(p.title)}</h1>
-      <p>By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}">Original source</a> · <a href="${local ? '../../' : ''}${escape(licence.url)}">${escape(licence.name)}</a></p>
+      <p>By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}">Original source</a> · ${social ? 'License not specified' : `<a href="${local ? '../../' : ''}${escape(licence.url)}">${escape(licence.name)}</a>`}</p>
       <p>${escape(reason)}</p>${p.note ? `<p>${noteHtml(p.note)}</p>` : ''}
       ${caution ? `<aside><strong>Caution</strong> ${escape(caution)}</aside>` : ''}
       <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution, provenance: p.provenance })}</button>
@@ -190,18 +192,14 @@ document.addEventListener('error', function(event) {
     const id = person.account
     if (!/^[\w-][\w.-]*$/.test(id)) throw Error('Invalid profile path')
     const prompts = person.promptIds.map(i => entries.get(i)).filter(Boolean)
-    const linked = (person.linkedPrompts ?? []).map(item => {
-      if (!/^https:\/\/x\.com\/\w+\/status\/\d+$/.test(item.url)) throw Error('Invalid post URL')
-      return `<li><a href="${escape(item.url)}">${escape(item.title)} ↗</a><p>${escape(item.summary)}</p></li>`
-    }).join('')
-    if (!prompts.length && !linked) continue
+    if (!prompts.length) continue
     const name = escape(person.name)
     const bio = person.bio || person.role
     rows.push(`<li><a href="./${id}/">${portrait(person.avatar, '../', 36)}${name}</a></li>`)
     publish('creators/' + id + '/', person.name + ' — AI prompts and workflows',
       person.name + ' — ' + bio,
       `<a href="../">← Creator directory</a><h1>${portrait(person.avatar, '../../', 60)}${name}</h1><p>${escape(bio)}</p>
-      <ul>${linked}${prompts.map(p => `<li><a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(p.title)}</a></li>`).join('')}</ul>
+      <ul>${prompts.map(p => `<li><a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(p.title)}</a></li>`).join('')}</ul>
       <a href="../../#/library?creator=${id}">Open in Creator Studio →</a>`, '../../')
   }
   const intro = 'Browse AI prompts and agent workflows by the people and teams who shared them.'

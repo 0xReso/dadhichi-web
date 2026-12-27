@@ -489,7 +489,7 @@ export function libraryDocs(data: Library): LibraryDoc[] {
       names: [e.handle, e.account, e.name + ' ' + e.handle],
       symptom: join(e.role, e.org),
       details: join('Creator', e.focus?.join(' '), e.regime),
-      body: join(e.bio, e.signature, e.linkedPrompts?.map(p => p.title + ' ' + p.summary).join(' ')),
+      body: join(e.bio, e.signature),
     })),
     ...data.stacks.map((s): LibraryDoc => ({
       kind: 'Stack',

@@ -1,3 +1,4 @@
+import { isTheoPost } from './theo.mjs'
 // Check the crawlable pages of the filtered artifact as a static host serves them.
 // node scripts/pages-check.mjs [dist]. Set SCREENSHOT_DIR to keep pictures, REPORT to save the counts.
 import assert from 'node:assert/strict'
@@ -89,11 +90,41 @@ try {
     note('page text matches the catalog', p.id, page.prompt === p.prompt)
     note('prompt has a copy control', p.id, page.button && page.prefix === caution(p))
     note('author, source and license are named', p.id, page.text.includes('By ' + p.author) &&
-      page.links.includes(p.source) && page.text.includes(p.provenance.licence.name))
+      page.links.includes(p.source) && page.text.includes(isTheoPost(p) ? 'License not specified' : p.provenance.licence.name))
     note('structured data credits the author', p.id, work?.author?.name === p.author && work.isBasedOn === p.source &&
-      work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && /^https:/.test(work.license))
+      work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && (isTheoPost(p) ? !('license' in work) : /^https:/.test(work.license)))
   }
 
+  // Test both routes from the creator page through to the actual clipboard.
+  const theo = people.get('theo')
+  const entries = theo.promptIds.map(id => prompts.find(p => p.id === id))
+  for (const width of [1366, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce',
+      permissions: ['clipboard-read', 'clipboard-write'] })
+    page.setDefaultTimeout(5000)
+    for (const [index, p] of entries.entries()) {
+      await page.goto(base + 'creators/theo/')
+      await page.getByRole('link', { name: p.title }).click()
+      assert.equal(new URL(page.url()).pathname, '/prompts/' + p.id + '/')
+      await page.locator('[data-copy]').click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.prompt)
+      await page.goto(base + '#/library?creator=theo')
+      const row = page.locator('.collection-rows button').nth(index)
+      await row.waitFor()
+      if (shots && !index) await page.screenshot({ path: `${shots}/theo-${width}.png` })
+      assert.equal(await row.locator('b').innerText(), p.title)
+      await row.click()
+      const copy = page.getByRole('button', { name: 'Copy original prompt', exact: true })
+      await copy.waitFor()
+      if (shots && index === 3) await page.screenshot({ path: `${shots}/reader-${width}.png` })
+      await page.evaluate(() => navigator.clipboard.writeText(''))
+      await copy.click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.prompt)
+      assert.equal(await page.locator('.reader h1').first().innerText(), p.title)
+    }
+    await page.close()
+    console.log('Theo · all ten static and in-app clipboard checks passed at ' + width)
+  }
   // 2. What a visitor sees and can do, at phone and desktop widths in both themes.
   const longest = prompts.reduce((a, b) => (a.prompt.length > b.prompt.length ? a : b))
   const linked = prompts.find(p => p.note?.includes(']('))
@@ -227,18 +258,6 @@ try {
     }
     const attempt = async (rule, where, check) => {
       try { note(rule, where, await check()) } catch (error) { note(rule, where + ' (' + error.message.split('\n')[0] + ')', false) }
-    }
-    for (const person of people.values()) {
-      if (!person.linkedPrompts) continue
-      await attempt('creator links match the original posts', person.account + ' ' + width, async () => {
-        await open('#/library?creator=' + person.account)
-        const urls = await page.locator('.collection-rows a').evaluateAll(nodes => nodes.map(a => a.href))
-        const profile = parsed.get('creators/' + person.account + '/index.html')
-        if (shots) await page.screenshot({ path: `${shots}/creator-${person.account}-${width}.png` })
-        return urls.length === person.linkedPrompts.length &&
-          person.linkedPrompts.every((p, i) => urls[i] === p.url && profile.links.includes(p.url)) &&
-          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
-      })
     }
     for (const [url, section] of dead) {
       const where = url + ' ' + width

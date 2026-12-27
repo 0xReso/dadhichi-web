@@ -51,7 +51,7 @@
 .rail-section > button:hover,
 .shortcuts:hover,
 .index-row:hover,
-.collection-rows :is(button, a):hover,
+.collection-rows button:hover,
 .compare-grid button:hover {
   background: var(--faint);
 }
@@ -442,7 +442,7 @@
   display: grid;
   width: 100%;
 }
-.collection-rows :is(button, a) {
+.collection-rows button {
   display: flex;
   text-align: left;
   gap: 14px;
@@ -450,7 +450,7 @@
   padding: 16px 10px;
   border-bottom: 1px solid var(--line);
 }
-.collection-rows :is(button, a) div {
+.collection-rows button div {
   flex: 1;
 }
 .collection-rows small {
