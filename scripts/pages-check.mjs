@@ -235,7 +235,8 @@ try {
   // Chrome shares the clipboard across contexts. Keep each copy and read together.
   let clipboard = Promise.resolve()
   await Promise.all(views.map(async ([width, theme]) => {
-    const context = await browser.newContext({ viewport: { width, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] })
+    const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce',
+      permissions: ['clipboard-read', 'clipboard-write'] })
     await context.addInitScript(mode => localStorage.setItem('dadhichi.mode', mode), theme)
     const page = await context.newPage()
     page.setDefaultTimeout(5000)
