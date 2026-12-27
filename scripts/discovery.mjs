@@ -129,7 +129,7 @@ export function discovery(data, base, emit, contact) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${head}
 <link rel="icon" href="${root}brand/favicon.svg?v=relay-d">
-<script>try{if(localStorage.getItem('dadhichi.mode')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>try{if(localStorage.getItem('dadhichi.mode')!=='light')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="stylesheet" href="${root}${stylesheet}">
 <script>
 document.addEventListener('error', function(event) {

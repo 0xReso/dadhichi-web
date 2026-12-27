@@ -102,6 +102,14 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce',
       permissions: ['clipboard-read', 'clipboard-write'] })
     page.setDefaultTimeout(5000)
+    // Creator rows open Zen, which has separate, user-controlled typography.
+    await page.goto(base + '#/library?id=anthropic-frontend-design')
+    const typography = await page.locator('.reader:not(.focus-paper) .prose').evaluate(async el => {
+      await document.fonts.ready
+      const style = getComputedStyle(el)
+      return [style.fontFamily.split(',')[0], style.fontSize, style.lineHeight, document.fonts.check('16px Geist')]
+    })
+    assert.deepEqual(typography, ['Geist', '16px', '28px', true])
     for (const [index, p] of entries.entries()) {
       await page.goto(base + 'creators/theo/')
       await page.getByRole('link', { name: p.title }).click()
@@ -163,18 +171,18 @@ try {
     await page.evaluate(() => document.fonts.ready)
     for (const area of ['.intro', 'footer']) {
       const where = `${area} ${width} ${theme}`
-      const credit = page.locator(area + ' .library-credit')
-      const links = await credit.locator('a').evaluateAll(items => items.map(a => {
+      const credit = page.locator(area)
+      const links = await credit.locator('.library-credit a, .source-link').evaluateAll(items => items.map(a => {
         const { left, right, height, top } = a.getBoundingClientRect()
         return { href: a.href, text: a.innerText, left, right, height, top }
       }))
-      const [profile, repo] = links
+      const [profile, repo] = area === '.intro' ? links.reverse() : links
       note('curator and public repository are distinct', where, links.length === 2 &&
         profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
         repo.text.includes('Open source') && repo.href === 'https://github.com/0xReso/dadhichi-web')
-      note('credit links fit and have touch targets', where, profile.left >= 0 && profile.right < repo.left &&
-        repo.right <= width && profile.top === repo.top && Math.min(profile.height, repo.height) >= 44)
-      const logo = credit.locator('.mark-github:visible')
+      note('credit links fit and have touch targets', where, links.every(link => link.left >= 0 && link.right <= width && link.height >= 44) &&
+        (area === '.intro' ? repo.top + repo.height <= profile.top : profile.right < repo.left && profile.top === repo.top))
+      const logo = credit.locator('.library-credit .mark-github:visible, .source-link .mark-github:visible')
       note('GitHub mark matches the theme', where, await logo.count() === 1 &&
         await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))
       if (shots) await page.locator(area).screenshot({ path: `${shots}/credit-${area.replace('.', '')}-${width}-${theme}.png`, animations: 'disabled' })
@@ -225,7 +233,7 @@ try {
       note('no horizontal overflow', where, look.overflow <= 0)
       note('text contrast is at least 4.5', where, look.contrast >= 4.5)
       note('page follows the chosen theme', where, look.dark === (theme === 'dark'))
-      note('page uses the site typefaces', where, look.faces[0] === 'Newsreader' && look.faces[1] === 'Inter' &&
+      note('page uses the site typefaces', where, look.faces[0] === 'Manrope' && look.faces[1] === 'Manrope' &&
         [null, 'JetBrains Mono'].includes(look.faces[2]) && look.faces.every(f => !f || look.loaded.includes(f)))
       if (shots) await page.screenshot({ path: `${shots}/${path.replaceAll('/', '-')}${width}-${theme}.png` })
       if (!p) continue
@@ -330,7 +338,7 @@ try {
         if (shots && path !== 'nope') await page.screenshot({ path: `${shots}/404-${width}.png` })
         return response.status() === 404 && links.length >= 3 && await page.locator('meta[name=robots][content^=noindex]').count() === 1 &&
           (await Promise.all(links.map(url => page.request.get(url)))).every(r => r.ok()) &&
-          await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Newsreader') &&
+          await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Manrope') &&
             Array.from(document.images).every(img => !img.checkVisibility() || img.naturalWidth > 0)))
       })
     }

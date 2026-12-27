@@ -27,6 +27,7 @@ import './pages.css'
 import './dialogs.css'
 import './responsive.css'
 import './landing.css'
+import './presentation.css'
 import './motion.css'
 
 const Studio = lazy(() => import('./Studio').then((m) => ({ default: m.Studio })))
@@ -110,7 +111,7 @@ function App() {
   const [location, setLocation] = useState(parseRoute)
   const [modal, show] = useState<Modal | null>(null)
   const [focus, setFocus] = useState<Focus | null>(null)
-  const [mode, setMode] = useStored('mode', 'light')
+  const [mode, setMode] = useStored('mode', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
   const [student, setStudent] = useStored('studentMode', false)
   const [saved, setSaved] = useStored<string[]>('vault', [])
   const [stored, store] = useStored<Stack>('stack.v7', { ids: [], custom: {}, target: 'CLAUDE.md' })

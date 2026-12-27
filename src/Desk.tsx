@@ -1,5 +1,4 @@
 import { copyLabel, copyText, problemContact, publicRepo } from './provenance'
-import { Ink } from './Ink'
 import { Spotlight } from './Spotlight'
 import { Landing, LibraryCredit } from './Landing'
 import { useEffect, useRef, useState } from 'react'
@@ -328,9 +327,9 @@ export function Desk() {
         <section className="origin">
           <h2>Why Dadhichi?</h2>
           <p>
-            Our name comes from the sage Dadhichi, who gave his bones to forge the Vajra.
-            To us, <Ink highlight>the marrow of a craft</Ink> is knowing what to try first, what to check, and
-            when to change course. We choose prompts that put those decisions in your hands.
+            I built Dadhichi because I wanted one place to find useful prompts, instructions, and workflows.
+            I was tired of jumping between tabs, digging through bookmarks, and trying to remember
+            where I’d seen the one I needed.
           </p>
         </section>
         <section className="origin contribute" aria-labelledby="contribute-heading">
