@@ -6,6 +6,14 @@ Dadhichi ([dadhichi.works](https://dadhichi.works/)) is an open-source, creator-
 
 [Explore creators](https://dadhichi.works/creators/) · [Workflow collections](https://dadhichi.works/collections/) · [Cross-creator playbooks](https://dadhichi.works/playbooks/) · [Editorial guides](https://dadhichi.works/guides/) · [Methodology](https://dadhichi.works/about/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
 
+## Browse Dadhichi
+
+Home features six workflows. Choose **Find your problem** to compare creators’ approaches in Playbooks. Some playbooks group related prompts under **Use these together**. Add one prompt or the whole group to open Stack Studio, where you can reorder and export the stack.
+
+Use **Playbooks**, **Creators** or **Library** in the app header. Library includes all prompts, long and short reads, creators, playbooks, study tracks under **For students**, and your Saved Vault. The reader offers Reader, Verbatim and X-Ray. Customize appears for prompts with fillable blanks. Changes shows the previous and current wording of revised prompts. Search also opens Trending and Brand Kit. Brand Kit is in the Home footer.
+
+Public pages at `/playbooks/`, `/creators/` and `/prompts/` work without JavaScript. Their Search link opens the app. Footer links lead to `/collections/`, `/guides/` and `/about/` for topic directories, editorial guides and attribution details.
+
 ## Help improve the library
 
 [Suggest a creator workflow](https://github.com/0xReso/dadhichi-web/issues/new) with a link to the original public source, the creator’s name and handle, and the task it helped you finish. Include the license if you know it. For code changes, see the [contribution guide](CONTRIBUTING.md).
@@ -32,8 +40,12 @@ The build runs catalog integrity tests and TypeScript before Vite produces the s
 ## Project map
 
 - `src/` contains the React reader, search, exports and styles.
-- `public/data/` contains the released catalog, evidence and notices.
+- `public/data/` contains the released catalog and license notices.
 - `scripts/` generates creator, workflow, collection, playbook, guide and methodology pages, builds Open Graph cards and runs SEO & release verification.
+
+## Refresh the catalog
+
+Run `node scripts/import-release.mjs <extracted-public-site>` on a reviewed static export with a clean `public/` directory. This replaces the public assets and catalog, skips legacy evidence files and runs `scripts/simplify-catalog.mjs` before writing. The cleanup removes retired material, updates playbooks and study tracks, maps stacks to playbooks and recalculates counts. Run `node scripts/simplify-catalog.mjs` independently to repeat the transformation on the checked-in catalog. A second run should leave the file unchanged.
 
 ## Deployments
 

@@ -3,7 +3,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { searchLibrary, everywhere } from '../src/search.ts'
+import { HOME_COPY } from '../src/home-copy.ts'
+import { revisions } from './route-cases.mjs'
+import { discovery, homeStaticHtml } from './discovery.mjs'
+import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
+import { simplifyCatalog } from './simplify-catalog.mjs'
+import { searchLibrary, everywhere, libraryDocs } from '../src/search.ts'
 
 const catalog = JSON.parse(readFileSync('public/data/library.json'))
 test('catalog is public and includes credited prompts', () => {
@@ -15,12 +20,13 @@ test('catalog is public and includes credited prompts', () => {
     assert.ok(isTheoPost(p) || url.startsWith('https://') || (/^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(url) && existsSync('public/' + url)), p.id)
   }
 })
-test('each evidence file and license notice matches its content hash', () => {
-  for (const folder of ['public/data/evidence','public/data/notices']) {
-    const files = readdirSync(folder)
-    assert.ok(files.length)
-    for (const f of files) assert.equal(f, createHash('sha256').update(readFileSync(folder + '/' + f)).digest('hex') + '.txt')
-  }
+test('license notices match their content hashes and evidence is gone', () => {
+  assert(!existsSync('public/data/evidence'))
+  assert(!existsSync('src/evidence.json'))
+  const folder = 'public/data/notices'
+  const files = readdirSync(folder)
+  assert.ok(files.length)
+  for (const f of files) assert.equal(f, createHash('sha256').update(readFileSync(folder + '/' + f)).digest('hex') + '.txt')
 })
 test('reader can find code review prompts', () => {
   assert.ok(everywhere(searchLibrary(catalog, 'code review')).length)
@@ -35,4 +41,80 @@ test('Theo has ten distinct, verbatim prompts in the reader', () => {
   assert.match(entries[3].note, /@tobi/)
   assert.equal(isTheoPost({ ...entries[0], prompt: 'changed' }), false)
   assert.ok(everywhere(searchLibrary(catalog, 'Theo')).some(hit => hit.doc.id === 'theo'))
+})
+
+test('catalog is the repeatable simplified release and keeps all three revisions', () => {
+  const raw = readFileSync('public/data/library.json', 'utf8')
+  assert(!hasRetiredId(raw))
+  assert(simplifyCatalog(JSON.parse(raw)) === raw)
+  for (const key of ['arena', 'tree', 'activityLog', 'originals']) assert(!(key in catalog))
+  assert.deepEqual(catalog.diffs.map(d => d.id).sort(), [...revisions].sort())
+  assert.doesNotMatch(JSON.stringify(catalog.meta), /\btested\b/i)
+})
+
+test('app copy is free of testing claims and retired IDs stay confined to redirects', () => {
+  for (const file of ['index.html', ...readdirSync('src', { recursive: true }).map(f => 'src/' + f)]) {
+    if (!/\.(tsx?|css|html|json)$/.test(file)) continue
+    const text = readFileSync(file, 'utf8')
+    if (file !== 'src/routes.ts') assert(!hasRetiredId(text), file)
+    assert.doesNotMatch(text, /\btested\b/i, file)
+  }
+})
+
+test('playbooks, stacks, study tracks, revisions and Home picks resolve to current prompts', () => {
+  const current = new Map(catalog.prompts.filter(p => p.status === 'current').map(p => [p.id, p]))
+  const check = id => assert(current.has(id), id)
+  assert.equal(HOME_COPY.picks.length, 6)
+  HOME_COPY.picks.forEach(p => check(p.id))
+  catalog.diffs.forEach(d => check(d.id))
+  for (const b of catalog.playbooks) {
+    assert(b.entries.length)
+    for (const e of b.entries) {
+      check(e.promptId)
+      const p = current.get(e.promptId)
+      assert.equal(e.account, p.account)
+      assert.equal(e.title, p.title)
+    }
+  }
+  assert.equal(catalog.stacks.length, 7)
+  for (const s of catalog.stacks) {
+    assert(catalog.playbooks.some(b => b.id === s.playbookId))
+    assert(s.promptIds.length)
+    s.promptIds.forEach(check)
+    assert.deepEqual(s.items.map(i => i.promptId), s.promptIds)
+    assert.equal(s.stats.tokens, s.promptIds.reduce((sum, id) => sum + current.get(id).xray.tokens, 0))
+  }
+  const tracks = catalog.students.tracks
+  assert.equal(tracks.length, 3)
+  assert.equal(tracks.find(t => t.id === 'first-pr').promptIds.length, 4)
+  assert.equal(new Set(tracks.flatMap(t => t.promptIds)).size, 13)
+  for (const t of tracks) t.promptIds.forEach(check)
+})
+
+test('search opens the mapped playbook for stacks and the Library for study tracks', () => {
+  const docs = libraryDocs(catalog)
+  for (const s of catalog.stacks) {
+    const book = docs.find(d => d.id === s.playbookId)
+    assert(book.names.includes(s.name) && book.details.includes(s.tagline))
+    assert.equal(everywhere(searchLibrary(catalog, s.name))[0].doc.id, s.playbookId)
+  }
+  for (const t of catalog.students.tracks)
+    assert.equal(docs.find(d => d.id === t.id).url, '#/library?view=students&id=' + t.id)
+  assert(!docs.some(d => ['Arena', 'Original', 'Stack', 'Diff'].includes(d.kind)))
+})
+
+test('generated public HTML has no retired links or site-wide testing claims', () => {
+  function check(file, html) {
+    if (!file.endsWith('.html')) return
+    assert(!hasRetiredId(html), file)
+    assert.doesNotMatch(siteCopy(html, '/' + file.replace(/index\.html$/, '')), /\btested\b/i, file)
+  }
+  check('index.html', homeStaticHtml(catalog))
+  discovery(catalog, 'https://example.org/', check)
+})
+
+test('discovery rejects a broken playbook instead of publishing a fallback link', () => {
+  const broken = structuredClone(catalog)
+  broken.playbooks[0].entries[0].promptId = 'missing-test-prompt'
+  assert.throws(() => discovery(broken, 'https://example.org/', () => {}), /Missing prompt missing-test-prompt/)
 })

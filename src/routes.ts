@@ -57,7 +57,7 @@ export function redirect(
   if (page === 'students') {
     const track = query.get('track')
     if (!track && id) return library({ id })
-    if (track && track !== 'exam-mastery' && catalog.students.tracks.some((t) => t.id === track))
+    if (track && catalog.students.tracks.some((t) => t.id === track))
       return library({ view: 'students', id: track })
     return library({ view: 'students' })
   }
@@ -75,5 +75,34 @@ export function redirect(
       return library(catalog.prompts.some((p) => p.id === id) ? { id, mode: 'changes' } : { id })
     case 'originals':
       return id ? library({ id }) : library({}, moved)
+  }
+}
+
+export type ParsedRoute = {
+  page: string
+  query: URLSearchParams
+  moved?: { hash: string; notice?: string }
+  openSearch?: boolean
+}
+
+/** App owns replaceState and the one-time notice or search dialog. */
+export function parseAddress(location: Pick<URL, 'hash' | 'search'>, data: Library): ParsedRoute {
+  const hash = location.hash.slice(1)
+  const [path, search] = hash.split('?')
+  const legacy = new URLSearchParams(hash || location.search)
+  const id = hash.startsWith('p-') ? hash.slice(2) : legacy.get('id') || legacy.get('item')
+  const original = hash.startsWith('/')
+    ? { page: path.slice(1), query: new URLSearchParams(search) }
+    : id
+      ? { page: data.trending.items.some(t => t.id === id) ? 'trending' : 'library', query: new URLSearchParams({ id }) }
+      : { page: '', query: legacy }
+  const next = redirect(original.page, original.query, data)
+  if (!next) return original
+  const { page, query, notice, openSearch } = next
+  return {
+    page,
+    query,
+    moved: { hash: hashFor(page, query), ...(notice && { notice }) },
+    ...(openSearch && { openSearch }),
   }
 }

@@ -5,7 +5,7 @@ import type { Library } from './types'
 // such as C++, .claude, red/green and @handles must appear exactly as typed.
 
 export type Kind =
-  'Playbook' | 'Creator' | 'Stack' | 'Track' | 'Diff' | 'Prompt' | 'Superseded' | 'Trending' | 'Original' | 'Arena'
+  'Playbook' | 'Creator' | 'Track' | 'Prompt' | 'Superseded' | 'Trending'
 export interface Doc {
   id: string
   title: string
@@ -469,6 +469,7 @@ export function libraryDocs(data: Library): LibraryDoc[] {
   const url = (path: string, id: string) => '#/' + path + encodeURIComponent(id)
   const join = (...parts: (string | undefined | null)[]) => parts.filter(Boolean).join(' · ')
   const people = new Map(data.engineers.map((e) => [e.account, e]))
+  const stacks = new Map(data.stacks.map(s => [s.playbookId, s]))
   return [
     ...data.playbooks.map((b): LibraryDoc => ({
       kind: 'Playbook',
@@ -476,9 +477,10 @@ export function libraryDocs(data: Library): LibraryDoc[] {
       id: b.id,
       url: url('library?view=playbooks&id=', b.id),
       title: b.problem,
+      names: stacks.has(b.id) ? [stacks.get(b.id)!.name] : [],
       aliases: (b as { aliases?: string[] }).aliases,
       symptom: b.symptom,
-      details: join('Playbook', b.consensusRule, ...b.entries.map((e) => e.angle)),
+      details: join('Playbook', stacks.get(b.id)?.tagline, b.consensusRule, ...b.entries.map((e) => e.angle)),
       body: b.entries.map((e) => e.takeaway + ' ' + e.engineerName).join('\n'),
     })),
     ...data.engineers.map((e): LibraryDoc => ({
@@ -491,29 +493,12 @@ export function libraryDocs(data: Library): LibraryDoc[] {
       details: join('Creator', e.focus?.join(' '), e.regime),
       body: join(e.bio, e.signature),
     })),
-    ...data.stacks.map((s): LibraryDoc => ({
-      kind: 'Stack',
-      id: s.id,
-      url: url('library?view=stacks&id=', s.id),
-      title: s.name,
-      symptom: s.tagline,
-      details: join('Stack', s.accentTag, s.audience),
-      body: s.whyItWorks,
-    })),
     ...data.students.tracks.map((t): LibraryDoc => ({
       kind: 'Track',
       id: t.id,
-      url: url('students?track=', t.id),
+      url: url('library?view=students&id=', t.id),
       title: t.name,
       details: 'Track',
-    })),
-    ...data.diffs.map((d): LibraryDoc => ({
-      kind: 'Diff',
-      id: d.id,
-      url: url('library?view=diffs&id=', d.id),
-      title: d.title,
-      creator: d.author,
-      details: join('Diff', d.date, d.note),
     })),
     ...data.prompts.map((p): LibraryDoc => {
       const person = people.get(p.account)
@@ -540,26 +525,6 @@ export function libraryDocs(data: Library): LibraryDoc[] {
       details: join('Trending', t.artifactKind, t.path),
       body: t.content,
     })),
-    ...data.arena.benchmarks.map((b): LibraryDoc => ({
-      kind: 'Arena',
-      id: b.id,
-      url: url('arena?id=', b.id),
-      title: b.title,
-      creator: b.engine,
-      symptom: b.tagline,
-      details: join('Arena', b.difficulty),
-      body: b.prompt,
-    })),
-    ...data.originals.map((o): LibraryDoc => ({
-      kind: 'Original',
-      id: o.id,
-      url: url('library?view=originals&id=', o.id),
-      title: o.name,
-      creator: data.meta.curator.name,
-      symptom: o.tagline,
-      details: join('Original', o.stage),
-      body: o.prompt,
-    })),
   ]
 }
 
@@ -570,8 +535,8 @@ export interface Results {
   suggestions: LibraryDoc[]
   related: boolean
 }
-// Old versions and revisions have their own Library views.
-const listed = (hit: { doc: LibraryDoc }) => hit.doc.kind !== 'Superseded' && hit.doc.kind !== 'Diff'
+// Search only lists the current version of each prompt.
+const listed = (hit: { doc: LibraryDoc }) => hit.doc.kind !== 'Superseded'
 let library: { data: Library; index: SearchIndex<LibraryDoc>; query?: string; results?: Results } | undefined
 function open(data: Library) {
   return library?.data === data ? library : (library = { data, index: new SearchIndex(libraryDocs(data)) })

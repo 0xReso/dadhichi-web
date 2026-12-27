@@ -1,9 +1,11 @@
 {
   "_comment": "Short task searches against the filtered public catalog. Written from its titles on 25 December 2026, before reading the ranking code or running any of them. Scored as a total only until the implementation was frozen. Any listed entry counts. Do not edit entries to improve a score: write a new set.",
+  "_revision": "Removing Originals eliminated the only quiz result and a codebase match. The remaining 29 searches scored 21 top-three hits.",
+  "floor": 21,
   "queries": [
     ["take notes from a meeting recording", ["dmaniloff-minutes"]],
     ["query my database", ["scott-martens-sql", "maheshmurag-schema-query"]],
-    ["understand this codebase", ["danielmiessler-explain-code", "dadhichi-onboard.repository", "mattpocockuk-codebase-design"]],
+    ["understand this codebase", ["danielmiessler-explain-code", "mattpocockuk-codebase-design"]],
     ["pick a font", ["rgb-prithvi-font-choice", "pbakaus-typeset"]],
     ["add colour to my site", ["pbakaus-colorize"]],
     ["fix spacing on my page", ["pbakaus-layout"]],
@@ -17,7 +19,6 @@
     ["make a PRD", ["ryancarson-story-dependencies", "mattpocockuk-to-spec", "github-create-specification", "addyosmani-spec-driven-development"]],
     ["fact check an article", ["danielmiessler-analyze-claims", "bradmiller-source-leads", "echoed-sources", "shyamalanadkat-factual-judge"]],
     ["sort customer feedback", ["danielmiessler-analyze-product-feedback"]],
-    ["quiz me", ["dadhichi-quiz.upskill"]],
     ["proofread without changing my style", ["petergyang-preserve-voice", "erased-voice"]],
     ["brainstorm ideas", ["obra-brainstorming"]],
     ["hand off work to another session", ["jsham042-handoff-checklist", "trevin-stale-handoff", "stale-session"]],

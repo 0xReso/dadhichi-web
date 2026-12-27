@@ -1,3 +1,5 @@
+import { HOME_COPY } from '../src/home-copy.ts'
+import { revisions, routeCases } from './route-cases.mjs'
 import { isTheoPost } from './theo.mjs'
 // Check the crawlable pages of the filtered artifact as a static host serves them.
 // node scripts/pages-check.mjs [dist]. Set SCREENSHOT_DIR to keep pictures, REPORT to save the counts.
@@ -36,7 +38,9 @@ const base = `http://127.0.0.1:${server.address().port}/`
 
 // Collect every failure, so a run on an older build reports how far it is from the target.
 const failures = {}
+let checks = 0
 const note = (rule, where, ok) => {
+  checks++
   failures[rule] ??= []
   if (!ok) failures[rule].push(where)
 }
@@ -46,10 +50,11 @@ const markdown = /\]\(|`|\*\*/
 // Search by task in the catalog visitors get.
 // First scores, recorded on 25 December 2026. They only stop it getting worse. Both sets have
 // been read since, so a claim that search improved needs a new unseen set.
-for (const [file, floor] of [['search-public', 17], ['search-public-held-out', 22]]) {
-  const { queries, offTopic } = JSON.parse(readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url)))
+for (const file of ['search-public', 'search-public-held-out']) {
+  const { floor, queries, offTopic } = JSON.parse(readFileSync(new URL(`./fixtures/${file}.json`, import.meta.url)))
   const find = q => everywhere(searchLibrary(data, q)).map(hit => hit.doc.id)
   const found = queries.filter(([q, ids]) => find(q).slice(0, 3).some(id => ids.includes(id))).length
+  console.log(`${file} · ${found}/${queries.length} top-three hits`)
   note('public search keeps its recorded score', `${file} ${found} of ${queries.length}`, found >= floor)
   note('unrelated searches return nothing', file, offTopic.every(q => !find(q).length))
 }
@@ -94,6 +99,77 @@ try {
     note('structured data credits the author', p.id, work?.author?.name === p.author && work.isBasedOn === p.source &&
       work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && (isTheoPost(p) ? !('license' in work) : /^https:/.test(work.license)))
   }
+
+  // Compare what is served before JavaScript with the loaded Home.
+  const readIntro = root => root.evaluate(el =>
+    ['h1', 'p', '.intro-links a', '.intro-meta'].map(q => el.querySelector(q).textContent.trim()))
+  const staticHome = await browser.newPage({ javaScriptEnabled: false })
+  await staticHome.goto(base)
+  const intro = await readIntro(staticHome.locator('.boot-intro'))
+  assert.deepEqual(intro, [HOME_COPY.heading.plain + ' ' + HOME_COPY.heading.italic, HOME_COPY.intro,
+    HOME_COPY.buttonLabel, HOME_COPY.smallLine(prompts.length, people.size)])
+  assert.deepEqual(await staticHome.locator('.intro-links a').evaluateAll(list => list.map(a => a.getAttribute('href'))),
+    [HOME_COPY.staticHref])
+  await staticHome.close()
+
+  const app = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1366, height: 844 } })
+  app.setDefaultTimeout(5000)
+  const button = name => app.getByRole('button', { name, exact: true })
+  const studio = app.locator('.header [aria-label="Stack Studio"]')
+  await app.goto(base)
+  await app.locator('.intro').waitFor()
+  assert.equal(await studio.count(), 0)
+  await app.goto(base + '#/library?id=anthropic-frontend-design')
+  await app.locator('.reader .actions').waitFor()
+  assert.equal(await button('Customize').count(), 0)
+  assert.equal(await button('Changes').count(), 0)
+  await button('Stack').click()
+  await studio.click()
+  await button('Remove').click()
+  await studio.waitFor({ state: 'detached' })
+  await app.keyboard.press('Escape')
+  await app.locator('dialog').waitFor({ state: 'detached' })
+  note('Stack Studio follows stack membership', 'add and remove', await studio.count() === 0)
+
+  await app.goto(base + 'creators/theo/')
+  await app.locator('nav[aria-label="Main"]').getByText('Search', { exact: true }).click()
+  await app.locator('dialog.palette input').waitFor()
+  note('Search opens from a nested public page', 'theo', app.url() === base + '#/library')
+  await app.goBack()
+  await app.waitForURL(base + 'creators/theo/')
+  note('Back leaves a redirected page in one step', 'search', app.url() === base + 'creators/theo/')
+
+  for (const [from, target, notice] of routeCases) {
+    await app.goto('about:blank')
+    await app.goto(base + from)
+    await app.locator('.studio, .pages.brand').waitFor()
+    await app.waitForURL(base + target)
+    note('legacy links reach the expected address', from, app.url() === base + target)
+    if (notice) note('retired links explain the move', from, await app.locator('.toast').innerText() === notice)
+    if (from === '#/search') await app.locator('dialog.palette input').waitFor()
+    if (target.includes('not-in-this-library')) {
+      await app.locator('.studio > .missing').waitFor()
+      note('unknown legacy IDs never substitute a prompt', from, !(await app.locator('.reader, .collection').count()))
+    }
+    if (target.includes('mode=changes')) await app.locator('.changes').waitFor()
+    if (target.startsWith('#/library?view=') && target.includes('&id=')) {
+      const id = target.split('&id=')[1]
+      const title = data.playbooks.find(b => b.id === id)?.problem ?? data.students.tracks.find(t => t.id === id)?.name
+      note('redirect opens the named collection', from, (await app.locator('.collection h1').innerText()) === title)
+    }
+    if (target === '#/brand') {
+      const text = await app.locator('main.brand').innerText()
+      note('Brand Kit lists the interface and reader fonts', target, text.includes('Manrope') && text.includes('Geist'))
+    }
+  }
+  assert.deepEqual(data.diffs.map(d => d.id).sort(), [...revisions].sort())
+  for (const id of revisions) {
+    await app.goto(base + '#/library?id=' + id + '&mode=changes')
+    await app.locator('.changes').waitFor()
+    note('revised prompts open Changes directly', id, await button('Changes').getAttribute('aria-pressed') === 'true')
+  }
+  await app.close()
+  console.log(`Checked ${routeCases.length} addresses in Chrome`)
 
   // Test both routes from the creator page through to the actual clipboard.
   const theo = people.get('theo')
@@ -158,6 +234,8 @@ try {
   const cautioned = prompts.find(p => p.export?.caution)
   const samples = [...new Set([prompts[0], longest, linked, cautioned])]
   const views = [320, 390, 1366].flatMap(width => ['light', 'dark'].map(theme => [width, theme]))
+  // Chrome shares the clipboard across contexts. Keep each copy and read together.
+  let clipboard = Promise.resolve()
   await Promise.all(views.map(async ([width, theme]) => {
     const context = await browser.newContext({ viewport: { width, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] })
     await context.addInitScript(mode => localStorage.setItem('dadhichi.mode', mode), theme)
@@ -169,6 +247,30 @@ try {
     await page.goto(base)
     await page.locator('.intro .library-credit').waitFor()
     await page.evaluate(() => document.fonts.ready)
+    const screen = async name => {
+      const where = `${name}-${width}-${theme}`
+      const overflow = await page.evaluate(async () => {
+        await document.fonts.ready
+        const panes = document.querySelectorAll('html, .header, .collection, .reading-scroll, .paper, .actions, .changes, .fill')
+        return [...panes].filter(el => el.scrollWidth > el.clientWidth).map(el => el.className || el.tagName)
+      })
+      note('app pages fit without horizontal overflow', where + ' ' + overflow.join(', '), !overflow.length)
+      if (shots) {
+        // Motion moves the selected tab indicator with a spring outside CSS animations.
+        await page.waitForFunction(() => [...document.querySelectorAll('.slider')].every(el =>
+          !el.checkVisibility() || getComputedStyle(el).transform === 'none'))
+        await page.screenshot({ path: `${shots}/${where}.png`, animations: 'disabled' })
+      }
+    }
+    assert.deepEqual(await readIntro(page.locator('.intro')), intro)
+    assert.deepEqual(await page.locator('.intro-links a').evaluateAll(list => list.map(a => a.getAttribute('href'))),
+      [HOME_COPY.appHref])
+    assert.deepEqual(await page.locator('nav[aria-label="Main"] a').allTextContents(), ['Playbooks', 'Creators', 'Library'])
+    await page.locator('.search-trigger').waitFor()
+    const footer = await page.locator('footer a').evaluateAll(links => links.map(a => a.href))
+    note('Home footer includes public directories', `${width} ${theme}`,
+      ['collections/', 'guides/', 'about/'].every(path => footer.includes(base + path)))
+    await screen('home')
     for (const area of ['.intro', 'footer']) {
       const where = `${area} ${width} ${theme}`
       const credit = page.locator(area)
@@ -191,6 +293,23 @@ try {
     note('application licensing and contribution guide are public', `${width} ${theme}`,
       sourceLinks[0] === 'https://github.com/0xReso/dadhichi-web/blob/main/LICENSE' &&
       sourceLinks[1] === 'https://github.com/0xReso/dadhichi-web/blob/main/CONTRIBUTING.md')
+    await page.goto(base + '#/library?view=playbooks&id=grading-reliability')
+    await page.locator('.playbook-stack').scrollIntoViewIfNeeded()
+    await screen('playbook')
+    await page.goto(base + '#/library?view=students&id=first-pr')
+    await page.locator('.track-principles').waitFor()
+    assert.equal(await page.locator('.collection-rows button').count(), 4)
+    await screen('students')
+    await page.goto(base + '#/library?id=steipete-local-proof&mode=changes')
+    await page.locator('.changes').waitFor()
+    await screen('changes')
+    await page.goto(base + '#/library?id=doylegarvan-support-ticket')
+    await page.getByRole('button', { name: 'Customize', exact: true }).click()
+    const fields = page.locator('.fill textarea')
+    await fields.first().waitFor()
+    note('Customize starts with empty fields', `${width} ${theme}`,
+      await fields.evaluateAll(list => list.length > 0 && list.every(el => el.value === '')))
+    await screen('customize')
     const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
       ['collections/'], ['collections/principal-engineering/'], ['guides/'], ['guides/how-creators-use-ai/'], ['about/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
@@ -249,10 +368,14 @@ try {
         note('blocked clipboard leaves the text selected', where, false)
         continue
       }
-      await button.focus()
-      await page.keyboard.press('Enter')
-      await page.locator('[role=status]:not(:empty)').waitFor()
-      note('copy gives the exact text', where, await page.evaluate(() => navigator.clipboard.readText()) === caution(p) + p.prompt)
+      clipboard = clipboard.then(async () => {
+        await page.bringToFront()
+        await page.evaluate(() => navigator.clipboard.writeText(''))
+        await button.press('Enter')
+        await page.locator('[role=status]:not(:empty)').waitFor()
+        note('copy gives the exact text', where, await page.evaluate(() => navigator.clipboard.readText()) === caution(p) + p.prompt)
+      })
+      await clipboard
       await page.reload()
       await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(Error('blocked')) })
       await button.click()
@@ -365,4 +488,4 @@ const report = Object.entries(failures).map(([rule, list]) => `${list.length ? '
 console.log(report)
 if (process.env.REPORT) writeFileSync(process.env.REPORT, report + '\n')
 assert(Object.values(failures).every(list => !list.length), 'Crawlable pages need work')
-console.log(`Crawlable pages passed · ${prompts.length} prompts, ${data.engineers.length} creators, ${data.playbooks.length} playbooks`)
+console.log(`Crawlable pages passed · ${checks} checks across ${Object.keys(failures).length} rules · ${prompts.length} prompts, ${data.engineers.length} creators, ${data.playbooks.length} playbooks`)

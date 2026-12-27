@@ -1,3 +1,4 @@
+import { HOME_COPY } from '../src/home-copy.ts'
 import { isTheoPost } from './theo.mjs'
 import { COLLECTIONS, GUIDES, collectionForRegime } from './editorial.mjs'
 import { escapeHtml as escape, renderMarkdown } from './markdown.mjs'
@@ -271,42 +272,47 @@ export function homeStaticHtml(data) {
   const featuredAccounts = ['poteto', 'mattpocockuk', 'obra', 'emilkowalski_', 'pbakaus', 'garrytan', 'steipete', 'addyosmani', 'theo', 'steveklabnik']
     .map((id) => people.get(id))
     .filter(Boolean)
-  const individualCount = data.engineers.filter((e) => e.tier !== 'lab').length
-  const teamCount = data.engineers.length - individualCount
-
+  const { heading, intro, buttonLabel, staticHref, smallLine, picks } = HOME_COPY
   return `<section class="boot-overview" aria-label="Dadhichi creator-first workflow library">
-  <h1>Learn how they work.</h1>
-  <p class="boot-lede">Discover AI prompts, workflows and techniques from ${individualCount} individual developers, designers, researchers and founders—plus ${teamCount} engineering teams—curated, attributed and linked to original sources.</p>
-  <nav class="boot-nav" aria-label="Explore Dadhichi">
-    <a href="./creators/">Browse ${data.engineers.length} creators</a>
-    <a href="./collections/">Browse ${COLLECTIONS.length} specialty collections</a>
-    <a href="./playbooks/">Compare ${data.playbooks.length} playbooks</a>
-    <a href="./guides/">Read ${GUIDES.length} editorial guides</a>
-    <a href="./prompts/">All ${entries.size} workflows</a>
-    <a href="./about/">About &amp; methodology</a>
-  </nav>
+  ${navigation('./')}
+  <div class="boot-intro">
+    <a class="source-link" href="${escape(publicRepo)}">Open source</a>
+    <h1>${escape(heading.plain)}<br> <em>${escape(heading.italic)}</em></h1>
+    <p class="boot-lede">${escape(intro)}</p>
+    <div class="intro-links"><a href="${escape(staticHref)}">${escape(buttonLabel)}</a></div>
+    <p class="intro-meta">${escape(smallLine(entries.size, people.size))}</p>
+    <a class="boot-credit" href="${escape(data.meta.curator.githubUrl)}">Curated by ${escape(data.meta.curator.handle)}</a>
+  </div>
   <div class="boot-grid">
     <div>
-      <h2>Featured creators</h2>
-      <ul>${featuredAccounts
-        .map(
-          (e) =>
-            `<li><a href="./creators/${encodeURIComponent(e.account)}/"><strong>${escape(e.name)}</strong> (${escape(e.handle)}) — ${escape(e.role)}</a></li>`,
-        )
-        .join('')}</ul>
+      <h2>Featured workflows</h2>
+      <ul>${picks.map(({ id, reason }) => {
+        const p = entries.get(id)
+        if (!p) throw Error('Missing Home pick ' + id)
+        return `<li><a href="./prompts/${encodeURIComponent(id)}/"><strong>${escape(p.title)}</strong> · ${escape(p.author)}</a> — ${escape(p.export?.caution?.text || reason)}</li>`
+      }).join('')}</ul>
     </div>
     <div>
-      <h2>By discipline &amp; problem</h2>
-      <ul>${COLLECTIONS.map(
-        (c) => `<li><a href="./collections/${c.slug}/"><strong>${escape(c.name)}</strong> — ${escape(c.description)}</a></li>`,
-      ).join('')}</ul>
-      <h2>Editorial guides</h2>
-      <ul>${GUIDES.map(
-        (g) => `<li><a href="./guides/${g.slug}/">${escape(g.title)}</a></li>`,
+      <h2>Featured creators</h2>
+      <ul>${featuredAccounts.map(e =>
+        `<li><a href="./creators/${encodeURIComponent(e.account)}/"><strong>${escape(e.name)}</strong> (${escape(e.handle)}) — ${escape(e.role)}</a></li>`
       ).join('')}</ul>
     </div>
   </div>
+  <footer>${footerLinks('./')}<a href="#/brand">Brand Kit</a></footer>
 </section>`
+}
+
+function navigation(root, activeSection = '') {
+  const items = [['playbooks/', 'Playbooks'], ['creators/', 'Creators'], ['prompts/', 'Library']]
+  const links = items.map(([href, label]) =>
+    `<a href="${root}${href}"${activeSection === href ? ' aria-current="page"' : ''}>${label}</a>`,
+  )
+  return `<nav aria-label="Main">${links.join('')}<a href="${root}#/search">Search</a></nav>`
+}
+
+function footerLinks(root) {
+  return `<a href="${root}collections/">Collections</a><a href="${root}guides/">Guides</a><a href="${root}about/">About</a>`
 }
 
 export function homeMetadata(base, data) {
@@ -379,15 +385,6 @@ export function discovery(data, base, emit, contact) {
 
   emit(stylesheet, styles)
 
-  const navItems = [
-    ['creators/', 'Creators'],
-    ['collections/', 'Collections'],
-    ['playbooks/', 'Playbooks'],
-    ['guides/', 'Guides'],
-    ['prompts/', 'Prompts'],
-    ['about/', 'About'],
-  ]
-
   function document(head, body, root, activeSection = '') {
     return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -411,13 +408,8 @@ document.addEventListener('error', function(event) {
           `<img class="on-${mode}" src="${root}brand/dadhichi-mark-plain-${mode}.svg?v=relay-d" width="30" height="30" alt="">`,
       )
       .join('')}Dadhichi</a>
-<nav aria-label="Main">${navItems
-      .map(
-        ([href, label]) =>
-          `<a href="${root}${href}"${activeSection === href ? ' aria-current="page"' : ''}>${label}</a>`,
-      )
-      .join('')}<a href="${root}#/verify">Verify ↗</a></nav></header><main>${body}</main>
-<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait(curator.x.src, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Open source (MIT)</a><a href="${root}about/">Methodology &amp; attribution</a>${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
+${navigation(root, activeSection)}</header><main>${body}</main>
+<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait(curator.x.src, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Open source (MIT)</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
   }
 
   function publish(path, heading, summary, body, root, options = {}) {
@@ -614,10 +606,8 @@ document.addEventListener('error', function(event) {
       [book.problem, `playbooks/${book.id}/`],
     ]
     const advice = book.entries.map((e) => {
-      const hasPrompt = entries.has(e.promptId)
-      const href = hasPrompt
-        ? '../../prompts/' + encodeURIComponent(e.promptId) + '/'
-        : '../../#/library?view=originals&amp;id=' + encodeURIComponent(e.promptId)
+      if (!entries.has(e.promptId)) throw Error(`Missing prompt ${e.promptId} in playbook ${book.id}`)
+      const href = '../../prompts/' + encodeURIComponent(e.promptId) + '/'
       const creatorLink = e.account && people.has(e.account)
         ? ` · <a href="../../creators/${encodeURIComponent(e.account)}/">${escape(e.engineerName)}</a>`
         : ` · ${escape(e.engineerName)}`
@@ -742,7 +732,7 @@ document.addEventListener('error', function(event) {
       ['Prompts', 'prompts/'],
     ])}
     <h1>Prompts &amp; workflows</h1>
-    <p class="lede">All ${entries.size} verified prompts and agent workflows in Dadhichi, each attributed to its creator and linked to its original source. Looking for a specific person? <a href="../creators/">Browse creators →</a></p>
+    <p class="lede">All ${entries.size} source-linked prompts and agent workflows in Dadhichi, each attributed to its creator and linked to its original source. Looking for a specific person? <a href="../creators/">Browse creators →</a></p>
     <ul class="list">${Array.from(
       entries.values(),
       (p) =>
@@ -1400,7 +1390,7 @@ document.addEventListener('error', function(event) {
       '',
       `Canonical site: ${base}`,
       `Open-source app: ${publicRepo}`,
-      `Catalog snapshot: ${creatorDirectoryItems.length} creators (${individualRows.length} individuals, ${teamRows.length} engineering teams), ${entries.size} verified workflows, ${data.playbooks.length} cross-creator playbooks, ${GUIDES.length} editorial guides.`,
+      `Catalog snapshot: ${creatorDirectoryItems.length} creators (${individualRows.length} individuals, ${teamRows.length} engineering teams), ${entries.size} source-linked workflows, ${data.playbooks.length} cross-creator playbooks, ${GUIDES.length} editorial guides.`,
       '',
       '## Primary Sections',
       `- [Creator Directory](${base}creators/): All ${creatorDirectoryItems.length} curated creators and their documented AI workflows.`,

@@ -51,8 +51,6 @@ import { Reader } from './Reader'
 const long = current.filter((p) => p.words >= 350)
 const short = current.filter((p) => p.words < 350)
 const tracks = students.tracks
-  .filter((t) => t.id !== 'exam-mastery')
-  .map((t) => ({ ...t, promptIds: t.promptIds.filter((pid) => !isRetired(pid)) }))
 const collections = [
   ['all', 'All Prompts', LibraryBig, current.length],
   ['long', 'Long Reads', BookOpen, long.length],
@@ -112,7 +110,7 @@ function collect(view: string, saved: string[], id: string): Row[] {
       }))
     case 'playbooks':
       return playbooks.map((t) => {
-        const count = t.entries.filter((e) => !isRetired(e.promptId)).length
+        const count = t.entries.length
         return {
           id: t.id,
           title: t.problem,
@@ -246,7 +244,7 @@ export function Studio({ radar }: { radar: boolean }) {
       ? outside.slice(0, 3).filter((h) => h.doc.kind !== 'Prompt' && h.score > outside[0].score * 0.3)
       : []
   // Never open the first entry in place of a missing one. That credits the wrong person.
-  const missing = linked(query)?.title === '' || (view === 'students' && id === 'exam-mastery')
+  const missing = linked(query)?.title === ''
   const selected = missing
     ? -1
     : Math.max(
@@ -625,12 +623,12 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
   const c = row.person
   const book = view === 'playbooks' ? playbooks.find((s) => s.id === row.id) : undefined
   const bundle = book ? stackFor(book.id) : undefined
-  const bundleIds = bundle ? bundle.promptIds.filter((pid) => !isRetired(pid)) : []
+  const bundleIds = bundle?.promptIds ?? []
   const track = view === 'students' ? tracks.find((t) => t.id === row.id) : undefined
   function links(ids: string[]) {
     return (
       <div className="collection-rows">
-        {resolve(ids.filter((pid) => !isRetired(pid))).map((p, i) => (
+        {resolve(ids).map((p, i) => (
           <button key={p.id} onClick={() => read({ p })}>
             {c ? <span className="row-no">{pad(i + 1)}</span> : <EntryMark p={p} />}
             <div>
@@ -696,23 +694,21 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
             <p>{book.symptom}</p>
             <blockquote>{book.consensusRule}</blockquote>
             <div className="compare-grid">
-              {book.entries
-                .filter((e) => !isRetired(e.promptId))
-                .map((e) => {
-                  const p = get(e.promptId)
-                  if (!p) return null
-                  return (
-                    <button key={e.promptId} onClick={() => read({ p })}>
-                      <EntryMark p={p} size={38} />
-                      <b>{e.engineerName}</b>
-                      <h3>{e.angle}</h3>
-                      <p>{e.takeaway}</p>
-                      <span className="external">
-                        Read prompt <ArrowUpRight />
-                      </span>
-                    </button>
-                  )
-                })}
+              {book.entries.map((e) => {
+                const p = get(e.promptId)
+                if (!p) return null
+                return (
+                  <button key={e.promptId} onClick={() => read({ p })}>
+                    <EntryMark p={p} size={38} />
+                    <b>{e.engineerName}</b>
+                    <h3>{e.angle}</h3>
+                    <p>{e.takeaway}</p>
+                    <span className="external">
+                      Read prompt <ArrowUpRight />
+                    </span>
+                  </button>
+                )
+              })}
             </div>
             {bundle && bundleIds.length > 0 && (
               <section className="playbook-stack" aria-labelledby="playbook-stack-heading">

@@ -3,7 +3,7 @@ import { data } from './data'
 import { info, type ExportInfo, type Item } from './export'
 
 const facts = new Map(
-  [...data.prompts, ...data.trending.items, ...data.originals].map((p) => [
+  [...data.prompts, ...data.trending.items].map((p) => [
     p.id,
     ('export' in p ? p.export : undefined) as ExportInfo | undefined,
   ]),

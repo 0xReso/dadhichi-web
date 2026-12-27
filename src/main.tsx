@@ -142,7 +142,15 @@ function App() {
   useEffect(() => {
     function change() {
       const next = parseRoute()
-      if (next.moved) history.replaceState(null, '', next.moved.hash)
+      if (next.moved) {
+        const url = new URL(window.location.href)
+        if (!url.hash) {
+          url.searchParams.delete('id')
+          url.searchParams.delete('item')
+        }
+        url.hash = next.moved.hash
+        history.replaceState(null, '', url)
+      }
       setLocation(next)
       show(next.openSearch ? { kind: 'palette' } : null)
       setFocus(null)

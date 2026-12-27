@@ -2,6 +2,8 @@
 // Validates the full generated dist/ inventory against HTTP, metadata, canonical,
 // structured data, link-graph, attribution, and crawler-policy invariants.
 
+import { HOME_COPY } from '../src/home-copy.ts'
+import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -112,6 +114,26 @@ for (const rel of htmlFiles) {
   const urlPath = rel === 'index.html' ? '/' : rel === '404.html' ? '/404.html' : '/' + rel.replace(/index\.html$/, '')
   const expectedCanonical = 'https://dadhichi.works' + urlPath
   const is404 = urlPath === '/404.html'
+
+  check('generated pages contain no retired IDs', urlPath, !hasRetiredId(html))
+  check('site copy makes no tested claim', urlPath, !/\btested\b/i.test(siteCopy(html, urlPath)))
+  const linksIn = section => [...(section || '').matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
+    .map(([, href, label]) => [label, new URL(href, expectedCanonical).href.replace('https://dadhichi.works', '')])
+  const menu = linksIn(html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1])
+  const footer = new Map(linksIn(html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1]))
+  check('static menu links to Playbooks, Creators, Library and app Search', urlPath,
+    JSON.stringify(menu) === JSON.stringify([['Playbooks', '/playbooks/'], ['Creators', '/creators/'],
+      ['Library', '/prompts/'], ['Search', '/#/search']]))
+  check('footer links to Collections, Guides and About', urlPath,
+    ['Collections', 'Guides', 'About'].every(name => footer.get(name) === '/' + name.toLowerCase() + '/'))
+  if (urlPath === '/') {
+    const buttons = linksIn(html.match(/<div class="intro-links">([\s\S]*?)<\/div>/)?.[1])
+    check('Home has one playbooks action and current counts', urlPath,
+      buttons.length === 1 && buttons[0][0] === HOME_COPY.buttonLabel && buttons[0][1] === '/playbooks/' &&
+      html.includes(HOME_COPY.smallLine(currentPrompts.length, data.engineers.length)))
+    check('Home links to all featured workflows', urlPath,
+      HOME_COPY.picks.every(p => html.includes(`href="./prompts/${p.id}/"`)))
+  }
 
   // Extract metadata
   const titleMatch = html.match(/<title>([^<]*)<\/title>/)
