@@ -131,6 +131,7 @@ try {
       assert.equal(await page.locator('.reader h1').first().innerText(), p.title)
     }
     for (const p of [prompts[0], prompts.find(entry => entry.export?.caution)]) {
+      await page.goto('about:blank')
       await page.goto(base + '#/library?id=' + p.id)
       const actions = page.locator('.reader .prompt-actions')
       const label = caution(p) ? 'Copy with caution' : 'Copy Prompt'
