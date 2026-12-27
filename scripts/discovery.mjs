@@ -190,14 +190,18 @@ document.addEventListener('error', function(event) {
     const id = person.account
     if (!/^[\w-][\w.-]*$/.test(id)) throw Error('Invalid profile path')
     const prompts = person.promptIds.map(i => entries.get(i)).filter(Boolean)
-    if (!prompts.length) continue
+    const linked = (person.linkedPrompts ?? []).map(item => {
+      if (!/^https:\/\/x\.com\/\w+\/status\/\d+$/.test(item.url)) throw Error('Invalid post URL')
+      return `<li><a href="${escape(item.url)}">${escape(item.title)} ↗</a><p>${escape(item.summary)}</p></li>`
+    }).join('')
+    if (!prompts.length && !linked) continue
     const name = escape(person.name)
     const bio = person.bio || person.role
     rows.push(`<li><a href="./${id}/">${portrait(person.avatar, '../', 36)}${name}</a></li>`)
     publish('creators/' + id + '/', person.name + ' — AI prompts and workflows',
       person.name + ' — ' + bio,
       `<a href="../">← Creator directory</a><h1>${portrait(person.avatar, '../../', 60)}${name}</h1><p>${escape(bio)}</p>
-      <ul>${prompts.map(p => `<li><a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(p.title)}</a></li>`).join('')}</ul>
+      <ul>${linked}${prompts.map(p => `<li><a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(p.title)}</a></li>`).join('')}</ul>
       <a href="../../#/library?creator=${id}">Open in Creator Studio →</a>`, '../../')
   }
   const intro = 'Browse AI prompts and agent workflows by the people and teams who shared them.'

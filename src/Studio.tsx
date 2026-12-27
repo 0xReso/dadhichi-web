@@ -110,7 +110,7 @@ function collect(view: string, saved: string[], id: string): Row[] {
         id: person.account,
         title: person.name,
         subtitle:
-          person.promptCount + (person.promptCount === 1 ? ' prompt · ' : ' prompts · ') + person.regime,
+          person.promptCount + (person.linkedPrompts ? ' prompts on X · ' : person.promptCount === 1 ? ' prompt · ' : ' prompts · ') + person.regime,
         person,
       }))
     case 'playbooks':
@@ -677,8 +677,26 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
               </div>
             </motion.div>
             <p>{c.bio}</p>
-            <h3>Workflows <small>{c.promptIds.length}</small></h3>
-            {links(c.promptIds)}
+            {c.linkedPrompts && (
+              <>
+                <h3>Prompts on X <small>{c.linkedPrompts.length}</small></h3>
+                <div className="collection-rows">
+                  {c.linkedPrompts.map((item, i) => (
+                    <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer">
+                      <span className="row-no">{pad(i + 1)}</span>
+                      <div><b>{item.title}</b><small>{item.summary}</small></div>
+                      <ArrowUpRight />
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+            {c.promptIds.length > 0 && (
+              <>
+                <h3>Workflows <small>{c.promptIds.length}</small></h3>
+                {links(c.promptIds)}
+              </>
+            )}
           </>
         )}
         {book && (

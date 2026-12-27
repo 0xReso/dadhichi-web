@@ -212,7 +212,7 @@
     "stats": {
       "curatedPrompts": 134,
       "totalPromptFiles": 135,
-      "engineers": 72,
+      "engineers": 73,
       "regimes": 6,
       "trendingExtracted": 64,
       "trendingNewToday": 45,
@@ -227,7 +227,7 @@
     "regimes": [
       {
         "name": "Principal Engineering",
-        "creators": 18,
+        "creators": 19,
         "prompts": 40
       },
       {
@@ -5204,6 +5204,92 @@
       "latestDate": "2025-02-11",
       "promptIds": [
         "omar-v2-find-time"
+      ]
+    },
+    {
+      "account": "theo",
+      "name": "Theo",
+      "handle": "@theo",
+      "xHandle": "theo",
+      "xUrl": "https://x.com/theo",
+      "githubHandle": "t3dotgg",
+      "avatar": "assets/avatars/theo.svg",
+      "remoteAvatar": "",
+      "initials": "T",
+      "title": "CEO of T3 Code",
+      "role": "CEO of T3 Code",
+      "org": "T3 Code",
+      "regime": "Principal Engineering",
+      "tier": "practitioner",
+      "bio": "Theo shared ten prompts for maintaining a codebase with coding agents. Each link opens the original prompt on X.",
+      "signature": "Measure the improvement and rank the risk of each change.",
+      "focus": [
+        "Coding agents",
+        "Performance",
+        "CI",
+        "Evals"
+      ],
+      "links": {
+        "web": "https://t3.gg",
+        "github": "https://github.com/t3dotgg",
+        "x": "https://x.com/theo"
+      },
+      "promptCount": 10,
+      "totalFiles": 0,
+      "diffCount": 0,
+      "latestDate": "2026-12-24",
+      "promptIds": [],
+      "linkedPrompts": [
+        {
+          "title": "Keep six months of agent history",
+          "summary": "Check how long each coding assistant saves sessions across your machines.",
+          "url": "https://x.com/theo/status/2136193754206015597"
+        },
+        {
+          "title": "Find CPU and memory bottlenecks",
+          "summary": "Use past sessions to see which jobs compete for resources when agents run in parallel.",
+          "url": "https://x.com/theo/status/2136193755938222190"
+        },
+        {
+          "title": "Measure time lost to tool calls",
+          "summary": "Rank slow tools by total waiting time and estimate the risk of speeding them up.",
+          "url": "https://x.com/theo/status/2136193757372686745"
+        },
+        {
+          "title": "Hunt for a 10× runtime improvement",
+          "summary": "Measure candidate fixes under poor network and device conditions. Theo credits Tobi Lütke (@tobi) for the idea.",
+          "url": "https://x.com/theo/status/2136193758953976207"
+        },
+        {
+          "title": "Turn recurring agent failures into evals",
+          "summary": "Recreate a failed session with its original tools and instructions, then test which changes prevent a repeat.",
+          "url": "https://x.com/theo/status/2136193760891724100"
+        },
+        {
+          "title": "Audit unnecessary code",
+          "summary": "Have a second reviewer look for hidden callers before recommending any deletions.",
+          "url": "https://x.com/theo/status/2136193762397438207"
+        },
+        {
+          "title": "Cut infrastructure costs and user wait time",
+          "summary": "Connect expensive queries and background jobs to billing data and measured delays.",
+          "url": "https://x.com/theo/status/2136193763924226372"
+        },
+        {
+          "title": "Triage open issues and pull requests",
+          "summary": "Check each item against recent changes and get approval before closing anything.",
+          "url": "https://x.com/theo/status/2136193765660610755"
+        },
+        {
+          "title": "Find tests that earn their place",
+          "summary": "Compare flaky runs with real regressions caught in CI before trimming the suite.",
+          "url": "https://x.com/theo/status/2136193767246094538"
+        },
+        {
+          "title": "Make CI faster and cheaper",
+          "summary": "Compare parallel jobs and runner options using wall time, monthly cost and merge risk.",
+          "url": "https://x.com/theo/status/2136193768747589704"
+        }
       ]
     }
   ],

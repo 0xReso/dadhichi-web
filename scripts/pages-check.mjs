@@ -228,6 +228,18 @@ try {
     const attempt = async (rule, where, check) => {
       try { note(rule, where, await check()) } catch (error) { note(rule, where + ' (' + error.message.split('\n')[0] + ')', false) }
     }
+    for (const person of people.values()) {
+      if (!person.linkedPrompts) continue
+      await attempt('creator links match the original posts', person.account + ' ' + width, async () => {
+        await open('#/library?creator=' + person.account)
+        const urls = await page.locator('.collection-rows a').evaluateAll(nodes => nodes.map(a => a.href))
+        const profile = parsed.get('creators/' + person.account + '/index.html')
+        if (shots) await page.screenshot({ path: `${shots}/creator-${person.account}-${width}.png` })
+        return urls.length === person.linkedPrompts.length &&
+          person.linkedPrompts.every((p, i) => urls[i] === p.url && profile.links.includes(p.url)) &&
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+      })
+    }
     for (const [url, section] of dead) {
       const where = url + ' ' + width
       await open(url)

@@ -24,3 +24,13 @@ test('each evidence file and license notice matches its content hash', () => {
 test('reader can find code review prompts', () => {
   assert.ok(everywhere(searchLibrary(catalog, 'code review')).length)
 })
+test('Theo’s ten posts are discoverable without importing unlicensed text', () => {
+  const person = catalog.engineers.find(e => e.account === 'theo')
+  assert.equal(new Set(person.linkedPrompts.map(p => p.url)).size, 10)
+  assert.equal(person.promptCount, person.linkedPrompts.length)
+  assert.deepEqual(person.promptIds, [])
+  assert.match(person.linkedPrompts[3].summary, /@tobi/)
+  for (const query of ['@theo', 'CPU and memory bottlenecks']) {
+    assert.ok(everywhere(searchLibrary(catalog, query)).some(hit => hit.doc.id === person.account))
+  }
+})
