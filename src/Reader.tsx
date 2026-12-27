@@ -237,12 +237,15 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
           <ProvenanceLine p={p} />
         </div>
         <External href={p.source}>{t ? 'GitHub' : 'Source'}</External>
-        {onUse && (
+      </div>
+      {onUse && (
+        <div className="prompt-actions">
+          <CopyButton key={p.id} text={copyText(p, p.text)} label={p.benchmark ? 'Copy Benchmark' : copyLabel(p)} />
           <button className="jump-use" onClick={onUse}>
             Use prompt <ArrowDown size={14} />
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   )
 }
@@ -502,7 +505,8 @@ export function Reader({ p, zen, notes, initialBlock = 0, block, select, back, t
                 <StackButton p={p} />
                 <CopyButton
                   text={copyText(p, p.text)}
-                  className="btn outline-btn"
+                  icon={mode === 'Reader'}
+                  className={mode === 'Reader' ? 'icon' : 'btn outline-btn'}
                   label={p.benchmark ? 'Copy Benchmark' : copyLabel(p)}
                 />
                 <button className="btn outline-btn focus-action" onClick={launch}>

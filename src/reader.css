@@ -728,7 +728,21 @@ mark {
 .workflow-guide p { margin-top: 8px; }
 .workflow-guide a { text-decoration: underline; }
 
-.byline .facts-stack + .external { margin-left: auto; }
+.prompt-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 16px;
+  font-family: var(--ui);
+}
+.prompt-actions .btn {
+  min-height: 44px;
+  min-width: 144px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+.prompt-actions .jump-use { min-height: 44px; }
 .jump-use, .reader-handoff > button {
   display: inline-flex;
   align-items: center;
@@ -758,14 +772,13 @@ mark {
   .blocks { margin-block: 8px 16px; }
   .jump-use { font-size: 12px; }
   .byline { column-gap: 7px; }
-  /* Reading facts share a row with the source link. Provenance shares one with the jump link. */
+  .prompt-actions { gap: 4px 12px; margin-top: 8px; }
   .facts-stack { display: contents; }
   .facts { min-height: 22px; }
-  .provenance { order: 1; flex: 1 1 calc(100% - 100px); }
+  .provenance { order: 1; flex: 1 1 100%; }
   .provenance > button { min-height: 36px; line-height: 17px; position: relative; }
   .provenance > button:after { content: ''; position: absolute; inset: -4px 0; }
   .provenance-panel { left: 0; right: 0; width: auto; }
-  .jump-use { order: 2; }
 }
 
 /* Center the handoff in the readable space above the floating controls. */

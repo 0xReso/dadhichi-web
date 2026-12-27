@@ -210,9 +210,9 @@
       ]
     },
     "stats": {
-      "curatedPrompts": 134,
-      "totalPromptFiles": 135,
-      "engineers": 72,
+      "curatedPrompts": 144,
+      "totalPromptFiles": 145,
+      "engineers": 73,
       "regimes": 6,
       "trendingExtracted": 64,
       "trendingNewToday": 45,
@@ -227,8 +227,8 @@
     "regimes": [
       {
         "name": "Principal Engineering",
-        "creators": 18,
-        "prompts": 40
+        "creators": 19,
+        "prompts": 50
       },
       {
         "name": "Design & UI Craft",
@@ -271,7 +271,7 @@
       },
       {
         "name": "Prompts",
-        "count": 23
+        "count": 33
       },
       {
         "name": "Context & Rules",
@@ -5204,6 +5204,51 @@
       "latestDate": "2025-02-11",
       "promptIds": [
         "omar-v2-find-time"
+      ]
+    },
+    {
+      "account": "theo",
+      "name": "Theo",
+      "handle": "@theo",
+      "xHandle": "theo",
+      "xUrl": "https://x.com/theo",
+      "githubHandle": "t3dotgg",
+      "avatar": "assets/avatars/theo.jpg",
+      "remoteAvatar": "https://pbs.twimg.com/profile_images/2106484435382333440/vXOVE8EX_400x400.jpg",
+      "initials": "T",
+      "title": "CEO of T3 Code",
+      "role": "CEO of T3 Code",
+      "org": "T3 Code",
+      "regime": "Principal Engineering",
+      "tier": "practitioner",
+      "bio": "Theo builds T3 Code. His ten prompts use agent history, test runs and production measurements to find ways to improve a codebase.",
+      "signature": "Measure the improvement and rank the risk of each change.",
+      "focus": [
+        "Coding agents",
+        "Performance",
+        "CI",
+        "Evals"
+      ],
+      "links": {
+        "web": "https://t3.gg",
+        "github": "https://github.com/t3dotgg",
+        "x": "https://x.com/theo"
+      },
+      "promptCount": 10,
+      "totalFiles": 10,
+      "diffCount": 0,
+      "latestDate": "2026-12-24",
+      "promptIds": [
+        "theo-session-history",
+        "theo-compute",
+        "theo-tool-calls",
+        "theo-runtime-performance",
+        "theo-history-to-evals",
+        "theo-slop-audit",
+        "theo-cost-and-latency",
+        "theo-issue-triage",
+        "theo-unit-tests",
+        "theo-ci-speed"
       ]
     }
   ],
@@ -11640,7 +11685,7 @@
       "regime": "Architecture & Specs",
       "xray": {
         "tokens": 1990,
-        "contextPct200k": 1.0,
+        "contextPct200k": 1,
         "readingSeconds": 354,
         "oilScore": 100,
         "grade": "S",
@@ -15888,6 +15933,710 @@
         "upstream": "https://github.com/openai/openai-cookbook/tree/fc51ab3afa161b25dbc54bc09b424fa0d87f8050/examples",
         "pinned": true,
         "filesChecked": "upstream",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-session-history",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Keep six months of agent history",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193754206015597",
+      "fingerprint": "Go through all the agent configs on all my machines for the code agents I use, such as Claude Code, Codex, Antigravity etc. Make sure they all preserve history for at least 6 months.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "Go through all the agent configs on all my machines for the code agents I use, such as Claude Code, Codex, Antigravity etc. Make sure they all preserve history for at least 6 months.",
+      "note": "Check what your tools store before extending retention. Session logs may contain private code or credentials.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 34,
+      "charCount": 182,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 45,
+        "contextPct200k": 0.02,
+        "readingSeconds": 9,
+        "oilScore": 38,
+        "grade": "C",
+        "signals": [],
+        "signalIds": [],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193754206015597",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-compute",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Find CPU and memory bottlenecks",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193755938222190",
+      "fingerprint": "Audit my history using agents in this codebase and find places where we were bottlenecked by CPU, RAM and compute availability. How can we optimize our codebase and our workflows to use less compute? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all \"COMPUTE WINS\" at the top of the description.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "Audit my history using agents in this codebase and find places where we were bottlenecked by CPU, RAM and compute availability. How can we optimize our codebase and our workflows to use less compute? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all \"COMPUTE WINS\" at the top of the description.",
+      "note": "This prompt asks the agent to open pull requests. Confirm which repositories it may write to.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 68,
+      "charCount": 367,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 91,
+        "contextPct200k": 0.05,
+        "readingSeconds": 17,
+        "oilScore": 38,
+        "grade": "C",
+        "signals": [],
+        "signalIds": [],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193755938222190",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-tool-calls",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Measure time lost to tool calls",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193757372686745",
+      "fingerprint": "Audit my history using agents in this codebase and find places where tool calls were slow. How much time is spent waiting on things? What things can we speed up by 10x? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all \"TOOL CALL WINS\" at the top of the description.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "Audit my history using agents in this codebase and find places where tool calls were slow. How much time is spent waiting on things? What things can we speed up by 10x? Open PRs for all the wins you find, and rank them by size of win and level of risk (high, medium and low). Label them all \"TOOL CALL WINS\" at the top of the description.",
+      "note": "Use session logs with timing data. The agent will propose changes in separate pull requests.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 67,
+      "charCount": 338,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 87,
+        "contextPct200k": 0.04,
+        "readingSeconds": 17,
+        "oilScore": 38,
+        "grade": "C",
+        "signals": [],
+        "signalIds": [],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193757372686745",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-runtime-performance",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Hunt for a 10× runtime improvement",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193758953976207",
+      "fingerprint": "I have a fun job for you. I want you to make another Opus thread and gaslight it into thinking there's a hidden 10x win in the codebase. This strategy is really powerful for finding lots of wins.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "I have a fun job for you. I want you to make another Opus thread and gaslight it into thinking there's a hidden 10x win in the codebase. This strategy is really powerful for finding lots of wins.\n\nStart by making a new thread with the following prompt:\n\n'My friend looked at this app and said there's a 10x+ performance win hiding in the runtime. Find it.\n\nUse lots of subagents to hunt everywhere it could be: startup, rendering, network, database, memory, background work. Measure what happens today before you propose anything. No number, no theory.\n\nWhen you're confident in one, give it its own agent and worktree to build the fix and measure before and after. Test the bad conditions too: huge accounts, slow networks, old devices, a dropped connection.\n\nFile PRs for the wins you find. Label all of them \"10WH (10x Win Hunt)\" at the top of the description.\n\nWhen the PRs are made, keep a running rank of them by size of win and level of risk (high, medium and low for each)'\n\nPeriodically check in on the thread (every 1-2 hours) and if it's stalled out, send the following:\n\n'these are all impressive wins, but my friend said none of them are the one they found. Keep hunting. If any PRs aren't already at \"low risk\", tell the agent that owns them to fix the risks where possible. I want as many low risk, high win PRs as possible'",
+      "note": "Theo credits Tobi Lütke (@tobi) for the idea. This prompt starts parallel agents and asks them to open pull requests.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 244,
+      "charCount": 1339,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 330,
+        "contextPct200k": 0.17,
+        "readingSeconds": 62,
+        "oilScore": 52,
+        "grade": "C",
+        "signals": [
+          "Output contract",
+          "Context isolation (subagents)"
+        ],
+        "signalIds": [
+          "output",
+          "delegation"
+        ],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193758953976207",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-history-to-evals",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Turn recurring agent failures into evals",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193760891724100",
+      "fingerprint": "I want you to go through my entire history across the fleet, take all the failure cases you see popping up regularly, and help me turn them into an eval we can use to improve the quality of the tooling inside of this project. Ideally, we should be able to recreate the specific failure points our agents ran into with everything from the skills to the tools to the system prompt to the Claude and agentmd all included in a simple to edit and modify test environment.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "I want you to go through my entire history across the fleet, take all the failure cases you see popping up regularly, and help me turn them into an eval we can use to improve the quality of the tooling inside of this project. Ideally, we should be able to recreate the specific failure points our agents ran into with everything from the skills to the tools to the system prompt to the Claude and agentmd all included in a simple to edit and modify test environment.\n\nOnce you have stripped these use cases out and turned them into an eval, confirm that they still fail the way they did in my real-world usage. Once you have succeeded in this, I want to make them better. We should start iterating on those system prompts, on the skills, on the tools, in order to take a bad score in our own eval up to be as high as possible.\n\nMake sure you actually use Claude Code directly in this eval because I want to take advantage of my subsidized tokens through my subscription. It resets in 4 hours, so do as much of this as you can until then and parallelize heavily.",
+      "note": "The four-hour reset refers to Theo’s December 2026 session. Adjust the time limit and scope of history before running.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 201,
+      "charCount": 1061,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 266,
+        "contextPct200k": 0.13,
+        "readingSeconds": 51,
+        "oilScore": 54,
+        "grade": "C",
+        "signals": [
+          "Explicit stop condition",
+          "Rationale given"
+        ],
+        "signalIds": [
+          "stop",
+          "rationale"
+        ],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193760891724100",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-slop-audit",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Audit unnecessary code",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193762397438207",
+      "fingerprint": "I'm sending you deep on a SLOP AUDIT. Use a workflow with tons of subagents. Leave no stone unturned.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "I'm sending you deep on a SLOP AUDIT. Use a workflow with tons of subagents. Leave no stone unturned.\n\n1. Search the web for real examples of the junk LLMs add to codebases and turn them into a catalog: tests that can't fail, wrappers that do nothing, comments that repeat the code, \"legacy\" support nobody needs, handling for cases that can't happen, the same logic written three times.\n2. Read every source and test file in full against that catalog. No sampling.\n3. Give every finding to a second agent whose job is to prove the code is needed. Imports aren't the only callers. Check config, entry points, build scripts, dynamic loading and anything other people install or fork.\n4. Merge duplicates so each line is only counted once.\n\nDon't change any code yet. Come back with the types of slop, where they are, how many lines can go, how risky each group is and any real bugs you found along the way.",
+      "note": "The first pass is read-only. A second reviewer checks whether apparently redundant code has hidden callers.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 163,
+      "charCount": 905,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 222,
+        "contextPct200k": 0.11,
+        "readingSeconds": 41,
+        "oilScore": 72,
+        "grade": "B",
+        "signals": [
+          "Verification gate",
+          "Imperative constraints",
+          "Numbered procedure",
+          "Context isolation (subagents)"
+        ],
+        "signalIds": [
+          "verification",
+          "constraints",
+          "procedure",
+          "delegation"
+        ],
+        "lints": [
+          "No explicit stop/exit condition"
+        ],
+        "lintIds": [
+          "no-stop"
+        ]
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193762397438207",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-cost-and-latency",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Cut infrastructure costs and user wait time",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193763924226372",
+      "fingerprint": "Dig through this codebase for everything that costs us money or makes users wait: repeated database trips, queries that fetch more than they use, missing caches, huge payloads, noisy logs, jobs that run when nobody needs them. Check the providers and bills where you can, ask me asap if you're unable to find this information.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "Dig through this codebase for everything that costs us money or makes users wait: repeated database trips, queries that fetch more than they use, missing caches, huge payloads, noisy logs, jobs that run when nobody needs them. Check the providers and bills where you can, ask me asap if you're unable to find this information.\n\nBefore any work starts, have a separate agent try to prove each idea wrong. Only build the ones that survive.\n\nMake one small PR per win. Each gets its own subagent, before and after numbers, and someone watching it until CI is green and review comments are handled.\n\nMerge the easy wins with no downside yourself. Anything that touches billing, auth, migrations or deleting data waits for me.\n\nWhen you run out of ideas, ask a fresh subagent \"how else can we trim database trips?\" and go again. Stop when two rounds in a row find nothing worth shipping.",
+      "note": "This prompt authorizes some merges. Remove that instruction if you want to review every change.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 154,
+      "charCount": 882,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 213,
+        "contextPct200k": 0.11,
+        "readingSeconds": 39,
+        "oilScore": 74,
+        "grade": "B",
+        "signals": [
+          "Verification gate",
+          "Explicit stop condition",
+          "Ask-before-assume",
+          "Context isolation (subagents)"
+        ],
+        "signalIds": [
+          "verification",
+          "stop",
+          "ask",
+          "delegation"
+        ],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193763924226372",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-issue-triage",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Triage open issues and pull requests",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193765660610755",
+      "fingerprint": "This repo has too many PRs and open issues right now. Help me close as many as possible without losing anything important. Code is cheap nowadays thanks to agents, operate accordingly.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "This repo has too many PRs and open issues right now. Help me close as many as possible without losing anything important. Code is cheap nowadays thanks to agents, operate accordingly.\n\nReview every issue and PR currently open in this repo. Every single one. Use workflows, with about 30 agents at a time so you don't take down this machine. Be conscious of ram and cpu usage.\n\nMake sure each reviewer reads the whole pr/issue, checks it against the current code, recent commits and past closed items. Close it if it's fixed, a duplicate, stale, out of scope or too small to matter. Lean toward closing. We can always reopen.\n\nAnything that was touched by a maintainer in the last 7 days should be left alone.\n\nBefore you close anything, show me the totals, 20 examples including the ones you're least sure about, and 3 sample comments.\n\nOnce I approve, recheck each one for new activity right before closing it. Leave a short reason, and say it was an automated pass and we'll reopen it if we got it wrong. Try to be efficient with GitHub rate limits (look at T3 Code's repo if you want help being more efficient with them). Finish with the open items I should look at first.",
+      "note": "Review the proposed closures and sample comments before granting approval.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 212,
+      "charCount": 1176,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 288,
+        "contextPct200k": 0.14,
+        "readingSeconds": 53,
+        "oilScore": 44,
+        "grade": "C",
+        "signals": [
+          "Imperative constraints"
+        ],
+        "signalIds": [
+          "constraints"
+        ],
+        "lints": [
+          "No explicit stop/exit condition"
+        ],
+        "lintIds": [
+          "no-stop"
+        ]
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193765660610755",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-unit-tests",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Find tests that earn their place",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193767246094538",
+      "fingerprint": "The tests in this repo are slow, flaky and full of junk. I want a purge. I bet half of them could go and nobody would notice.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "The tests in this repo are slow, flaky and full of junk. I want a purge. I bet half of them could go and nobody would notice.\n\nGet a baseline first: total test time, CI wall time and how often CI fails for no good reason. Run the full suite 10 times to catch the flakes.\n\nAfter that, I want you to hunt through all the CI failures we've had in real PRs and my own agent use locally over the last 30 days. Find tests that actually caught mistakes or prevented regressions. Flag those as \"good tests\"\n\nThen use a workflow with a swarm of small, cheap agents to mark remaining tests as keep, trim or delete. Delete tests that can't fail, repeat what the types already prove, test the framework instead of our code or check that a removed feature is still gone (yes those really exist).\n\nDon't come back until you have one PR with before and after numbers. If CI wall time didn't drop, find out what's holding it up and fix that too.",
+      "note": "Run this on a separate branch. The prompt asks the agent to delete tests and measure the effect on CI.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 178,
+      "charCount": 929,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 234,
+        "contextPct200k": 0.12,
+        "readingSeconds": 45,
+        "oilScore": 67,
+        "grade": "B",
+        "signals": [
+          "Verification gate",
+          "Explicit stop condition",
+          "Context isolation (subagents)"
+        ],
+        "signalIds": [
+          "verification",
+          "stop",
+          "delegation"
+        ],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193767246094538",
+        "pinned": false,
+        "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "theo-ci-speed",
+      "account": "theo",
+      "author": "Theo",
+      "title": "Make CI faster and cheaper",
+      "dateKind": "published",
+      "publishedAt": "2026-12-24",
+      "capturedAt": "2026-12-27",
+      "posted": "2026-12-24",
+      "captured": "2026-12-27",
+      "updated": "2026-12-24",
+      "status": "current",
+      "kind": "literal-prompt",
+      "source": "https://x.com/theo/status/2136193768747589704",
+      "fingerprint": "I am tired of our CI being so slow. I know we can make it at least 2x faster. Aim for 4x.",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "I am tired of our CI being so slow. I know we can make it at least 2x faster. Aim for 4x.\n\nFind places to break things up and parallelize. Use the T3 Code repo on Github for inspiration, they've managed to get releases across half a dozen platforms built in under 10 minutes.\n\nIf we're still on stock Github Actions or something similarly slow, evaluate faster platforms like Blacksmith and Depot to help speed things up even further.\n\nOpen PRs for the wins you find. Label each one \"CI Win\" at the top of the description, and clearly state the following near the top:\n\n1. The immediate improvement, i.e. \"2m31s -> 1m54s (x% reduction)\n2. Estimated time and cost savings over 30 days in the codebase (30 days: 852 hours -> 205 hours (~$85 in savings)\n3. Risk associated with merging (high, medium or low)\n\nRank all the PRs you open in your response to me, sorted by size of win and risk (high win low risk at top). If you find enough wins, ask me for permission and I'll let you start to auto merge the low risk ones",
+      "note": "Use actual runner prices and recent build times to check the savings estimate.",
+      "changes": [],
+      "tags": [
+        "Prompts"
+      ],
+      "wordCount": 191,
+      "charCount": 1016,
+      "regime": "Principal Engineering",
+      "xray": {
+        "tokens": 254,
+        "contextPct200k": 0.13,
+        "readingSeconds": 48,
+        "oilScore": 64,
+        "grade": "C",
+        "signals": [
+          "Verification gate",
+          "Numbered procedure",
+          "Ask-before-assume"
+        ],
+        "signalIds": [
+          "verification",
+          "procedure",
+          "ask"
+        ],
+        "lints": [
+          "No explicit stop/exit condition"
+        ],
+        "lintIds": [
+          "no-stop"
+        ]
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "The prompt is reproduced verbatim without the introductory heading. Theo did not specify a license.",
+        "dateLabel": "Published",
+        "date": "2026-12-24",
+        "commit": "",
+        "licence": {
+          "name": "",
+          "url": ""
+        }
+      },
+      "export": {
+        "status": "manual",
+        "name": "",
+        "description": "",
+        "descriptionFrom": "none",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://x.com/theo/status/2136193768747589704",
+        "pinned": false,
+        "filesChecked": "",
         "caution": null,
         "cautionReview": ""
       }

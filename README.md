@@ -1,8 +1,12 @@
 # Dadhichi
 
-Search AI prompts, agent skills and developer workflows by task. Read the source, compare approaches and export a stack for your editor.
+Dadhichi is an open-source web app for finding AI prompts, agent skills and developer workflows by task. Read the source, compare approaches and export a stack for your editor.
 
 [Open the library](https://dadhichi.works/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
+
+## Help improve the library
+
+[Suggest a workflow](https://github.com/0xReso/dadhichi-web/issues/new) with a link to the original, the creator’s name and the task it helped you finish. Include the license if you know it. For code changes, see the [contribution guide](CONTRIBUTING.md).
 
 ## Run locally
 

@@ -31,6 +31,44 @@
 .intro-links > * { min-height: 48px; }
 .intro-links a:first-child { background: var(--ink); color: var(--bg); border-radius: 30px; padding: 0 21px; }
 .landing .intro-links a:first-child:is(:hover, :focus-visible) { background: var(--accent); color: var(--surface); }
+.library-credit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 32px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.intro .library-credit { margin-top: 14px; }
+.library-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.library-credit strong, .library-credit a + a {
+  color: var(--ink);
+  font-weight: 620;
+}
+.library-credit a + a { position: relative; }
+.library-credit a + a::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  height: 17px;
+  border-left: 1px solid var(--line);
+}
+.library-credit .lucide { width: 14px; height: 14px; margin-left: -4px; }
+.library-credit a:is(:hover, :focus-visible) strong { color: var(--accent); }
+@media (max-width: 435px), (min-width: 801px) and (max-width: 940px) {
+  .library-credit .repo-host { display: none; }
+}
+@media (max-width: 360px) {
+  .library-credit { column-gap: 20px; }
+  .library-credit a, .shelves footer .library-credit a { gap: 6px; font-size: 12px; }
+  .library-credit a + a::before { left: -10px; }
+}
 .showcase { position: relative; min-width: 0; align-self: start; container-type: inline-size; }
 .pick {
   background: var(--surface);

@@ -23,7 +23,8 @@ function validContact(value: unknown): string {
   return email && email[1].length <= 64 && value.length <= 254 && publicDomain(email[2]) ? value : ''
 }
 
-export const problemContact = validContact(import.meta.env?.VITE_PROBLEM_CONTACT ?? 'https://github.com/0xReso/dadhichi-web/issues/new')
+export const publicRepo = 'https://github.com/0xReso/dadhichi-web'
+export const problemContact = validContact(import.meta.env?.VITE_PROBLEM_CONTACT ?? `${publicRepo}/issues/new`)
 
 type Reportable = Pick<Entry, 'id' | 'title' | 'source'>
 export function reportUrl(p: Reportable, contact = problemContact) {
@@ -38,13 +39,13 @@ export function reportUrl(p: Reportable, contact = problemContact) {
   return `mailto:${contact}?subject=${encodeURIComponent('Problem with ' + p.id)}&body=${encodeURIComponent(body)}`
 }
 
-type Copyable = { caution?: string; provenance: { label: string } }
+type Copyable = { caution?: string }
 // Text that leaves the reader takes its caution along, in the same words the exports use.
-export const cautionPrefix = (p: Pick<Copyable, 'caution'>) =>
+export const cautionPrefix = (p: Copyable) =>
   p.caution ? `> **Caution, added by Dadhichi:** ${p.caution}\n\n` : ''
-export const copyText = (p: Pick<Copyable, 'caution'>, text: string) => cautionPrefix(p) + text
+export const copyText = (p: Copyable, text: string) => cautionPrefix(p) + text
 export const copyLabel = (p: Copyable) =>
-  p.caution ? 'Copy with caution' : p.provenance.label === 'Exact text' ? 'Copy Verbatim' : 'Copy text'
+  p.caution ? 'Copy with caution' : 'Copy Prompt'
 
 export function showDate(date: string) {
   if (!/^\d{4}-\d\d-\d\d/.test(date)) return ''

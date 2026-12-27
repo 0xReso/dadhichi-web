@@ -1,3 +1,4 @@
+import { isTheoPost } from './theo.mjs'
 // Check the crawlable pages of the filtered artifact as a static host serves them.
 // node scripts/pages-check.mjs [dist]. Set SCREENSHOT_DIR to keep pictures, REPORT to save the counts.
 import assert from 'node:assert/strict'
@@ -89,11 +90,68 @@ try {
     note('page text matches the catalog', p.id, page.prompt === p.prompt)
     note('prompt has a copy control', p.id, page.button && page.prefix === caution(p))
     note('author, source and license are named', p.id, page.text.includes('By ' + p.author) &&
-      page.links.includes(p.source) && page.text.includes(p.provenance.licence.name))
+      page.links.includes(p.source) && page.text.includes(isTheoPost(p) ? 'License not specified' : p.provenance.licence.name))
     note('structured data credits the author', p.id, work?.author?.name === p.author && work.isBasedOn === p.source &&
-      work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && /^https:/.test(work.license))
+      work.author['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') && (isTheoPost(p) ? !('license' in work) : /^https:/.test(work.license)))
   }
 
+  // Test both routes from the creator page through to the actual clipboard.
+  const theo = people.get('theo')
+  const entries = theo.promptIds.map(id => prompts.find(p => p.id === id))
+  for (const width of [1366, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce',
+      permissions: ['clipboard-read', 'clipboard-write'] })
+    page.setDefaultTimeout(5000)
+    // Creator rows open Zen, which has separate, user-controlled typography.
+    await page.goto(base + '#/library?id=anthropic-frontend-design')
+    const typography = await page.locator('.reader:not(.focus-paper) .prose').evaluate(async el => {
+      await document.fonts.ready
+      const style = getComputedStyle(el)
+      return [style.fontFamily.split(',')[0], style.fontSize, style.lineHeight, document.fonts.check('16px Geist')]
+    })
+    assert.deepEqual(typography, ['Geist', '16px', '28px', true])
+    for (const [index, p] of entries.entries()) {
+      await page.goto(base + 'creators/theo/')
+      await page.getByRole('link', { name: p.title }).click()
+      assert.equal(new URL(page.url()).pathname, '/prompts/' + p.id + '/')
+      await page.getByRole('button', { name: 'Copy Prompt', exact: true }).click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.prompt)
+      await page.goto(base + '#/library?creator=theo')
+      const row = page.locator('.collection-rows button').nth(index)
+      await row.waitFor()
+      if (shots && !index) await page.screenshot({ path: `${shots}/theo-${width}.png` })
+      assert.equal(await row.locator('b').innerText(), p.title)
+      await row.click()
+      const copy = page.getByRole('button', { name: 'Copy original prompt', exact: true })
+      const primary = page.locator('.prompt-actions').getByRole('button', { name: 'Copy Prompt', exact: true })
+      await primary.waitFor()
+      const box = await primary.boundingBox()
+      assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= 844 && box.x + box.width <= width)
+      assert.equal(await primary.innerText(), 'Copy Prompt')
+      if (shots && index === 3) await page.screenshot({ path: `${shots}/reader-${width}.png` })
+      await page.evaluate(() => navigator.clipboard.writeText(''))
+      await primary.click()
+      await primary.getByText('Copied', { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.prompt)
+      await page.evaluate(() => navigator.clipboard.writeText(''))
+      await copy.click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), p.prompt)
+      assert.equal(await page.locator('.reader h1').first().innerText(), p.title)
+    }
+    for (const p of [prompts[0], prompts.find(entry => entry.export?.caution)]) {
+      await page.goto('about:blank')
+      await page.goto(base + '#/library?id=' + p.id)
+      const actions = page.locator('.reader .prompt-actions')
+      const label = caution(p) ? 'Copy with caution' : 'Copy Prompt'
+      const button = actions.getByRole('button', { name: label, exact: true })
+      await button.click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), caution(p) + p.prompt)
+      await actions.getByRole('button', { name: 'Use prompt' }).click()
+      assert.ok(await page.locator('.reader-handoff').evaluate(el => el === document.activeElement))
+    }
+    await page.close()
+    console.log('Theo · all ten static and in-app clipboard checks passed at ' + width)
+  }
   // 2. What a visitor sees and can do, at phone and desktop widths in both themes.
   const longest = prompts.reduce((a, b) => (a.prompt.length > b.prompt.length ? a : b))
   const linked = prompts.find(p => p.note?.includes(']('))
@@ -108,6 +166,31 @@ try {
     const problems = []
     page.on('pageerror', e => problems.push(e.message))
     page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
+    await page.goto(base)
+    await page.locator('.intro .library-credit').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    for (const area of ['.intro', 'footer']) {
+      const where = `${area} ${width} ${theme}`
+      const credit = page.locator(area)
+      const links = await credit.locator('.library-credit a, .source-link').evaluateAll(items => items.map(a => {
+        const { left, right, height, top } = a.getBoundingClientRect()
+        return { href: a.href, text: a.innerText, left, right, height, top }
+      }))
+      const [profile, repo] = area === '.intro' ? links.reverse() : links
+      note('curator and public repository are distinct', where, links.length === 2 &&
+        profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
+        repo.text.includes('Open source') && repo.href === 'https://github.com/0xReso/dadhichi-web')
+      note('credit links fit and have touch targets', where, links.every(link => link.left >= 0 && link.right <= width && link.height >= 44) &&
+        (area === '.intro' ? repo.top + repo.height <= profile.top : profile.right < repo.left && profile.top === repo.top))
+      const logo = credit.locator('.library-credit .mark-github:visible, .source-link .mark-github:visible')
+      note('GitHub mark matches the theme', where, await logo.count() === 1 &&
+        await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))
+      if (shots) await page.locator(area).screenshot({ path: `${shots}/credit-${area.replace('.', '')}-${width}-${theme}.png`, animations: 'disabled' })
+    }
+    const sourceLinks = await page.locator('.contribute a').evaluateAll(list => list.map(a => a.href))
+    note('application licensing and contribution guide are public', `${width} ${theme}`,
+      sourceLinks[0] === 'https://github.com/0xReso/dadhichi-web/blob/main/LICENSE' &&
+      sourceLinks[1] === 'https://github.com/0xReso/dadhichi-web/blob/main/CONTRIBUTING.md')
     const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
     for (const [path, p] of targets) {
@@ -150,7 +233,7 @@ try {
       note('no horizontal overflow', where, look.overflow <= 0)
       note('text contrast is at least 4.5', where, look.contrast >= 4.5)
       note('page follows the chosen theme', where, look.dark === (theme === 'dark'))
-      note('page uses the site typefaces', where, look.faces[0] === 'Newsreader' && look.faces[1] === 'Inter' &&
+      note('page uses the site typefaces', where, look.faces[0] === 'Manrope' && look.faces[1] === 'Manrope' &&
         [null, 'JetBrains Mono'].includes(look.faces[2]) && look.faces.every(f => !f || look.loaded.includes(f)))
       if (shots) await page.screenshot({ path: `${shots}/${path.replaceAll('/', '-')}${width}-${theme}.png` })
       if (!p) continue
@@ -255,7 +338,7 @@ try {
         if (shots && path !== 'nope') await page.screenshot({ path: `${shots}/404-${width}.png` })
         return response.status() === 404 && links.length >= 3 && await page.locator('meta[name=robots][content^=noindex]').count() === 1 &&
           (await Promise.all(links.map(url => page.request.get(url)))).every(r => r.ok()) &&
-          await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Newsreader') &&
+          await page.evaluate(() => document.fonts.ready.then(() => getComputedStyle(document.querySelector('h1')).fontFamily.startsWith('Manrope') &&
             Array.from(document.images).every(img => !img.checkVisibility() || img.naturalWidth > 0)))
       })
     }

@@ -1,3 +1,4 @@
+import { isTheoPost } from './theo.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { cautionPrefix, copyLabel, noteParts, opening } from '../src/provenance.ts'
@@ -128,7 +129,7 @@ export function discovery(data, base, emit, contact) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${head}
 <link rel="icon" href="${root}brand/favicon.svg?v=relay-d">
-<script>try{if(localStorage.getItem('dadhichi.mode')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>try{if(localStorage.getItem('dadhichi.mode')!=='light')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="stylesheet" href="${root}${stylesheet}">
 <script>
 document.addEventListener('error', function(event) {
@@ -149,19 +150,20 @@ document.addEventListener('error', function(event) {
   for (const p of entries.values()) {
     const { licence, reason, label } = p.provenance
     const local = /^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(licence.url)
-    if (!/^https:\/\//.test(p.source) || !(local || /^https:\/\//.test(licence.url)) ||
-        !['MIT', 'Apache 2.0'].includes(licence.name)) throw Error('Unreviewed source ' + p.id)
+    const social = isTheoPost(p)
+    if (!social && (!/^https:\/\//.test(p.source) || !(local || /^https:\/\//.test(licence.url)) ||
+        !['MIT', 'Apache 2.0'].includes(licence.name))) throw Error('Unreviewed source ' + p.id)
     const caution = p.export?.caution?.text
     const person = people.get(p.account)
-    const licenceUrl = new URL(licence.url, base).href
+    const licenceUrl = social ? undefined : new URL(licence.url, base).href
     publish('prompts/' + p.id + '/', p.title + ' — ' + p.author,
       `${p.title} by ${p.author}. ${opening(p.prompt) || reason}`,
       `<a href="../../creators/${encodeURIComponent(p.account)}/">← ${portrait(portraits.get(p.account), '../../', 28)}${escape(p.author)}</a>
       <h1>${escape(p.title)}</h1>
-      <p>By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}">Original source</a> · <a href="${local ? '../../' : ''}${escape(licence.url)}">${escape(licence.name)}</a></p>
+      <p>By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}">Original source</a> · ${social ? 'License not specified' : `<a href="${local ? '../../' : ''}${escape(licence.url)}">${escape(licence.name)}</a>`}</p>
       <p>${escape(reason)}</p>${p.note ? `<p>${noteHtml(p.note)}</p>` : ''}
       ${caution ? `<aside><strong>Caution</strong> ${escape(caution)}</aside>` : ''}
-      <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution, provenance: p.provenance })}</button>
+      <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution })}</button>
       <a href="../../#/library?id=${encodeURIComponent(p.id)}">Open in the reader →</a><span role="status"></span></p>
       <pre>\n${escape(p.prompt)}</pre>${copyScript}`, '../../', {
         '@type': 'CreativeWork', name: p.title, isBasedOn: p.source, license: licenceUrl,

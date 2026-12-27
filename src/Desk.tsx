@@ -1,7 +1,6 @@
-import { copyText, problemContact } from './provenance'
-import { Ink } from './Ink'
+import { copyLabel, copyText, problemContact, publicRepo } from './provenance'
 import { Spotlight } from './Spotlight'
-import { Landing } from './Landing'
+import { Landing, LibraryCredit } from './Landing'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import {
@@ -11,6 +10,7 @@ import {
   BookOpen,
   Box,
   Eye,
+  GitPullRequest,
   GraduationCap,
   Keyboard,
   LibraryBig,
@@ -30,7 +30,7 @@ import {
 } from './data'
 import { useDesk, useFocusAction, useKeys } from './state'
 import type { Entry } from './types'
-import { Avatar, CuratorAvatar, CopyButton, EntryMark, IconButton, Print, Tabs } from './ui'
+import { Avatar, CopyButton, EntryMark, IconButton, Print, Tabs } from './ui'
 
 const featured = resolve([
   'karpathy-autoresearch-loop',
@@ -305,7 +305,7 @@ export function Desk() {
             <span>Quick Peek</span>
             <kbd>Space</kbd>
           </button>
-          <CopyButton text={copyText(p, p.text)} label={p.caution ? 'Copy with caution' : 'Copy text'} className="btn copy-dock" />
+          <CopyButton text={copyText(p, p.text)} label={copyLabel(p)} className="btn copy-dock" />
         </div>
       </section>
       <section className="shelves">
@@ -327,15 +327,26 @@ export function Desk() {
         <section className="origin">
           <h2>Why Dadhichi?</h2>
           <p>
-            Our name comes from the sage Dadhichi, who gave his bones to forge the Vajra.
-            To us, <Ink highlight>the marrow of a craft</Ink> is knowing what to try first, what to check, and
-            when to change course. We choose prompts that put those decisions in your hands.
+            I built Dadhichi because I wanted one place to find useful prompts, instructions, and workflows.
+            I was tired of jumping between tabs, digging through bookmarks, and trying to remember
+            where I’d seen the one I needed.
           </p>
         </section>
+        <section className="origin contribute" aria-labelledby="contribute-heading">
+          <h2 id="contribute-heading">Open source</h2>
+          <div>
+            <p>
+              You can run Dadhichi locally or build on the app under the{' '}
+              <a href={publicRepo + '/blob/main/LICENSE'}>MIT license</a>.
+              Each creator’s work keeps its own terms.
+            </p>
+            <a className="contribute-link" href={publicRepo + '/blob/main/CONTRIBUTING.md'}>
+              <GitPullRequest aria-hidden="true" /> How to contribute <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        </section>
         <footer>
-          <span>
-            Curated by <a href={meta.curator.githubUrl}><CuratorAvatar size={22} />{meta.curator.handle}</a>
-          </span>
+          <LibraryCredit />
           {problemContact && (
             <a data-enquiries="" href={problemContact.startsWith('https://') ? problemContact : 'mailto:' + problemContact}>
               {problemContact.startsWith('https://') ? 'Contact us' : problemContact}

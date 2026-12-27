@@ -402,11 +402,23 @@
   gap: 18px 48px;
 }
 .origin h2 { flex: 1 0 220px; }
+.origin > :last-child { flex: 3 1 530px; }
 .origin p {
-  flex: 3 1 530px;
   font: 400 19px/1.55 var(--book);
   text-wrap: pretty;
 }
+.contribute p a { text-decoration: underline; text-underline-offset: 3px; }
+.contribute-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 580;
+}
+.contribute-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .shelves footer {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
@@ -416,7 +428,7 @@
   font-size: 13px;
   color: var(--muted);
 }
-.shelves footer span {
+.shelves footer .library-credit {
   margin-right: auto;
 }
 @media (min-width: 700px) {

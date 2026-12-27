@@ -2,6 +2,18 @@
 
 /* Self-hosted Google Fonts. Licenses ship alongside the variable faces. */
 @font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope.woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
   font-family: Inter;
   src: url('/fonts/inter-latin-wght-normal.woff2');
   font-weight: 100 900;
@@ -40,9 +52,9 @@
   font-display: swap;
 }
 :root {
-  --display: Newsreader, Georgia, serif;
+  --display: Manrope, sans-serif;
   --book: 'Source Serif 4', Georgia, serif;
-  --ui: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ui: Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: 'JetBrains Mono', monospace;
   --head: 64px;
 }
