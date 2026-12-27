@@ -1,12 +1,14 @@
 # Dadhichi
 
-Dadhichi is an open-source web app for finding AI prompts, agent skills and developer workflows by task. Read the source, compare approaches and export a stack for your editor.
+**Learn how exceptional creators work with AI.**
 
-[Open the library](https://dadhichi.works/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
+Dadhichi ([dadhichi.works](https://dadhichi.works/)) is an open-source, creator-first AI workflow discovery platform. Explore curated, source-attributed prompts, workflows and techniques from developers, designers, researchers and founders—collected in one place, with direct links to original sources and licenses.
+
+[Explore creators](https://dadhichi.works/creators/) · [Workflow collections](https://dadhichi.works/collections/) · [Cross-creator playbooks](https://dadhichi.works/playbooks/) · [Editorial guides](https://dadhichi.works/guides/) · [Methodology](https://dadhichi.works/about/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
 
 ## Help improve the library
 
-[Suggest a workflow](https://github.com/0xReso/dadhichi-web/issues/new) with a link to the original, the creator’s name and the task it helped you finish. Include the license if you know it. For code changes, see the [contribution guide](CONTRIBUTING.md).
+[Suggest a creator workflow](https://github.com/0xReso/dadhichi-web/issues/new) with a link to the original public source, the creator’s name and handle, and the task it helped you finish. Include the license if you know it. For code changes, see the [contribution guide](CONTRIBUTING.md).
 
 ## Run locally
 
@@ -21,16 +23,17 @@ npm run dev
 
 ```sh
 npm run build
+npm run seo:check
 npm run verify
 ```
 
-The build runs catalog integrity tests and TypeScript before Vite produces the static site in `dist/`. Verification uses installed Google Chrome for desktop and mobile checks. Use `npm run preview` to browse the result.
+The build runs catalog integrity tests and TypeScript before Vite produces the static site in `dist/`. `npm run seo:check` validates metadata, structured data, crawlability, attribution and HTTP responses across all generated routes. Verification uses installed Google Chrome for desktop and mobile checks. Use `npm run preview` to browse the result.
 
 ## Project map
 
 - `src/` contains the React reader, search, exports and styles.
 - `public/data/` contains the released catalog, evidence and notices.
-- `scripts/` generates discovery pages and checks the release.
+- `scripts/` generates creator, workflow, collection, playbook, guide and methodology pages, builds Open Graph cards and runs SEO & release verification.
 
 ## Deployments
 

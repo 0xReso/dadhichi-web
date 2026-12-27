@@ -74,6 +74,8 @@ function Portrait({ src, org, size, fallback, ambient }: {
       key={image}
       alt=""
       draggable={false}
+      loading="lazy"
+      decoding="async"
       className={ambient ? undefined : className}
       width={ambient ? undefined : size}
       height={ambient ? undefined : size}

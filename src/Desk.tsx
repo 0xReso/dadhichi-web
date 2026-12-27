@@ -352,7 +352,16 @@ export function Desk() {
               {problemContact.startsWith('https://') ? 'Contact us' : problemContact}
             </a>
           )}
-          {meta.publicRelease && <a href="./creators/">Creator directory</a>}
+          {meta.publicRelease && (
+            <>
+              <a href="./creators/">Creators</a>
+              <a href="./collections/">Collections</a>
+              <a href="./playbooks/">Playbooks</a>
+              <a href="./guides/">Guides</a>
+              <a href="./prompts/">Prompts</a>
+              <a href="./about/">About</a>
+            </>
+          )}
           <a href="#/brand">
             Brand Kit <ArrowUpRight />
           </a>

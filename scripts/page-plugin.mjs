@@ -1,4 +1,4 @@
-import { discovery, metadata } from './discovery.mjs'
+import { discovery, homeMetadata, homeStaticHtml } from './discovery.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, statSync } from 'node:fs'
 
@@ -18,15 +18,15 @@ const file = (path) => new URL('../public/' + path, import.meta.url)
 const mark = (theme) =>
   'data:image/svg+xml;base64,' + readFileSync(file(`brand/dadhichi-mark-plain-${theme}.svg`)).toString('base64')
 
-/** Puts the build id, the marks and the real size of the library in the HTML. */
+/** Puts the build id, the marks, initial semantic home HTML and the real size of the library in the HTML. */
 export function page() {
   let base, contact
   const catalog = () => JSON.parse(readFileSync(file('data/library.json'), 'utf8'))
   return {
     name: 'dadhichi-page',
     configResolved(config) {
-      contact = config.env.VITE_PROBLEM_CONTACT || "https://github.com/0xReso/dadhichi-web/issues/new"
-      const site = new URL(config.env.VITE_SITE_URL || "https://dadhichi.works/")
+      contact = config.env.VITE_PROBLEM_CONTACT || 'https://github.com/0xReso/dadhichi-web/issues/new'
+      const site = new URL(config.env.VITE_SITE_URL || 'https://dadhichi.works/')
       if (!/^https?:$/.test(site.protocol) || site.search || site.hash || site.username || site.password)
         throw Error('VITE_SITE_URL must be a site base URL')
       base = site.href.replace(/\/?$/, '/')
@@ -36,13 +36,17 @@ export function page() {
       emit('favicon.ico', readFileSync(file('brand/favicon.ico')))
       discovery(catalog(), base, emit, contact)
     },
-    transformIndexHtml: (html) => ({
-      html: html
-        .replace('<!--DISCOVERY-->', () => metadata(base, catalog().meta.publicRelease))
-        .replace('__LIBRARY_BYTES__', String(statSync(file('data/library.json')).size))
-        .replace('__MARK_LIGHT__', mark('light'))
-        .replace('__MARK_DARK__', mark('dark')),
-      tags: [{ tag: 'meta', attrs: { name: 'dadhichi-build', content: buildId() }, injectTo: 'head' }],
-    }),
+    transformIndexHtml: (html) => {
+      const data = catalog()
+      return {
+        html: html
+          .replace('<!--DISCOVERY-->', () => homeMetadata(base, data))
+          .replace('<!--HOME_STATIC-->', () => homeStaticHtml(data))
+          .replace('__LIBRARY_BYTES__', String(statSync(file('data/library.json')).size))
+          .replace('__MARK_LIGHT__', mark('light'))
+          .replace('__MARK_DARK__', mark('dark')),
+        tags: [{ tag: 'meta', attrs: { name: 'dadhichi-build', content: buildId() }, injectTo: 'head' }],
+      }
+    },
   }
 }

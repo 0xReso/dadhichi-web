@@ -58,16 +58,16 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   // 1. Every page, read with the browser's own HTML parser.
   const parser = await browser.newPage()
-  const paths = ['creators', 'playbooks', 'prompts'].flatMap(dir =>
+  const paths = ['creators', 'playbooks', 'prompts', 'collections', 'guides', 'about'].flatMap(dir =>
     readdirSync(resolve(dist, dir), { recursive: true }).filter(f => f.endsWith('index.html')).map(f => dir + '/' + f))
   const files = paths.map(path => [path, readFileSync(resolve(dist, path), 'utf8')])
   const parsed = new Map(await parser.evaluate(list => list.map(([path, html]) => {
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const main = doc.querySelector('main').cloneNode(true)
-    main.querySelectorAll('pre').forEach(pre => pre.remove())
+    main.querySelectorAll('pre, code').forEach(el => el.remove())
     return [path, {
       text: main.textContent,
-      prompt: doc.querySelector('pre')?.textContent,
+      prompt: (doc.querySelector('pre[data-raw-prompt]') || doc.querySelector('pre'))?.textContent,
       button: !!doc.querySelector('button[data-copy]'),
       prefix: doc.querySelector('button[data-copy]')?.dataset.prefix ?? '',
       description: doc.querySelector('meta[name=description]').content,
@@ -192,6 +192,7 @@ try {
       sourceLinks[0] === 'https://github.com/0xReso/dadhichi-web/blob/main/LICENSE' &&
       sourceLinks[1] === 'https://github.com/0xReso/dadhichi-web/blob/main/CONTRIBUTING.md')
     const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
+      ['collections/'], ['collections/principal-engineering/'], ['guides/'], ['guides/how-creators-use-ai/'], ['about/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
     for (const [path, p] of targets) {
       const where = `${path} ${width} ${theme}`
@@ -222,7 +223,10 @@ try {
           const [a, b] = [light(rgb(getComputedStyle(el).color)), light(background(el))].sort((x, y) => y - x)
           contrast = Math.min(contrast, (a + 0.05) / (b + 0.05))
         }
-        const face = q => document.querySelector(q) && getComputedStyle(document.querySelector(q)).fontFamily.split(',')[0].replace(/["']/g, '')
+        const face = q => {
+          const el = Array.from(document.querySelectorAll(q)).find(node => node.checkVisibility())
+          return el ? getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '') : null
+        }
         return {
           contrast, dark: light(background(document.body)) < 0.2,
           faces: [face('h1'), face('main p, main li'), face('pre')],
@@ -263,7 +267,7 @@ try {
   // 3. Without JavaScript the prompt and its source stay readable and no dead button shows.
   const plain = await browser.newPage({ javaScriptEnabled: false })
   await plain.goto(base + 'prompts/' + samples[0].id + '/')
-  note('page works without JavaScript', samples[0].id, await plain.locator('pre').isVisible() &&
+  note('page works without JavaScript', samples[0].id, await plain.locator('.workflow-body').isVisible() &&
     !(await plain.locator('button').count() && await plain.locator('button').isVisible()))
 
   // 4. Links to entries that are not here. They must never open someone else's work instead.
@@ -329,7 +333,7 @@ try {
     }
     await attempt('unknown section opens Home with its title', '#/nope ' + width, async () => {
       await open('#/nope')
-      return /^Dadhichi · /.test(await page.title())
+      return /^Dadhichi [·—] /.test(await page.title())
     })
     for (const path of ['nope', 'prompts/' + absent + '/', 'creators/a/b/c/']) {
       await attempt('missing page address shows the site’s own 404', path + ' ' + width, async () => {
@@ -344,7 +348,7 @@ try {
     }
     await attempt('prompt index lists every prompt with its author', String(width), async () => {
       const response = await page.goto(base + 'prompts/')
-      const rows = await page.locator('main li').allInnerTexts()
+      const rows = await page.locator('main ul.list li').allInnerTexts()
       if (shots) await page.screenshot({ path: `${shots}/prompts-${width}.png` })
       return response.status() === 200 && rows.length === prompts.length &&
         prompts.every(p => rows.some(row => row.includes(p.title) && row.includes(p.author))) &&

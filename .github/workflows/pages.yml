@@ -26,6 +26,7 @@ jobs:
       - run: npm run build
         env:
           DADHICHI_BUILD_ID: ${{ github.sha }}
+      - run: npm run seo:check
       - run: npm run verify
       - name: Package the tested site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
