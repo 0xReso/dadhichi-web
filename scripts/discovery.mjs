@@ -392,6 +392,7 @@ ${head}
 <link rel="icon" href="${root}brand/favicon.svg?v=relay-d">
 <link rel="alternate" type="application/atom+xml" title="Dadhichi — Creator AI Workflows" href="${root}feed.xml">
 <script>try{if(localStorage.getItem('dadhichi.mode')!=='light')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>if(location.hostname==='dadhichi.works'||location.hostname==='www.dadhichi.works'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zzroq5x194');}</script>
 <link rel="stylesheet" href="${root}${stylesheet}">
 <script>
 document.addEventListener('error', function(event) {
