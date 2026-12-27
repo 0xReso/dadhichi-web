@@ -1,4 +1,4 @@
-import { copyText, problemContact, publicRepo } from './provenance'
+import { copyLabel, copyText, problemContact, publicRepo } from './provenance'
 import { Ink } from './Ink'
 import { Spotlight } from './Spotlight'
 import { Landing, LibraryCredit } from './Landing'
@@ -306,7 +306,7 @@ export function Desk() {
             <span>Quick Peek</span>
             <kbd>Space</kbd>
           </button>
-          <CopyButton text={copyText(p, p.text)} label={p.caution ? 'Copy with caution' : 'Copy text'} className="btn copy-dock" />
+          <CopyButton text={copyText(p, p.text)} label={copyLabel(p)} className="btn copy-dock" />
         </div>
       </section>
       <section className="shelves">

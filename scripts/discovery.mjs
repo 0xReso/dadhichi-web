@@ -163,7 +163,7 @@ document.addEventListener('error', function(event) {
       <p>By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}">Original source</a> · ${social ? 'License not specified' : `<a href="${local ? '../../' : ''}${escape(licence.url)}">${escape(licence.name)}</a>`}</p>
       <p>${escape(reason)}</p>${p.note ? `<p>${noteHtml(p.note)}</p>` : ''}
       ${caution ? `<aside><strong>Caution</strong> ${escape(caution)}</aside>` : ''}
-      <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution, provenance: p.provenance })}</button>
+      <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution })}</button>
       <a href="../../#/library?id=${encodeURIComponent(p.id)}">Open in the reader →</a><span role="status"></span></p>
       <pre>\n${escape(p.prompt)}</pre>${copyScript}`, '../../', {
         '@type': 'CreativeWork', name: p.title, isBasedOn: p.source, license: licenceUrl,
