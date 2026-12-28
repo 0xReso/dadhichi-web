@@ -4,6 +4,7 @@ import gfm from 'remark-gfm'
 import verifiedReferences from './reading-references.json'
 import { List } from 'lucide-react'
 import { meta } from './data'
+import { keepsColumns, readingSource, sourceComments } from './reading'
 import { highlightRanges, scoreXray } from './xray'
 import type { Passage } from './Analysis'
 
@@ -34,11 +35,13 @@ export const Prose = memo(function Prose({
   long: boolean
 }) {
   const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---\s*\n/)
-  const body = text
-    .slice(front?.[0].length || 0)
-    .replace(/^# (.+)\r?\n+/, (raw, heading: string) =>
-      heading.trim().toLowerCase() === title.toLowerCase() ? '' : raw,
-    )
+  const body = readingSource(
+    text
+      .slice(front?.[0].length || 0)
+      .replace(/^# (.+)\r?\n+/, (raw, heading: string) =>
+        heading.trim().toLowerCase() === title.toLowerCase() ? '' : raw,
+      ),
+  )
   const root = useRef<HTMLElement>(null)
   const [outline, setOutline] = useState<HTMLElement[]>([])
   useLayoutEffect(() => {
@@ -72,7 +75,7 @@ export const Prose = memo(function Prose({
     }
     return (
       <Markdown
-        remarkPlugins={[gfm]}
+        remarkPlugins={[gfm, sourceComments]}
         components={{
           a: ({ href, children }) => {
             const target = href && link(href, source)
@@ -92,14 +95,30 @@ export const Prose = memo(function Prose({
                 target="_blank" rel="noopener noreferrer">{code}</a>
             )
           },
+          pre: ({ children, node }) => {
+            const first = node?.children[0]
+            const code = first?.type === 'element' ? first : undefined
+            const textNode = code?.children[0]
+            const raw = textNode?.type === 'text' ? textNode.value : ''
+            const hasLang = Array.isArray(code?.properties?.className)
+              ? code.properties.className.length > 0
+              : Boolean(code?.properties?.className)
+            return !hasLang && keepsColumns(raw) ? (
+              <pre className="columns" tabIndex={0}>
+                {children}
+              </pre>
+            ) : (
+              <pre>{children}</pre>
+            )
+          },
           img: ({ alt }) => <em>{alt}</em>,
           table: ({ children }) => (
             <div className="table-wrap">
               <table>{children}</table>
             </div>
           ),
-          p: ({ children, node }) => (
-            <p>
+          p: ({ children, className, node }) => (
+            <p className={className}>
               {annotation(node?.position?.start.offset, node?.position?.end.offset)}
               {children}
             </p>
