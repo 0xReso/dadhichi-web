@@ -1,16 +1,4 @@
 {
-  "curator": {
-    "x": {
-      "src": "assets/avatars/0xReso-x.png",
-      "source": "https://x.com/0xReso",
-      "sha256": "6c34a8fe4cb729b37df445b77ccf0aef23de7de33ec040bbddb6efeaea262792"
-    },
-    "github": {
-      "src": "assets/avatars/0xReso-github.jpg",
-      "source": "https://github.com/0xReso",
-      "sha256": "7692e951416fb14481e62b3cba693bbd7403a16a2fae100ef59fc9e01667243f"
-    }
-  },
   "owners": {
     "a79-ai": {
       "src": "assets/owners/a79-ai.png",

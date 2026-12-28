@@ -1,8 +1,10 @@
 # Dadhichi
 
-**Learn how exceptional creators work with AI.**
+**Discover AI prompts by creator.**
 
-Dadhichi ([dadhichi.works](https://dadhichi.works/)) is an open-source, creator-first AI workflow discovery platform. Explore curated, source-attributed prompts, workflows and techniques from developers, designers, researchers and founders—collected in one place, with direct links to original sources and licenses.
+Dadhichi ([dadhichi.works](https://dadhichi.works/)) is a free AI prompt library organized by creator, with an open-source app. Every entry links to its original source.
+
+The web application code is released under the [MIT license](LICENSE). Prompts and workflows keep each creator’s own terms (such as MIT, Apache 2.0, or no license specified on public posts), noted and linked on every entry.
 
 [Explore creators](https://dadhichi.works/creators/) · [Workflow collections](https://dadhichi.works/collections/) · [Cross-creator playbooks](https://dadhichi.works/playbooks/) · [Editorial guides](https://dadhichi.works/guides/) · [Methodology](https://dadhichi.works/about/) · [Report a problem](https://github.com/0xReso/dadhichi-web/issues/new) · [Contribute](CONTRIBUTING.md)
 

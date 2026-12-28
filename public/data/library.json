@@ -6,13 +6,6 @@
     "schemaVersion": 6,
     "builtAt": "2026-12-14T13:47:23.363235Z",
     "lastTrackerRun": "2026-12-14",
-    "curator": {
-      "name": "0xReso",
-      "handle": "@0xReso",
-      "githubUrl": "https://github.com/0xReso",
-      "license": "Application code · MIT",
-      "statement": "Curated by @0xReso. Creator workflows with source links, excerpts and editorial notes."
-    },
     "brandKit": {
       "paletteName": "Porcelain Ink",
       "modes": {
@@ -137,8 +130,8 @@
         {
           "id": "og-card",
           "label": "Share card",
-          "size": "1200×630 SVG",
-          "path": "brand/dadhichi-og.svg",
+          "size": "1200×630 PNG",
+          "path": "brand/dadhichi-og.png",
           "surface": "light"
         }
       ],
@@ -178,12 +171,6 @@
           "label": "App icon",
           "size": "512×512 PNG",
           "path": "brand/icon-512.png"
-        },
-        {
-          "id": "og-png",
-          "label": "Share card",
-          "size": "1200×630 PNG",
-          "path": "brand/dadhichi-og.png"
         }
       ],
       "feeds": [
@@ -710,7 +697,7 @@
         "YAML"
       ]
     },
-    "buildId": "fc55300dc765"
+    "buildId": "8280dcc6d568"
   },
   "stacks": [
     {

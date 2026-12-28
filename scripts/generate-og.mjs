@@ -1,10 +1,18 @@
 // Generates crisp 1200x630 Porcelain Ink Open Graph share cards for the homepage
-// and featured individual creators into public/brand/og/.
-// Run with: node scripts/generate-og.mjs
+// and featured individual creators into public/brand/og/ (and public/brand/dadhichi-og.png).
+// Run with: node scripts/generate-og.mjs [--only home]
 
-import { mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
+
+const { values: args } = parseArgs({
+  options: { only: { type: 'string' } },
+})
+if (args.only && args.only !== 'home') {
+  throw Error(`Unsupported --only target: ${args.only} (expected "home")`)
+}
 
 const root = resolve('public')
 const outDir = resolve(root, 'brand/og')
@@ -74,24 +82,28 @@ const topCreators = data.engineers
   .sort((a, b) => b.count - a.count || a.account.localeCompare(b.account))
   .slice(0, 20)
 
-const cards = [
-  {
-    file: 'home.png',
-    eyebrow: 'Creator-first AI workflow library',
-    heading: 'Learn how <em>they work.</em>',
-    sub: 'Discover curated, attributed AI prompts, workflows and techniques from developers, designers, researchers and founders.',
-    metaLine: `${data.engineers.length} curated creators · ${currentIds.size} attributed workflows · ${data.playbooks.length} playbooks`,
-    avatar: '',
-  },
-  ...topCreators.map((c) => ({
-    file: `creator-${c.account}.png`,
-    eyebrow: `${c.regime} · ${c.handle}`,
-    heading: escape(c.name),
-    sub: c.role + (c.signature ? ' — ' + c.signature : ''),
-    metaLine: `${c.count} documented AI ${c.count === 1 ? 'workflow' : 'workflows'} · Attributed & linked to original sources`,
-    avatar: avatarDataUrl(c.avatar),
-  })),
-]
+const homeCard = {
+  file: 'home.png',
+  eyebrow: 'AI prompt library',
+  heading: 'Discover AI prompts <em>by creator.</em>',
+  sub: 'See how developers, designers, researchers and founders actually use AI.',
+  metaLine: 'Organized by creator · Linked to original sources · Free',
+  avatar: '',
+}
+
+const cards = args.only === 'home'
+  ? [homeCard]
+  : [
+      homeCard,
+      ...topCreators.map((c) => ({
+        file: `creator-${c.account}.png`,
+        eyebrow: `${c.regime} · ${c.handle}`,
+        heading: escape(c.name),
+        sub: c.role + (c.signature ? ' — ' + c.signature : ''),
+        metaLine: `${c.count} documented AI ${c.count === 1 ? 'workflow' : 'workflows'} · Attributed & linked to original sources`,
+        avatar: avatarDataUrl(c.avatar),
+      })),
+    ]
 
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
@@ -99,10 +111,14 @@ try {
   for (const card of cards) {
     await page.setContent(cardHtml(card), { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
-    await page.screenshot({ path: resolve(outDir, card.file), type: 'png' })
+    const outPath = resolve(outDir, card.file)
+    await page.screenshot({ path: outPath, type: 'png' })
+    if (card.file === 'home.png') {
+      copyFileSync(outPath, resolve(root, 'brand/dadhichi-og.png'))
+    }
   }
   await page.close()
-  console.log(`Generated ${cards.length} OG PNG cards in public/brand/og/`)
+  console.log(`Generated ${cards.length} OG PNG card${cards.length === 1 ? '' : 's'} in public/brand/og/`)
 } finally {
   await browser.close()
 }

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { HOME_COPY } from '../src/home-copy.ts'
-import { discovery, homeStaticHtml } from './discovery.mjs'
+import { discovery, homeStaticHtml, validateGuideQuotes } from './discovery.mjs'
+import { GUIDES } from './editorial.mjs'
 import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
 import { simplifyCatalog } from './simplify-catalog.mjs'
 import { searchLibrary, everywhere, libraryDocs } from '../src/search.ts'
@@ -173,4 +174,28 @@ test('discovery rejects a broken playbook instead of publishing a fallback link'
   const broken = structuredClone(catalog)
   broken.playbooks[0].entries[0].promptId = 'missing-test-prompt'
   assert.throws(() => discovery(broken, 'https://example.org/', () => {}), /Missing prompt missing-test-prompt/)
+})
+
+test('quote validation accepts published guides and rejects an altered quote', () => {
+  const current = new Map(catalog.prompts.filter(p => p.status === 'current').map(p => [p.id, p]))
+  validateGuideQuotes(GUIDES, current)
+  const withQuotes = GUIDES.find(g => g.sections.some(s => s.quotes?.length))
+  assert.ok(withQuotes)
+  const altered = structuredClone(withQuotes)
+  const target = altered.sections.find(s => s.quotes?.length).quotes[0]
+  target.text = target.text + ' altered'
+  assert.throws(() => validateGuideQuotes([altered], current), /exact substring/)
+  const withMarkdown = structuredClone(withQuotes)
+  withMarkdown.sections.find(s => s.quotes?.length).quotes[0].text = '**Interest** is not demand.'
+  assert.throws(() => validateGuideQuotes([withMarkdown], current), /forbidden syntax/)
+})
+
+test('catalog omits meta.curator and has seven existing brand assets', () => {
+  assert.equal('curator' in catalog.meta, false)
+  const assets = catalog.meta.brandKit.assets
+  assert.equal(assets.length, 7)
+  for (const a of assets) assert.ok(existsSync('public/' + a.path), a.path)
+  assert.equal(assets.find(a => a.id === 'og-card')?.path, 'brand/dadhichi-og.png')
+  assert.equal(catalog.meta.brandKit.files.some(f => f.id === 'og-png'), false)
+  assert.equal(existsSync('public/brand/dadhichi-og.svg'), false)
 })

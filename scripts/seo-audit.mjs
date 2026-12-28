@@ -3,7 +3,9 @@
 // structured data, link-graph, attribution, and crawler-policy invariants.
 
 import { HOME_COPY } from '../src/home-copy.ts'
+import { publicRepo } from '../src/provenance.ts'
 import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
+import { brandDefinition, description as homeDescription, isProfileUrl, title as homeTitle } from './discovery.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -16,10 +18,20 @@ const data = JSON.parse(readFileSync(join(dist, 'data/library.json'), 'utf8'))
 assert.equal(data.meta.publicRelease, true, 'dist/data/library.json must be a public release')
 
 const currentPrompts = data.prompts.filter((p) => p.status === 'current')
+const currentPromptById = new Map(currentPrompts.map((p) => [p.id, p]))
 const creatorsWithPrompts = data.engineers.filter((e) =>
-  e.promptIds.some((id) => currentPrompts.some((p) => p.id === id)),
+  e.promptIds.some((id) => currentPromptById.has(id)),
 )
 const peopleByAccount = new Map(data.engineers.map((e) => [e.account, e]))
+const guidesBySlug = new Map(GUIDES.map((g) => [g.slug, g]))
+const newGuideSlugs = new Set(['garry-tan-ai-workflow', 'addy-osmani-ai-workflow', 'ai-prompts-used-by-founders'])
+const decodeHtml = (s) =>
+  s
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
 
 const failures = {}
 const check = (rule, where, ok) => {
@@ -27,16 +39,32 @@ const check = (rule, where, ok) => {
   if (!ok) failures[rule].push(where)
 }
 
-// Walk all generated HTML files
+// Walk all generated files and HTML files
+const allFiles = []
 const htmlFiles = []
 function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name)
     if (entry.isDirectory()) walk(full)
-    else if (entry.name.endsWith('.html')) htmlFiles.push(relative(dist, full))
+    else {
+      const rel = relative(dist, full)
+      allFiles.push(rel)
+      if (entry.name.endsWith('.html')) htmlFiles.push(rel)
+    }
   }
 }
 walk(dist)
+
+// 0. Guard against curator credits, removed SVG share card, and removed portraits anywhere in dist
+const curatedCreditRe = /curated\s+by\s+(?:<[^>]+>\s*)*@?0xreso/i
+for (const rel of allFiles) {
+  if (/\.(html|xml|txt|json|js)$/.test(rel)) {
+    const content = readFileSync(join(dist, rel), 'utf8')
+    check('dist artifacts contain no curator credit', rel, !curatedCreditRe.test(content))
+  }
+}
+const forbiddenAssets = allFiles.filter((rel) => rel.endsWith('dadhichi-og.svg') || /0xReso-/i.test(rel))
+check('dist excludes dadhichi-og.svg and 0xReso portraits', forbiddenAssets.join(', ') || 'clean', forbiddenAssets.length === 0)
 
 // 1. Validate robots.txt
 const robotsPath = join(dist, 'robots.txt')
@@ -83,12 +111,24 @@ const expectedSitemapCount =
 check(
   'sitemap URL count matches exact catalog inventory',
   `${sitemapLocs.length} vs expected ${expectedSitemapCount}`,
-  sitemapLocs.length === expectedSitemapCount,
+  sitemapLocs.length === expectedSitemapCount && sitemapLocs.length === 276,
 )
 
 // 3. Validate machine-readable discovery files
 for (const file of ['llms.txt', 'feed.xml', 'discovery-index.json', '_headers']) {
   check('discovery artifact exists', file, existsSync(join(dist, file)))
+}
+const llmsTxt = readFileSync(join(dist, 'llms.txt'), 'utf8')
+check(
+  'llms.txt includes the shared brand definition and license split',
+  'llms.txt',
+  llmsTxt.includes(brandDefinition) && /MIT/i.test(llmsTxt) && /creators’ own terms/i.test(llmsTxt),
+)
+for (const book of data.playbooks) {
+  check('llms.txt lists every playbook', book.id, llmsTxt.includes(`https://dadhichi.works/playbooks/${encodeURIComponent(book.id)}/`))
+}
+for (const g of GUIDES) {
+  check('llms.txt lists every guide', g.slug, llmsTxt.includes(`https://dadhichi.works/guides/${g.slug}/`))
 }
 const manifest = JSON.parse(readFileSync(join(dist, 'discovery-index.json'), 'utf8'))
 check(
@@ -98,16 +138,27 @@ check(
     manifest.counts.workflows === currentPrompts.length &&
     manifest.counts.collections === COLLECTIONS.length &&
     manifest.counts.playbooks === data.playbooks.length &&
-    manifest.counts.guides === GUIDES.length,
+    manifest.counts.guides === GUIDES.length &&
+    manifest.description === brandDefinition &&
+    manifest.repository === publicRepo &&
+    !('curator' in manifest),
 )
 const feedXml = readFileSync(join(dist, 'feed.xml'), 'utf8')
-check('feed.xml is valid Atom with entries', 'feed.xml', feedXml.includes('<feed xmlns="http://www.w3.org/2005/Atom">') && feedXml.includes('<entry>'))
+check(
+  'feed.xml is valid Atom with entries',
+  'feed.xml',
+  feedXml.includes('<feed xmlns="http://www.w3.org/2005/Atom">') &&
+    feedXml.includes('<entry>') &&
+    feedXml.includes('<author><name>Dadhichi</name></author>') &&
+    feedXml.includes(brandDefinition),
+)
 
 // 4. Parse every HTML page for metadata, headings, schema, links, attribution, noindex
 const titles = new Map()
 const descriptions = new Map()
 const canonicals = new Map()
 const linkGraph = new Map()
+const creatorsWithoutSameAs = new Set()
 
 for (const rel of htmlFiles) {
   const html = readFileSync(join(dist, rel), 'utf8')
@@ -142,16 +193,25 @@ for (const rel of htmlFiles) {
   const canonMatch = html.match(/<link rel="canonical" href="([^"]*)"/)
   const ogTitle = html.match(/<meta property="og:title" content="([^"]*)"/)
   const ogImage = html.match(/<meta property="og:image" content="([^"]*)"/)
-  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+  const schemaMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
 
-  const titleText = titleMatch?.[1] || ''
-  const descText = descMatch?.[1] || ''
+  const titleText = decodeHtml(titleMatch?.[1] || '')
+  const descText = decodeHtml(descMatch?.[1] || '')
   const robotsText = robotsMatch?.[1] || ''
   const canonText = canonMatch?.[1] || ''
 
   check('every page has a non-empty title', urlPath, titleText.length >= 15 && titleText.length <= 75)
   check('every page has a clean meta description (<=160 chars)', urlPath, descText.length >= 40 && descText.length <= 160)
   check('every page has Open Graph title & image', urlPath, Boolean(ogTitle?.[1]) && /^https:\/\/dadhichi\.works\//.test(ogImage?.[1] || ''))
+
+  if (urlPath === '/') {
+    const expectedHomeDesc = homeDescription(currentPrompts.length, creatorsWithPrompts.length)
+    check(
+      'homepage title and description match generator with live counts',
+      `${titleText} | ${descText.length}`,
+      titleText === homeTitle && descText === expectedHomeDesc && descText.length <= 160,
+    )
+  }
 
   if (is404) {
     check('404 page is noindex,nofollow', urlPath, robotsText === 'noindex,nofollow')
@@ -196,35 +256,72 @@ for (const rel of htmlFiles) {
   }
 
   // Validate JSON-LD
-  let schema = null
+  let schemas = []
   try {
-    schema = schemaMatch ? JSON.parse(schemaMatch[1]) : null
+    schemas = schemaMatches.map((m) => JSON.parse(m[1]))
   } catch {
-    schema = null
+    schemas = []
   }
-  check('valid JSON-LD script present', urlPath, Boolean(schema && schema['@context'] === 'https://schema.org'))
+  const schema = schemas[0] || null
+  check(
+    'valid JSON-LD script present',
+    urlPath,
+    schemas.length > 0 && schemas.every((s) => s && s['@context'] === 'https://schema.org'),
+  )
+  const softwareSchemas = schemas.filter((s) => s?.['@type'] === 'SoftwareSourceCode')
+  if (urlPath !== '/about/') {
+    check('SoftwareSourceCode JSON-LD appears only on /about/', urlPath, softwareSchemas.length === 0)
+  }
   if (schema && !is404) {
     if (urlPath === '/') {
-      check('homepage schema is WebSite with Organization publisher', urlPath, schema['@type'] === 'WebSite' && schema.publisher?.['@type'] === 'Organization')
+      check(
+        'homepage schema is WebSite with Organization publisher',
+        urlPath,
+        schema['@type'] === 'WebSite' &&
+          schema.publisher?.['@type'] === 'Organization' &&
+          schema.description === brandDefinition &&
+          !('license' in schema),
+      )
+    } else if (urlPath === '/creators/') {
+      const mainHtml = html.match(/<main>([\s\S]*?)<\/main>/)?.[1] || ''
+      const visibleAccounts = [...mainHtml.matchAll(/<a class="row" href="\.\/([^"/]+)\/">/g)].map((m) =>
+        decodeURIComponent(m[1]),
+      )
+      const schemaAccounts = (schema.mainEntity?.itemListElement || []).map((item) =>
+        decodeURIComponent(item.url.replace('https://dadhichi.works/creators/', '').replace(/\/$/, '')),
+      )
+      check(
+        'creator directory ItemList order matches visible order',
+        `${visibleAccounts.length} vs ${schemaAccounts.length}`,
+        schema['@type'] === 'CollectionPage' &&
+          schema.mainEntity?.['@type'] === 'ItemList' &&
+          visibleAccounts.length === creatorsWithPrompts.length &&
+          JSON.stringify(visibleAccounts) === JSON.stringify(schemaAccounts),
+      )
     } else if (urlPath.startsWith('/creators/') && urlPath !== '/creators/') {
       const account = urlPath.replace(/^\/creators\/|\/$/g, '')
       const person = peopleByAccount.get(account)
       const expectedType = person.tier === 'lab' ? 'Organization' : 'Person'
+      const sameAs = schema.mainEntity?.sameAs
+      if (sameAs === undefined) creatorsWithoutSameAs.add(account)
+      const sameAsValid =
+        sameAs === undefined || (Array.isArray(sameAs) && sameAs.length > 0 && sameAs.every(isProfileUrl))
       check(
-        'creator page uses ProfilePage with mainEntity and verified sameAs',
+        'creator page uses ProfilePage with mainEntity and profile-level sameAs',
         urlPath,
         schema['@type'] === 'ProfilePage' &&
           schema.mainEntity?.['@type'] === expectedType &&
           schema.mainEntity?.name === person.name &&
-          Array.isArray(schema.mainEntity?.sameAs) &&
-          schema.mainEntity.sameAs.length > 0 &&
+          sameAsValid &&
           schema.breadcrumb?.['@type'] === 'BreadcrumbList',
       )
     } else if (urlPath.startsWith('/prompts/') && urlPath !== '/prompts/') {
       const id = urlPath.replace(/^\/prompts\/|\/$/g, '')
-      const p = currentPrompts.find((x) => x.id === id)
+      const p = currentPromptById.get(id)
       const person = peopleByAccount.get(p.account)
       const work = schema.mainEntity
+      const expectedAuthorId = `https://dadhichi.works/creators/${encodeURIComponent(p.account)}/#creator`
+      const authorIdOk = p.author === person.name ? work?.author?.['@id'] === expectedAuthorId : !('@id' in (work?.author || {}))
       check(
         'workflow page uses CreativeWork linked to creator and source',
         urlPath,
@@ -232,20 +329,69 @@ for (const rel of htmlFiles) {
           work?.['@type'] === 'CreativeWork' &&
           work.author?.name === p.author &&
           work.author?.['@type'] === (person.tier === 'lab' ? 'Organization' : 'Person') &&
+          authorIdOk &&
           work.isBasedOn === p.source &&
           (isTheoPost(p) ? !('license' in work) : /^https:\/\//.test(work.license || '')) &&
           schema.breadcrumb?.['@type'] === 'BreadcrumbList',
       )
     } else if (urlPath.startsWith('/guides/') && urlPath !== '/guides/') {
+      const slug = urlPath.replace(/^\/guides\/|\/$/g, '')
+      const guide = guidesBySlug.get(slug)
       check(
         'editorial guide uses Article schema with citations and mentions',
         urlPath,
         schema['@type'] === 'Article' && Array.isArray(schema.citation) && schema.citation.length > 0 && Array.isArray(schema.mentions),
       )
+      const citedIds = [...new Set((guide?.sections || []).flatMap((sec) => sec.promptIds || []))]
+      for (const pid of citedIds) {
+        const p = currentPromptById.get(pid)
+        const expectedLicence = isTheoPost(p) || !p.provenance.licence.name ? 'No license specified' : p.provenance.licence.name
+        const sourceHref = p.source.replaceAll('&', '&amp;')
+        check(
+          'every guide shows source link and licence for each cited prompt',
+          `${slug} -> ${pid}`,
+          html.includes(`href="${sourceHref}" rel="noopener noreferrer">Original source</a>`) &&
+            html.includes(`By ${p.author.replaceAll('&', '&amp;')}`) &&
+            html.includes(p.provenance.label) &&
+            html.includes(expectedLicence),
+        )
+      }
+      if (newGuideSlugs.has(slug)) {
+        const mainHtml = html.match(/<main>([\s\S]*?)<\/main>/)?.[1] || ''
+        const wordCount = decodeHtml(mainHtml.replace(/<[^>]+>/g, ' ')).trim().split(/\s+/).filter(Boolean).length
+        const quoteCount = (mainHtml.match(/<blockquote\b/g) || []).length
+        const tableCount = (mainHtml.match(/<table\b/g) || []).length
+        check(
+          'new guides have >=700 words, >=3 quotes and >=1 table',
+          `${slug} (words=${wordCount}, quotes=${quoteCount}, tables=${tableCount})`,
+          wordCount >= 700 && quoteCount >= 3 && tableCount >= 1,
+        )
+      }
     } else if (urlPath === '/about/') {
-      check('about page uses AboutPage schema', urlPath, schema['@type'] === 'AboutPage')
+      const firstPara = html.match(/<h1[^>]*>[\s\S]*?<\/h1>\s*<p[^>]*>([\s\S]*?)<\/p>/)?.[1] || ''
+      const firstParaText = decodeHtml(firstPara.replace(/<[^>]+>/g, '')).trim()
+      const fourCreatorsLinked = ['garrytan', 'addyosmani', 'pbakaus', 'danielmiessler'].every((acc) =>
+        html.includes(`../creators/${acc}/`),
+      )
+      const sw = softwareSchemas[0]
+      check(
+        'about page has definition first, four creator links, and one SoftwareSourceCode schema',
+        urlPath,
+        schema['@type'] === 'AboutPage' &&
+          firstParaText.startsWith(brandDefinition) &&
+          fourCreatorsLinked &&
+          softwareSchemas.length === 1 &&
+          sw?.name === 'Dadhichi' &&
+          sw?.codeRepository === publicRepo &&
+          sw?.license === publicRepo + '/blob/main/LICENSE' &&
+          sw?.programmingLanguage === 'TypeScript',
+      )
     } else {
-      check('collection/index pages use CollectionPage with ItemList', urlPath, schema['@type'] === 'CollectionPage' && schema.mainEntity?.['@type'] === 'ItemList')
+      check(
+        'collection/index pages use CollectionPage with ItemList',
+        urlPath,
+        schema['@type'] === 'CollectionPage' && schema.mainEntity?.['@type'] === 'ItemList' && !('license' in schema),
+      )
     }
   }
 
@@ -262,6 +408,13 @@ for (const rel of htmlFiles) {
   }
   linkGraph.set(urlPath, [...targets])
 }
+
+const expectedNoSameAs = ['danielmiessler', 'github', 'google-labs-code', 'notion', 'alirezarezvani', 'coreyhaines31', 'openai', 'damien-xai']
+check(
+  'creators without profile-level URLs omit sameAs',
+  `count=${creatorsWithoutSameAs.size}`,
+  creatorsWithoutSameAs.size >= 8 && expectedNoSameAs.every((acc) => creatorsWithoutSameAs.has(acc)),
+)
 
 // 5. Static HTML crawlability & max crawl depth from '/' (without JS)
 const depths = new Map([['/', 0]])

@@ -58,10 +58,24 @@ aside p:last-child{margin-bottom:0}
 .workflow-body pre.code code{background:none;padding:0;border-radius:0;font-variant-ligatures:inherit}
 .workflow-body .source-comment{font:500 12px/1.45 var(--mono);letter-spacing:.02em;color:var(--muted);margin:0 0 .5em}
 .workflow-body hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-.table-wrap{overflow-x:auto;max-width:100%;margin:14px 0}
+.table-wrap{overflow-x:auto;max-width:100%;margin:20px 0;-webkit-overflow-scrolling:touch}
+.table-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;color:var(--ink);vertical-align:top}
+.table-wrap table{min-width:520px}
+table caption{caption-side:top;text-align:left;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:8px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;color:var(--ink);vertical-align:top;overflow-wrap:normal;word-break:normal}
 th{background:var(--recess);font-weight:600}
+dl.open-source{margin:16px 0 20px}
+dl.open-source>div{display:grid;grid-template-columns:8rem 1fr;gap:4px 16px;padding:12px 0;font-size:15px;line-height:1.6}
+dl.open-source>div+div{border-top:1px solid var(--line)}
+dl.open-source dt{font-weight:600;color:var(--ink)}
+dl.open-source dd{margin:0;color:var(--muted)}
+dl.open-source dd a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.guide-quote{margin:18px 0;padding:12px 18px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0}
+.guide-quote blockquote{margin:0 0 6px;font:italic 17px/1.55 var(--book);color:var(--ink)}
+.guide-quote figcaption{font-size:13px;color:var(--muted)}
+.guide-quote figcaption a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+ul.list li p.cite-meta{margin:6px 0 0;font-size:13px;color:var(--muted)}
 details.raw-source{margin:20px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
 details.raw-source summary{cursor:pointer;font-weight:550;font-size:14px;color:var(--ink);padding:4px 0}
 details.raw-source pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--recess);border:1px solid var(--line);padding:18px;margin:12px 0 4px;border-radius:10px;font:14px/1.65 var(--mono);font-variant-ligatures:none;color:var(--ink)}
@@ -70,4 +84,4 @@ details.raw-source pre{white-space:pre-wrap;overflow-wrap:anywhere;background:va
 h1 .portrait{margin-right:14px}
 .creator-byline{display:inline-flex;align-items:center;gap:8px;font-weight:550;color:var(--ink);margin-bottom:10px}
 footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-@media (max-width:600px){body{padding:20px 5vw 56px}.workflow-body{padding:18px 16px}header{margin-bottom:28px}}
+@media (max-width:600px){body{padding:20px 5vw 56px}.workflow-body{padding:18px 16px}header{margin-bottom:28px}dl.open-source>div{grid-template-columns:1fr}}

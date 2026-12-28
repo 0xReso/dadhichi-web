@@ -1,4 +1,5 @@
 import { HOME_COPY } from '../src/home-copy.ts'
+import { OPEN_SOURCE } from '../src/open-source.ts'
 import { isTheoPost } from './theo.mjs'
 import { COLLECTIONS, GUIDES, collectionForRegime } from './editorial.mjs'
 import { escapeHtml as escape, renderMarkdown } from './markdown.mjs'
@@ -6,11 +7,26 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { cautionPrefix, copyLabel, noteParts, opening, publicRepo, showDate } from '../src/provenance.ts'
 
-const { curator } = JSON.parse(readFileSync(new URL('../src/visuals.json', import.meta.url)))
+export const title = 'AI Prompt Library by Creator — Prompts & Workflows | Dadhichi'
+export const brandDefinition =
+  'Dadhichi is a free AI prompt library organized by creator, with an open-source app. Every entry links to its original source.'
+export function description(prompts, creators) {
+  return `Browse ${prompts} AI prompts and workflows by creator. Source-linked entries from Garry Tan, Addy Osmani, Paul Bakaus, Daniel Miessler and ${creators - 4} more creators.`
+}
 
-export const title = 'Dadhichi — AI Prompts & Workflows from Top Creators'
-export const description =
-  'Discover AI prompts, workflows and techniques from developers, designers, researchers and founders. Curated, attributed and collected in one place.'
+// Hand-edited dates of last meaningful template change per page family (never use the build clock).
+export const TEMPLATE_DATES = {
+  home: '2026-12-29',
+  about: '2026-12-29',
+  creatorsIndex: '2026-12-29',
+  creatorProfile: '2026-12-29',
+  guidesIndex: '2026-12-29',
+  guide: '2026-12-29',
+}
+
+function maxDate(...dates) {
+  return dates.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1) || '2026-12-27'
+}
 
 const ORG_ID = (base) => base + '#organization'
 const SITE_ID = (base) => base + '#website'
@@ -31,13 +47,11 @@ const organizationRef = (base) => ({
 
 function ogAsset(base, ogKey, altText) {
   const rel = ogKey && existsSync(new URL(`../public/brand/og/${ogKey}.png`, import.meta.url))
-    ? `brand/og/${ogKey}.png`
-    : 'brand/dadhichi-og.png?v=relay-d'
+    ? `brand/og/${ogKey}.png${ogKey === 'home' ? '?v=2' : ''}`
+    : 'brand/dadhichi-og.png?v=2'
   return {
     url: base + rel,
-    alt:
-      altText ||
-      'Dadhichi — Learn how exceptional creators work with AI. Curated, attributed prompts and workflows in one place.',
+    alt: altText || 'Dadhichi. Discover AI prompts by creator.',
   }
 }
 
@@ -86,7 +100,7 @@ function breadcrumbHtml(root, items) {
     .join('')}</ol></nav>`
 }
 
-export function metadata(base, indexable, path = '', heading = title, summary = description, options = {}) {
+export function metadata(base, indexable, path = '', heading = title, summary = brandDefinition, options = {}) {
   const url = escape(base + path)
   const og = ogAsset(base, options.ogKey, options.ogAlt)
   const ogType = options.ogType || 'website'
@@ -101,6 +115,9 @@ export function metadata(base, indexable, path = '', heading = title, summary = 
     publisher: organizationRef(base),
     ...(path ? { isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base } } : {}),
   }
+  const extra = (options.extraSchemas || [])
+    .map((s) => `\n    <script type="application/ld+json">${JSON.stringify(s).replaceAll('<', '\\u003c')}</script>`)
+    .join('')
   return `<title>${escape(heading)}</title>
     <meta name="description" content="${escape(summary)}" />
     <meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'}" />
@@ -120,7 +137,7 @@ export function metadata(base, indexable, path = '', heading = title, summary = 
     <meta name="twitter:description" content="${escape(summary)}" />
     <meta name="twitter:image" content="${escape(og.url)}" />
     <meta name="twitter:image:alt" content="${escape(og.alt)}" />
-    <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`
+    <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>${extra}`
 }
 
 // Use the app's own typefaces and colours, so a change to the theme reaches these pages too.
@@ -175,12 +192,51 @@ function isoDate(value, fallback = '2026-12-27') {
   return fallback
 }
 
+export function isProfileUrl(val) {
+  if (typeof val !== 'string' || !/^https:\/\//.test(val)) return false
+  let url
+  try {
+    url = new URL(val)
+  } catch {
+    return false
+  }
+  if (url.search || url.hash) return false
+  const host = url.hostname.replace(/^www\./, '').toLowerCase()
+  const segments = url.pathname.split('/').filter(Boolean)
+  if (host === 'github.com' || host === 'x.com' || host === 'twitter.com') {
+    return segments.length === 1
+  }
+  return segments.length === 0
+}
+
 function sameAsLinks(person) {
   const urls = []
   for (const val of Object.values(person.links || {})) {
-    if (typeof val === 'string' && /^https:\/\//.test(val) && !urls.includes(val)) urls.push(val)
+    if (isProfileUrl(val) && !urls.includes(val)) urls.push(val)
   }
   return urls
+}
+
+export function validateGuideQuotes(guides, entries) {
+  for (const guide of guides) {
+    const quotes = [
+      ...(guide.quotes || []),
+      ...(guide.sections || []).flatMap((sec) => sec.quotes || []),
+    ]
+    for (const q of quotes) {
+      const p = entries.get(q.promptId)
+      if (!p) throw Error(`Guide ${guide.slug} quotes missing prompt ${q.promptId}`)
+      if (typeof q.text !== 'string' || !q.text.trim()) {
+        throw Error(`Guide ${guide.slug} has empty quote for ${q.promptId}`)
+      }
+      if (/[`]|\*\*|\btested\b/i.test(q.text)) {
+        throw Error(`Guide ${guide.slug} quote contains forbidden syntax or wording: ${q.text}`)
+      }
+      if (!p.prompt.includes(q.text)) {
+        throw Error(`Guide ${guide.slug} quote is not an exact substring of ${q.promptId}: ${q.text}`)
+      }
+    }
+  }
 }
 
 function externalLinkLabel(key, url) {
@@ -199,7 +255,8 @@ function externalLinkLabel(key, url) {
 /** Semantic pre-hydration overview for `/` so non-JS crawlers & first paint see the same creator-first discovery structure. */
 export function homeStaticHtml(data) {
   const entries = new Map(data.prompts.filter((p) => p.status === 'current').map((p) => [p.id, p]))
-  const people = new Map(data.engineers.map((e) => [e.account, e]))
+  const activeCreators = data.engineers.filter((e) => e.promptIds.some((id) => entries.has(id)))
+  const people = new Map(activeCreators.map((e) => [e.account, e]))
   const featuredAccounts = ['poteto', 'mattpocockuk', 'obra', 'emilkowalski_', 'pbakaus', 'garrytan', 'steipete', 'addyosmani', 'theo', 'steveklabnik']
     .map((id) => people.get(id))
     .filter(Boolean)
@@ -207,12 +264,11 @@ export function homeStaticHtml(data) {
   return `<section class="boot-overview" aria-label="Dadhichi creator-first workflow library">
   ${navigation('./')}
   <div class="boot-intro">
-    <a class="source-link" href="${escape(publicRepo)}">Give a star here</a>
+    <a class="source-link" href="${escape(publicRepo)}">${escape(OPEN_SOURCE.label)}</a>
     <h1>${escape(heading.plain)}<br> <em>${escape(heading.italic)}</em></h1>
     <p class="boot-lede">${escape(intro)}</p>
     <div class="intro-links"><a href="${escape(staticHref)}">${escape(buttonLabel)}</a></div>
-    <p class="intro-meta">${escape(smallLine(entries.size, people.size))}</p>
-    <a class="boot-credit" href="${escape(data.meta.curator.githubUrl)}">Curated by ${escape(data.meta.curator.handle)}</a>
+    <p class="intro-meta">${escape(smallLine(entries.size, activeCreators.length))}</p>
   </div>
   <div class="boot-grid">
     <div>
@@ -248,6 +304,16 @@ function footerLinks(root) {
 
 export function homeMetadata(base, data) {
   const indexable = Boolean(data.meta.publicRelease)
+  const currentEntries = new Map(data.prompts.filter((p) => p.status === 'current').map((p) => [p.id, p]))
+  const activeCreators = data.engineers.filter((e) => e.promptIds.some((id) => currentEntries.has(id)))
+  const summary = description(currentEntries.size, activeCreators.length)
+  const homeDate = maxDate(
+    ...Array.from(currentEntries.values(), (p) => isoDate(p.provenance?.date, '')),
+    ...activeCreators.map((e) => isoDate(e.latestDate, '')),
+    ...GUIDES.map((g) => isoDate(g.updated || g.published, '')),
+    isoDate(data.meta.builtAt, '2026-12-27'),
+    TEMPLATE_DATES.home,
+  )
   const siteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -255,15 +321,16 @@ export function homeMetadata(base, data) {
     name: 'Dadhichi',
     alternateName: 'Dadhichi AI Workflow Library',
     url: base,
-    description,
+    description: brandDefinition,
     inLanguage: 'en',
+    dateModified: homeDate,
     publisher: organizationRef(base),
     about: {
       '@type': 'Thing',
       name: 'Creator AI workflows, prompts and developer techniques',
     },
   }
-  return metadata(base, indexable, '', title, description, {
+  return metadata(base, indexable, '', title, summary, {
     ogKey: 'home',
     schema: siteSchema,
   })
@@ -279,16 +346,18 @@ export function discovery(data, base, emit, contact) {
   const defaultDate = isoDate(data.meta.builtAt, '2026-12-27')
   const people = new Map(data.engineers.map((p) => [p.account, p]))
   const entries = new Map(data.prompts.filter((p) => p.status === 'current').map((p) => [p.id, p]))
+  const activeCreatorCount = data.engineers.filter((e) => e.promptIds.some((id) => entries.has(id))).length
   const playbooksById = new Map(data.playbooks.map((b) => [b.id, b]))
-  const latestCatalogDate = [
+  const latestPromptDate = maxDate(
     ...Array.from(entries.values(), (p) => isoDate(p.provenance?.date, '')),
     ...data.engineers.map((e) => isoDate(e.latestDate, '')),
-    ...GUIDES.map((g) => g.published),
     defaultDate,
-  ]
-    .filter(Boolean)
-    .sort()
-    .at(-1)
+  )
+  const latestCatalogDate = maxDate(
+    latestPromptDate,
+    ...GUIDES.map((g) => isoDate(g.updated || g.published, '')),
+  )
+  const homeDate = maxDate(latestCatalogDate, TEMPLATE_DATES.home)
 
   // Map promptId -> playbook appearances, and creatorAccount -> playbook appearances
   const promptPlaybooks = new Map()
@@ -306,7 +375,7 @@ export function discovery(data, base, emit, contact) {
     }
   }
 
-  const sitemapEntries = [{ path: '', lastmod: latestCatalogDate }]
+  const sitemapEntries = [{ path: '', lastmod: homeDate }]
 
   function portrait({ avatar: src, tier }, root, size, backup = src?.replace('assets/avatars/', 'assets/backup/avatars/')) {
     if (!src) return ''
@@ -340,7 +409,7 @@ document.addEventListener('error', function(event) {
       )
       .join('')}Dadhichi</a>
 ${navigation(root, activeSection)}</header><main>${body}</main>
-<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait({ avatar: curator.x.src }, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Give a star here</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
+<footer><a href="${escape(publicRepo)}" rel="noopener noreferrer">${escape(OPEN_SOURCE.label)}</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
   }
 
   function publish(path, heading, summary, body, root, options = {}) {
@@ -357,6 +426,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
           ogAlt: options.ogAlt,
           ogType: options.ogType,
           schema: options.schema,
+          extraSchemas: options.extraSchemas,
         }),
         body,
         root,
@@ -446,7 +516,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         ...(licenceUrl ? { license: licenceUrl } : {}),
         author: {
           '@type': person.tier === 'lab' ? 'Organization' : 'Person',
-          '@id': creatorUrl + '#creator',
+          ...(p.author === person.name ? { '@id': creatorUrl + '#creator' } : {}),
           name: p.author,
           url: creatorUrl,
         },
@@ -620,7 +690,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     <ul class="list">${playbookRows.join('')}</ul>`,
     '../',
     {
-      lastmod: latestCatalogDate,
+      lastmod: latestPromptDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -629,6 +699,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         url: playbooksIndexUrl,
         description: playbooksDesc,
         inLanguage: 'en',
+        dateModified: latestPromptDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         breadcrumb: breadcrumbSchema(base, [
@@ -652,7 +723,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
   // 3. Prompt Index (/prompts/)
   const promptsIndexUrl = base + 'prompts/'
   const promptsIndexDesc = summarize(
-    `Browse all ${entries.size} curated, source-attributed AI prompts and agent workflows from ${data.engineers.length} creators on Dadhichi.`,
+    `Browse all ${entries.size} curated, source-attributed AI prompts and agent workflows from ${activeCreatorCount} creators on Dadhichi.`,
   )
   publish(
     'prompts/',
@@ -671,7 +742,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     ).join('')}</ul>`,
     '../',
     {
-      lastmod: latestCatalogDate,
+      lastmod: latestPromptDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -680,6 +751,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         url: promptsIndexUrl,
         description: promptsIndexDesc,
         inLanguage: 'en',
+        dateModified: latestPromptDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         breadcrumb: breadcrumbSchema(base, [
@@ -703,7 +775,8 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
   // 4. Creator Profile Pages (/creators/<account>/) and Creator Directory (/creators/)
   const individualRows = []
   const teamRows = []
-  const creatorDirectoryItems = []
+  const individualCreators = []
+  const teamCreators = []
 
   for (const person of data.engineers) {
     const id = person.account
@@ -714,15 +787,20 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     const isLab = person.tier === 'lab'
     const col = collectionForRegime(person.regime)
     const verifiedDate = isoDate(person.latestDate, defaultDate)
+    const profileDate = maxDate(verifiedDate, TEMPLATE_DATES.creatorProfile)
     const creatorUrl = base + 'creators/' + encodeURIComponent(id) + '/'
     const externalUrls = sameAsLinks(person)
     const bio = person.bio || person.role
     const name = escape(person.name)
 
     const rowHtml = `<li><a class="row" href="./${encodeURIComponent(id)}/">${portrait(person, '../', 38)}<span>${name} <small>${escape(person.handle)} · ${escape(person.role)} · ${prompts.length} ${prompts.length === 1 ? 'workflow' : 'workflows'}</small></span></a></li>`
-    if (isLab) teamRows.push(rowHtml)
-    else individualRows.push(rowHtml)
-    creatorDirectoryItems.push(person)
+    if (isLab) {
+      teamRows.push(rowHtml)
+      teamCreators.push(person)
+    } else {
+      individualRows.push(rowHtml)
+      individualCreators.push(person)
+    }
 
     const pageTitle = fitTitle(`${person.name} — AI Prompts, Workflows & Techniques`, ' | Dadhichi')
     const desc = summarize(`${person.name} (${person.handle}) — ${bio} Explore ${prompts.length} attributed AI ${prompts.length === 1 ? 'workflow' : 'workflows'} on Dadhichi.`)
@@ -733,6 +811,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     ]
 
     const pbAppearances = creatorPlaybooks.get(id) || []
+    const creatorGuides = GUIDES.filter((g) => g.featuredCreators.includes(id))
     const peerCreators = (collectionCreators.get(col.slug) || [])
       .filter((other) => other.account !== id && other.promptIds.some((pid) => entries.has(pid)))
       .slice(0, 6)
@@ -756,6 +835,16 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         .map(
           ({ book, item }) =>
             `<li><a class="row" href="../../playbooks/${encodeURIComponent(book.id)}/"><span>${escape(book.problem)}<small>${escape(item.angle)}</small></span></a><p>${escape(item.takeaway)}</p></li>`,
+        )
+        .join('')}</ul>`
+      : ''
+
+    const guidesSection = creatorGuides.length
+      ? `<h2>Guides featuring ${name}</h2>
+      <ul class="list">${creatorGuides
+        .map(
+          (g) =>
+            `<li><a class="row" href="../../guides/${encodeURIComponent(g.slug)}/">${escape(g.title)}</a><p>${escape(g.description)}</p></li>`,
         )
         .join('')}</ul>`
       : ''
@@ -791,7 +880,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       url: creatorUrl,
       description: desc,
       inLanguage: 'en',
-      dateModified: verifiedDate,
+      dateModified: profileDate,
       isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
       publisher: organizationRef(base),
       breadcrumb: breadcrumbSchema(base, crumbs),
@@ -830,10 +919,11 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         .join('')}</ul>
       <p class="use"><a href="../../#/library?creator=${encodeURIComponent(id)}">Open ${name} in Creator Studio →</a></p>
       ${playbookSection}
+      ${guidesSection}
       ${relatedCreatorsSection}`,
       '../../',
       {
-        lastmod: verifiedDate,
+        lastmod: profileDate,
         ogKey: `creator-${id}`,
         ogAlt: `${person.name} (${person.handle}) — AI prompts and workflows on Dadhichi`,
         ogType: 'profile',
@@ -842,7 +932,9 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     )
   }
 
+  const creatorDirectoryItems = [...individualCreators, ...teamCreators]
   const creatorsIndexUrl = base + 'creators/'
+  const creatorsIndexDate = maxDate(latestPromptDate, TEMPLATE_DATES.creatorsIndex)
   const creatorsIntro = `Browse documented AI prompts, workflows and techniques from ${individualRows.length} individual developers, designers, researchers and founders, plus ${teamRows.length} engineering teams.`
   publish(
     'creators/',
@@ -861,7 +953,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     <ul class="list">${teamRows.join('')}</ul>`,
     '../',
     {
-      lastmod: latestCatalogDate,
+      lastmod: creatorsIndexDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -870,6 +962,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         url: creatorsIndexUrl,
         description: summarize(creatorsIntro),
         inLanguage: 'en',
+        dateModified: creatorsIndexDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         breadcrumb: breadcrumbSchema(base, [
@@ -1019,9 +1112,66 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
   )
 
   // 6. Original Source-Backed Editorial Guides (/guides/ and /guides/<slug>/)
+  validateGuideQuotes(GUIDES, entries)
+  const guidesBySlug = new Map(GUIDES.map((g) => [g.slug, g]))
+  const renderGuideBody = (body, guideSlug, citedSources) => {
+    const paragraphs = Array.isArray(body) ? body : [body]
+    return paragraphs
+      .map((para) => {
+        if (typeof para === 'string') return `<p>${escape(para)}</p>`
+        if (!Array.isArray(para)) throw Error(`Guide ${guideSlug} has invalid paragraph`)
+        return `<p>${para
+          .map((seg) => {
+            if (typeof seg === 'string') return escape(seg)
+            if (seg.guideSlug) {
+              if (!guidesBySlug.has(seg.guideSlug)) throw Error(`Guide ${guideSlug} links missing guide ${seg.guideSlug}`)
+              return `<a href="../${encodeURIComponent(seg.guideSlug)}/">${escape(seg.label)}</a>`
+            }
+            if (seg.promptId) {
+              const p = entries.get(seg.promptId)
+              if (!p) throw Error(`Guide ${guideSlug} links missing prompt ${seg.promptId}`)
+              citedSources.add(p.source)
+              return `<a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(seg.label)}</a>`
+            }
+            throw Error(`Guide ${guideSlug} has unknown inline segment`)
+          })
+          .join('')}</p>`
+      })
+      .join('')
+  }
+
+  const renderCitedPrompt = (p) => {
+    const social = isTheoPost(p)
+    const { licence, label } = p.provenance
+    const local = /^(licenses|data\/notices)\/[\w.-]+\.txt$/.test(licence.url)
+    const licenceHtml =
+      social || !licence.name
+        ? 'No license specified'
+        : `<a href="${local ? '../../' : ''}${escape(licence.url)}"${local ? '' : ' rel="noopener noreferrer"'}>${escape(licence.name)}</a>`
+    return `<li><a class="row" href="../../prompts/${encodeURIComponent(p.id)}/"><span>${escape(p.title)}<small>By ${escape(p.author)} · ${escape(label)}</small></span></a><p>${escape(summarize(opening(p.prompt) || p.provenance.reason, 140))}</p><p class="cite-meta"><a href="${escape(p.source)}" rel="noopener noreferrer">Original source</a> · ${licenceHtml}</p></li>`
+  }
+
+  const renderGuideQuotes = (quotes, citedSources) =>
+    (quotes || [])
+      .map((q) => {
+        const p = entries.get(q.promptId)
+        citedSources.add(p.source)
+        return `<figure class="guide-quote"><blockquote>“${escape(q.text)}”</blockquote><figcaption>— <a href="../../prompts/${encodeURIComponent(p.id)}/">${escape(p.title)}</a> by ${escape(p.author)} (<a href="${escape(p.source)}" rel="noopener noreferrer">Original source</a>)</figcaption></figure>`
+      })
+      .join('')
+
+  const renderGuideTable = (table) =>
+    table
+      ? `<div class="table-wrap" tabindex="0"><table><caption>${escape(table.caption)}</caption><thead><tr>${table.head
+          .map((h) => `<th scope="col">${escape(h)}</th>`)
+          .join('')}</tr></thead><tbody>${table.rows
+          .map((row) => `<tr>${row.map((cell) => `<td>${escape(cell)}</td>`).join('')}</tr>`)
+          .join('')}</tbody></table></div>`
+      : ''
+
   const guideRows = []
   for (const guide of GUIDES) {
-    // Strictly validate every referenced creator, prompt, and playbook exists in library.json
+    // Strictly validate every referenced creator, prompt, playbook, and related guide exists
     const guideCreators = guide.featuredCreators.map((acc) => {
       const person = people.get(acc)
       if (!person) throw Error(`Guide ${guide.slug} references missing creator ${acc}`)
@@ -1032,30 +1182,52 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       if (!book) throw Error(`Guide ${guide.slug} references missing playbook ${pid}`)
       return book
     })
+    const guideRelated = (guide.relatedGuides || []).map((slug) => {
+      const target = guidesBySlug.get(slug)
+      if (!target) throw Error(`Guide ${guide.slug} references missing related guide ${slug}`)
+      return target
+    })
     const citedSources = new Set()
     const sectionHtml = guide.sections
       .map((sec) => {
-        const secPrompts = sec.promptIds.map((pid) => {
+        const secPrompts = (sec.promptIds || []).map((pid) => {
           const p = entries.get(pid)
           if (!p) throw Error(`Guide ${guide.slug} references missing prompt ${pid}`)
           citedSources.add(p.source)
           return p
         })
+        const promptListHtml = secPrompts.length
+          ? `<ul class="list">${secPrompts.map(renderCitedPrompt).join('')}</ul>`
+          : ''
         return `<section>
           <h2>${escape(sec.heading)}</h2>
-          <p>${escape(sec.body)}</p>
-          <ul class="list">${secPrompts
-            .map(
-              (p) =>
-                `<li><a class="row" href="../../prompts/${encodeURIComponent(p.id)}/"><span>${escape(p.title)}<small>By ${escape(p.author)} · ${escape(p.provenance.label)}</small></span></a><p>${escape(summarize(opening(p.prompt) || p.provenance.reason, 140))}</p></li>`,
-            )
-            .join('')}</ul>
+          ${renderGuideBody(sec.body, guide.slug, citedSources)}
+          ${renderGuideQuotes(sec.quotes, citedSources)}
+          ${promptListHtml}
         </section>`
       })
       .join('')
 
+    const topQuotesHtml = renderGuideQuotes(guide.quotes, citedSources)
+    const tableHtml = renderGuideTable(guide.table)
+    const closingHtml = guide.closing
+      ? `<section><h2>${escape(guide.closing.heading)}</h2>${renderGuideBody(guide.closing.body, guide.slug, citedSources)}</section>`
+      : ''
+    const relatedGuidesHtml = guideRelated.length
+      ? `<h2>Related guides</h2><ul class="list">${guideRelated
+          .map(
+            (g) =>
+              `<li><a class="row" href="../${encodeURIComponent(g.slug)}/">${escape(g.title)}</a><p>${escape(g.description)}</p></li>`,
+          )
+          .join('')}</ul>`
+      : ''
+
+    const guideContentDate = isoDate(guide.updated || guide.published, defaultDate)
+    const guideDate = maxDate(guideContentDate, TEMPLATE_DATES.guide)
+    const updatedDisplay = guide.updated || guide.published
+
     guideRows.push(
-      `<li><a class="row" href="./${guide.slug}/"><span>${escape(guide.title)}<small>Updated ${escape(showDate(guide.published))} · ${guideCreators.length} creators compared</small></span></a><p>${escape(guide.description)}</p></li>`,
+      `<li><a class="row" href="./${guide.slug}/"><span>${escape(guide.title)}<small>Updated ${escape(showDate(updatedDisplay))} · ${guideCreators.length === 1 ? '1 creator' : `${guideCreators.length} creators compared`}</small></span></a><p>${escape(guide.description)}</p></li>`,
     )
 
     const guideUrl = base + 'guides/' + guide.slug + '/'
@@ -1077,7 +1249,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       description: guideDesc,
       inLanguage: 'en',
       datePublished: guide.published,
-      dateModified: guide.published,
+      dateModified: guideDate,
       author: organizationRef(base),
       publisher: organizationRef(base),
       isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
@@ -1091,6 +1263,10 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       citation: [...citedSources],
     }
 
+    const updatedClause =
+      guide.updated && guide.updated !== guide.published ? ` · Updated ${escape(showDate(guide.updated))}` : ''
+    const creatorCountText = guideCreators.length === 1 ? '1 creator’s' : `${guideCreators.length} creators’`
+
     publish(
       'guides/' + guide.slug + '/',
       guideTitle,
@@ -1098,9 +1274,12 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       `${breadcrumbHtml('../../', crumbs)}
       <p class="eyebrow">Dadhichi editorial guide · Source-backed synthesis</p>
       <h1>${escape(guide.title)}</h1>
-      <p class="meta">Published ${escape(showDate(guide.published))} by Dadhichi (curated by @0xReso) · Synthesizes documented public workflows from ${guideCreators.length} creators without fabricating metrics or endorsements.</p>
+      <p class="meta">Published ${escape(showDate(guide.published))}${updatedClause} by Dadhichi. Based on ${creatorCountText} public files and posts. Inclusion does not imply endorsement.</p>
       <p class="lede">${escape(guide.intro)}</p>
+      ${topQuotesHtml}
       ${sectionHtml}
+      ${tableHtml}
+      ${closingHtml}
       <h2>Creators featured in this guide</h2>
       <ul class="list">${guideCreators
         .map(
@@ -1111,13 +1290,18 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       <h2>Related playbooks</h2>
       <ul class="list">${guidePlaybooks
         .map((b) => `<li><a class="row" href="../../playbooks/${encodeURIComponent(b.id)}/">${escape(b.problem)}</a></li>`)
-        .join('')}</ul>`,
+        .join('')}</ul>
+      ${relatedGuidesHtml}`,
       '../../',
-      { lastmod: guide.published, ogType: 'article', schema },
+      { lastmod: guideDate, ogKey: guide.ogKey, ogType: 'article', schema },
     )
   }
 
   const guidesIndexUrl = base + 'guides/'
+  const guidesIndexDate = maxDate(
+    ...GUIDES.map((g) => isoDate(g.updated || g.published, '')),
+    TEMPLATE_DATES.guidesIndex,
+  )
   const guidesDesc = summarize(
     'Original cross-creator guides comparing how experienced developers, designers and founders debug, verify code, prevent AI slop, and manage context with AI.',
   )
@@ -1134,7 +1318,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     <ul class="list">${guideRows.join('')}</ul>`,
     '../',
     {
-      lastmod: latestCatalogDate,
+      lastmod: guidesIndexDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -1143,6 +1327,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         url: guidesIndexUrl,
         description: guidesDesc,
         inLanguage: 'en',
+        dateModified: guidesIndexDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         breadcrumb: breadcrumbSchema(base, [
@@ -1165,12 +1350,30 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
 
   // 7. About, Methodology & Attribution (/about/)
   const aboutUrl = base + 'about/'
-  const aboutDesc = summarize(
-    'How Dadhichi curates, attributes and verifies AI prompts and workflows from developers, designers, researchers and founders. Open-source MIT app curated by @0xReso.',
-  )
+  const aboutTitle = 'About Dadhichi: How the AI Prompt Library Works'
+  const aboutDesc =
+    'A free AI prompt library organized by creator, with an open-source app. How Dadhichi selects, attributes, licenses and removes entries.'
+  const aboutDate = maxDate(latestCatalogDate, TEMPLATE_DATES.about)
+  const softwareSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'Dadhichi',
+    codeRepository: publicRepo,
+    license: publicRepo + '/blob/main/LICENSE',
+    programmingLanguage: 'TypeScript',
+  }
+  const openSourceRowsHtml = OPEN_SOURCE.rows
+    .map(([term, text]) => {
+      const valueHtml =
+        term === 'App code'
+          ? `<a href="${escape(publicRepo + '/blob/main/LICENSE')}" rel="noopener noreferrer">MIT license</a>${escape(text.slice('MIT license'.length))}`
+          : escape(text)
+      return `<div><dt>${escape(term)}</dt><dd>${valueHtml}</dd></div>`
+    })
+    .join('')
   publish(
     'about/',
-    'About Dadhichi — Curation Methodology & Attribution | Dadhichi',
+    aboutTitle,
     aboutDesc,
     `${breadcrumbHtml('../', [
       ['Home', ''],
@@ -1178,21 +1381,22 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     ])}
     <p class="eyebrow">About &amp; editorial standards</p>
     <h1>About Dadhichi</h1>
-    <p class="lede">Dadhichi (dadhichi.works) is a creator-first AI workflow discovery platform. Its purpose is simple: learn how exceptional developers, designers, researchers and founders work with AI—curated, attributed, and collected in one place.</p>
-    <h2>Why the name Dadhichi</h2>
-    <p>Our name comes from the sage Dadhichi, who gave his bones to forge the Vajra. To us, the marrow of a craft is knowing what to try first, what to verify, and when to change course. Dadhichi is an independent open-source software and workflow library curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">@0xReso</a>.</p>
-    <h2>Curation methodology</h2>
+    <p class="lede">${escape(brandDefinition)} It covers ${entries.size} AI prompts and workflows from ${creatorDirectoryItems.length} creators and teams, including <a href="../creators/garrytan/">Garry Tan</a>, <a href="../creators/addyosmani/">Addy Osmani</a>, <a href="../creators/pbakaus/">Paul Bakaus</a> and <a href="../creators/danielmiessler/">Daniel Miessler</a>.</p>
+    <h2>How entries are chosen and labelled</h2>
     <div class="panel">
       <p><strong>Creator-first organization:</strong> Every workflow belongs to a named individual practitioner or engineering team with publicly documented AI practices. We do not aggregate anonymous prompt dumps or generic AI tool lists.</p>
       <p><strong>Clear separation of material:</strong> Each workflow explicitly states whether it is verbatim creator-authored text, a verified excerpt, a composite from source files, or a linked public post—and labels all Dadhichi editorial notes, playbook summaries, and caution notices separately.</p>
       <p><strong>Attribution and licensing:</strong> Every catalog entry links directly to its original public source and states its applicable license (such as MIT or Apache 2.0) or notes when a public post specifies no license. Inclusion never implies endorsement or partnership by the creator.</p>
     </div>
-    <h2>Open source, corrections &amp; removals</h2>
-    <p>The Dadhichi web application is open source under the MIT license at <a href="${escape(publicRepo)}" rel="noopener noreferrer">github.com/0xReso/dadhichi-web</a>. Catalog entries retain each creator’s original terms.</p>
-    <p>Creators or readers can suggest new documented workflows, request attribution fixes, or ask for content removal at any time via <a href="${escape(report || publicRepo + '/issues/new')}" rel="noopener noreferrer">GitHub Issues</a>.</p>
+    <h2>${escape(OPEN_SOURCE.heading)}</h2>
+    <dl class="open-source">${openSourceRowsHtml}</dl>
+    <p>The <a href="${escape(publicRepo + '/blob/main/LICENSE')}" rel="noopener noreferrer">MIT license</a> covers the Dadhichi web application code at <a href="${escape(publicRepo)}" rel="noopener noreferrer">github.com/0xReso/dadhichi-web</a>, not the creators’ prompts. Each prompt keeps its creator’s own terms, noted on every entry.</p>
+    <p>Creators or readers can suggest documented workflows, request attribution fixes, or ask for removal at any time via <a href="${escape(report || publicRepo + '/issues/new')}" rel="noopener noreferrer">GitHub Issues</a>.</p>
+    <h2>Why the name Dadhichi</h2>
+    <p>Our name comes from the sage Dadhichi, who gave his bones to forge the Vajra. To us, the marrow of a craft is knowing what to try first, what to verify, and when to change course.</p>
     <h2>Explore the library</h2>
     <ul class="list">
-      <li><a class="row" href="../creators/">Browse all ${data.engineers.length} creators</a></li>
+      <li><a class="row" href="../creators/">Browse all ${creatorDirectoryItems.length} creators</a></li>
       <li><a class="row" href="../collections/">Explore ${COLLECTIONS.length} discipline collections</a></li>
       <li><a class="row" href="../playbooks/">Compare ${data.playbooks.length} cross-creator playbooks</a></li>
       <li><a class="row" href="../guides/">Read ${GUIDES.length} editorial guides</a></li>
@@ -1200,16 +1404,16 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     </ul>`,
     '../',
     {
-      lastmod: latestCatalogDate,
+      lastmod: aboutDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
         '@id': aboutUrl + '#webpage',
-        name: 'About Dadhichi — Curation Methodology & Attribution | Dadhichi',
+        name: aboutTitle,
         url: aboutUrl,
         description: aboutDesc,
         inLanguage: 'en',
-        dateModified: latestCatalogDate,
+        dateModified: aboutDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         mainEntity: organizationRef(base),
@@ -1218,6 +1422,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
           ['About', 'about/'],
         ]),
       },
+      extraSchemas: [softwareSchema],
     },
   )
 
@@ -1306,10 +1511,11 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
   )
 
   // 11. Machine-readable discovery artifacts: /llms.txt, /feed.xml (Atom), /discovery-index.json
+  const currentPromptCount = (c) => c.promptIds.filter((id) => entries.has(id)).length
   const topCreators = creatorDirectoryItems
     .filter((c) => c.tier !== 'lab')
     .slice()
-    .sort((a, b) => b.promptIds.length - a.promptIds.length)
+    .sort((a, b) => currentPromptCount(b) - currentPromptCount(a))
     .slice(0, 20)
 
   emit(
@@ -1317,10 +1523,11 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     [
       '# Dadhichi',
       '',
-      '> Learn how exceptional creators work with AI. Curated, attributed prompts, workflows and techniques from developers, designers, researchers and founders—linked to original public sources.',
+      `> ${brandDefinition}`,
       '',
       `Canonical site: ${base}`,
       `Open-source app: ${publicRepo}`,
+      `Licensing: Application code is MIT-licensed (${publicRepo}/blob/main/LICENSE); prompts keep their creators’ own terms, noted on every entry.`,
       `Catalog snapshot: ${creatorDirectoryItems.length} creators (${individualRows.length} individuals, ${teamRows.length} engineering teams), ${entries.size} source-linked workflows, ${data.playbooks.length} cross-creator playbooks, ${GUIDES.length} editorial guides.`,
       '',
       '## Primary Sections',
@@ -1334,12 +1541,16 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       `- [Atom Feed](${base}feed.xml): Updates feed for curated workflows and guides.`,
       '',
       '## Featured Individual Creators',
-      ...topCreators.map(
-        (c) => `- [${c.name} (${c.handle})](${base}creators/${encodeURIComponent(c.account)}/): ${c.role}. ${c.promptIds.filter((id) => entries.has(id)).length} workflows.`,
-      ),
+      ...topCreators.map((c) => {
+        const n = currentPromptCount(c)
+        return `- [${c.name} (${c.handle})](${base}creators/${encodeURIComponent(c.account)}/): ${c.role}. ${n} ${n === 1 ? 'workflow' : 'workflows'}.`
+      }),
       '',
       '## Discipline Collections',
       ...COLLECTIONS.map((c) => `- [${c.title}](${base}collections/${c.slug}/): ${c.description}`),
+      '',
+      '## Cross-Creator Playbooks',
+      ...data.playbooks.map((b) => `- [${b.problem}](${base}playbooks/${encodeURIComponent(b.id)}/): ${b.symptom}`),
       '',
       '## Editorial Guides',
       ...GUIDES.map((g) => `- [${g.title}](${base}guides/${g.slug}/): ${g.description}`),
@@ -1352,8 +1563,8 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       id: `${base}guides/${g.slug}/`,
       url: `${base}guides/${g.slug}/`,
       title: g.title,
-      author: 'Dadhichi (@0xReso)',
-      updated: `${g.published}T00:00:00Z`,
+      author: 'Dadhichi',
+      updated: `${isoDate(g.updated || g.published, defaultDate)}T00:00:00Z`,
       summary: g.description,
     })),
     ...Array.from(entries.values())
@@ -1375,8 +1586,8 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<feed xmlns="http://www.w3.org/2005/Atom">',
-      '  <title>Dadhichi — AI Prompts &amp; Workflows from Top Creators</title>',
-      '  <subtitle>Learn how exceptional creators work with AI. Curated, attributed prompts and workflows linked to original sources.</subtitle>',
+      `  <title>${escape(title)}</title>`,
+      `  <subtitle>${escape(brandDefinition)}</subtitle>`,
       `  <id>${escape(base)}</id>`,
       `  <link href="${escape(base)}feed.xml" rel="self" type="application/atom+xml"/>`,
       `  <link href="${escape(base)}" rel="alternate" type="text/html"/>`,
@@ -1395,9 +1606,9 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       {
         name: 'Dadhichi',
         url: base,
-        description,
+        description: brandDefinition,
         updatedAt: latestCatalogDate,
-        curator: { handle: '@0xReso', github: curator.github.source, repo: publicRepo },
+        repository: publicRepo,
         counts: {
           creators: creatorDirectoryItems.length,
           individualCreators: individualRows.length,
@@ -1436,6 +1647,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
           slug: g.slug,
           title: g.title,
           published: g.published,
+          ...(g.updated ? { updated: g.updated } : {}),
           url: `${base}guides/${g.slug}/`,
         })),
         workflows: Array.from(entries.values(), (p) => ({
