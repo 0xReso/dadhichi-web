@@ -5,8 +5,30 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/avatars/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/assets/backup/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/assets/owners/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/assets/brands/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
 /brand/*
   Cache-Control: public, max-age=604800
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

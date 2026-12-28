@@ -85,10 +85,6 @@ function Portrait({ src, org, size, fallback, ambient }: {
     />
   )
 }
-export function CuratorAvatar({ size = 32 }: { size?: number }) {
-  const { x, github } = visuals.curator
-  return <Portrait src={x.src} fallback={github.src} org={false} size={size} />
-}
 export function Avatar({ person, size = 32, ambient }: { person?: Creator; size?: number; ambient?: boolean }) {
   return (
     <Portrait src={person?.avatar} ambient={ambient} org={person?.tier === 'lab'} size={size} />

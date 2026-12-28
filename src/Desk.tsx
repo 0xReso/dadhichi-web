@@ -2,8 +2,12 @@ import { ArrowUpRight, GitPullRequest, Keyboard } from 'lucide-react'
 import { problemContact, publicRepo } from './provenance'
 import { meta } from './data'
 import { useDesk } from './state'
-import { Landing, LibraryCredit } from './Landing'
+import { OPEN_SOURCE } from './open-source'
+import { BrandMark } from './ui'
+import { Landing } from './Landing'
 import { Spotlight } from './Spotlight'
+
+const contactHref = problemContact.startsWith('https://') ? problemContact : 'mailto:' + problemContact
 
 export function Desk() {
   const { show } = useDesk()
@@ -21,22 +25,37 @@ export function Desk() {
           </p>
         </section>
         <section className="origin contribute" aria-labelledby="contribute-heading">
-          <h2 id="contribute-heading">Open source</h2>
+          <h2 id="contribute-heading">{OPEN_SOURCE.heading}</h2>
           <div>
-            <p>
-              You can run Dadhichi locally or build on the app under the{' '}
-              <a href={publicRepo + '/blob/main/LICENSE'}>MIT license</a>.
-              Each creator’s work keeps its own terms.
-            </p>
+            <dl>
+              {OPEN_SOURCE.rows.map(([label, text]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {label === 'App code' ? (
+                      <>
+                        <a href={publicRepo + '/blob/main/LICENSE'}>MIT license</a>
+                        {text.slice('MIT license'.length)}
+                      </>
+                    ) : text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
             <a className="contribute-link" href={publicRepo + '/blob/main/CONTRIBUTING.md'}>
               <GitPullRequest aria-hidden="true" /> How to contribute <ArrowUpRight aria-hidden="true" />
             </a>
+            {problemContact && (
+              <a className="contribute-link" href={contactHref}>Report a problem or request removal</a>
+            )}
           </div>
         </section>
         <footer>
-          <LibraryCredit />
+          <a className="footer-source" href={publicRepo}>
+            <BrandMark brand="github" size={18} /> {OPEN_SOURCE.label} <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
           {problemContact && (
-            <a data-enquiries="" href={problemContact.startsWith('https://') ? problemContact : 'mailto:' + problemContact}>
+            <a data-enquiries="" href={contactHref}>
               {problemContact.startsWith('https://') ? 'Contact us' : problemContact}
             </a>
           )}

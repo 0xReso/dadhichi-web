@@ -1,10 +1,12 @@
+import { AppLink } from './AppLink'
 import { copyText, publicRepo } from './provenance'
 import { memo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { current, engineers, itemUrl, meta, pad, resolve } from './data'
+import { current, engineers, itemUrl, pad, resolve } from './data'
 import { HOME_COPY } from './home-copy'
-import { Avatar, BrandMark, CuratorAvatar } from './ui'
+import { OPEN_SOURCE } from './open-source'
+import { Avatar, BrandMark } from './ui'
 import { Launch } from './Launch'
 
 const picks = HOME_COPY.picks.flatMap(({ id, reason }) => resolve([id]).map((p) => ({ p, reason })))
@@ -30,28 +32,6 @@ export const Engraving = memo(function Engraving({ index }: { index: number }) {
   )
 })
 
-export function LibraryCredit({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="library-credit">
-      <a href={meta.curator.githubUrl}>
-        <CuratorAvatar size={26} />
-        <span>
-          Curated by <strong>{meta.curator.handle}</strong>
-        </span>
-      </a>
-      {!compact && (
-        <a href={publicRepo} aria-label="Give a star here on GitHub">
-          <BrandMark brand="github" size={18} />
-          <span>
-            Give a star here<span className="repo-host"> on GitHub</span>
-          </span>
-          <ArrowUpRight aria-hidden="true" />
-        </a>
-      )}
-    </div>
-  )
-}
-
 export function Landing() {
   const start = useRef<{ x: number; y: number } | null>(null)
   const [index, select] = useState(0)
@@ -62,8 +42,8 @@ export function Landing() {
   return (
     <section className="landing" aria-label="Featured creators">
       <div className="intro">
-        <a className="chapter source-link" href={publicRepo} aria-label="Give a star here on GitHub">
-          <BrandMark brand="github" size={16} /> Give a star here <ArrowUpRight size={14} aria-hidden="true" />
+        <a className="chapter source-link" href={publicRepo} aria-label={OPEN_SOURCE.label}>
+          <BrandMark brand="github" size={16} /> {OPEN_SOURCE.label} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <h1>
           {HOME_COPY.heading.plain}
@@ -71,12 +51,11 @@ export function Landing() {
         </h1>
         <p>{HOME_COPY.intro}</p>
         <div className="intro-links">
-          <a href={HOME_COPY.appHref}>
+          <AppLink to={HOME_COPY.appHref}>
             {HOME_COPY.buttonLabel} <ArrowRight />
-          </a>
+          </AppLink>
         </div>
         <p className="intro-meta">{HOME_COPY.smallLine(current.length, engineers.length)}</p>
-        <LibraryCredit compact />
       </div>
       <div className="showcase">
         <article
@@ -167,13 +146,13 @@ export function Landing() {
             initial={{ opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <a className="pick-author" href={'#/library?creator=' + p.creator!.account}>
+            <AppLink className="pick-author" to={'#/library?creator=' + p.creator!.account}>
               <Avatar person={p.creator} size={28} />
               {p.author}
-            </a>
-            <a className="pick-title" href={itemUrl(p)}>
+            </AppLink>
+            <AppLink className="pick-title" to={itemUrl(p)}>
               {p.title} <ArrowUpRight />
-            </a>
+            </AppLink>
             <p>
               {p.caution ? (
                 <>

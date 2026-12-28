@@ -109,19 +109,6 @@ html:root .landing .intro .intro-meta {
   line-height: 1.5;
   color: var(--muted);
 }
-.intro .library-credit {
-  margin-top: 16px;
-  font-size: 12px;
-  column-gap: 28px;
-}
-.intro .library-credit a + a:before {
-  left: -14px;
-}
-.intro .library-credit strong,
-.intro .library-credit a + a {
-  color: var(--muted);
-  font-weight: 550;
-}
 .pick {
   border-radius: calc(var(--curve) + 6px);
   box-shadow:
@@ -206,7 +193,7 @@ html:root .landing .intro .intro-meta {
   text-align: center;
   padding: 0;
 }
-:root .intro :is(.chapter, .intro-links, .library-credit) {
+:root .intro :is(.chapter, .intro-links) {
   justify-content: center;
 }
 :root .intro h1 {
@@ -223,12 +210,6 @@ html:root .landing .intro .intro-meta {
 :root .showcase {
   width: min(100%, 650px);
   margin-top: 38px;
-}
-:root .intro .library-credit {
-  position: absolute;
-  bottom: 9px;
-  left: 0;
-  right: 0;
 }
 :root .pick-body {
   min-height: 0;
@@ -278,12 +259,6 @@ html:root .landing .intro .intro-meta {
   .intro-links {
     gap: 9px;
   }
-  .intro .library-credit {
-    column-gap: 21px;
-  }
-  .intro .library-credit a + a:before {
-    left: -11px;
-  }
 }
 @media (max-width: 800px) {
   .desk {
@@ -309,9 +284,6 @@ html:root .landing .intro .intro-meta {
   .intro-links a:first-child {
     min-height: 45px;
   }
-  .intro .library-credit {
-    margin-top: 9px;
-  }
   .pick .launch {
     padding-block: 13px 17px;
   }
@@ -332,19 +304,13 @@ html:root .landing .intro .intro-meta {
   }
 }
 @media (max-width: 380px) {
+  html:root .landing .intro .intro-meta {
+    max-width: 65vw;
+  }
   .intro-links a,
   .intro-links a:first-child {
     font-size: 12px;
     padding: 0 10px;
-  }
-  .intro .library-credit {
-    font-size: 11px;
-  }
-  .intro .library-credit a {
-    font-size: 11px;
-  }
-  .intro .library-credit .repo-host {
-    display: none;
   }
 }
 @media (min-width: 801px) {
@@ -353,12 +319,6 @@ html:root .landing .intro .intro-meta {
   }
 }
 @media (max-width: 345px) {
-  .intro .library-credit {
-    column-gap: 12px;
-  }
-  .intro .library-credit a + a:before {
-    display: none;
-  }
   .intro-links {
     gap: 6px;
   }
@@ -719,7 +679,7 @@ html:root .intro a.source-link {
   min-height: 44px;
   position: relative;
 }
-html:root .source-link::after {
+html:root .intro .source-link::after {
   content: '';
   position: absolute;
   inset: -5px 0;
@@ -744,15 +704,8 @@ html:root .landing .intro-links a:first-child {
 html:root .landing .intro-links a:first-child:hover {
   color: var(--bg);
 }
-html:root .landing .intro .library-credit {
-  bottom: 14px;
-  font-size: 13px;
-}
-html:root .landing .intro .library-credit a:hover strong {
-  color: var(--accent);
-}
 html:root .landing {
-  padding-bottom: 80px;
+  padding-bottom: 36px;
 }
 html:root .landing .pick-body {
   touch-action: pan-y pinch-zoom;

@@ -1,10 +1,11 @@
+import { OPEN_SOURCE } from '../src/open-source.ts'
 import { HOME_COPY } from '../src/home-copy.ts'
 import { revisions, routeCases } from './route-cases.mjs'
 import { isTheoPost } from './theo.mjs'
 // Check the crawlable pages of the filtered artifact as a static host serves them.
 // node scripts/pages-check.mjs [dist]. Set SCREENSHOT_DIR to keep pictures, REPORT to save the counts.
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -81,6 +82,8 @@ try {
       links: Array.from(main.querySelectorAll('a'), a => a.getAttribute('href')),
     }]
   }), files))
+  const homeTitle = await parser.evaluate(html => new DOMParser().parseFromString(html, 'text/html').title,
+    readFileSync(resolve(dist, 'index.html'), 'utf8'))
   await parser.close()
   note('Jane Street preserves both skill map blocks', 'janestreet-socratic-tutor',
     parsed.get('prompts/janestreet-socratic-tutor/index.html')?.codeBlocks === 2)
@@ -114,6 +117,99 @@ try {
   assert.deepEqual(await staticHome.locator('.intro-links a').evaluateAll(list => list.map(a => a.getAttribute('href'))),
     [HOME_COPY.staticHref])
   await staticHome.close()
+
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const page = await browser.newPage({ reducedMotion, viewport: { width: 1366, height: 844 } })
+    page.setDefaultTimeout(5000)
+    await page.goto(base)
+    await page.locator('.intro .source-link').waitFor()
+    const links = await page.evaluate(() => ({
+      internal: Array.from(document.links).filter(a => a.origin === location.origin).map(a => a.href),
+      hashes: Array.from(document.querySelectorAll('a[href*="#/"]'), a => a.getAttribute('href')),
+    }))
+    console.log('Homepage', reducedMotion, links.hashes.length, 'hash links of', links.internal.length, 'internal')
+    note('only Brand Kit needs a hash link on Home', reducedMotion,
+      links.hashes.length <= 1 && links.hashes.every(hash => hash === '#/brand'))
+    for (const href of new Set(links.internal)) {
+      const { pathname, search, hash } = new URL(href)
+      if (hash === '#/brand') continue
+      note('clean homepage links resolve in dist', href, !search && !hash && pathname.endsWith('/') &&
+        existsSync(resolve(dist, '.' + decodeURIComponent(pathname), 'index.html')))
+    }
+    await page.close()
+  }
+
+  const nav = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1366, height: 844 } })
+  nav.setDefaultTimeout(5000)
+  await nav.goto(base)
+  await nav.locator('.intro .source-link').waitFor()
+  await nav.evaluate(() => { window.sameDocument = true })
+  const creators = nav.locator('.header nav').getByText('Creators', { exact: true })
+  const spotlight = nav.locator('.spotlight a').first()
+  const account = (await spotlight.getAttribute('href')).split('/').at(-2)
+  const checkView = async (hash, selector) => {
+    await nav.waitForURL(base + hash)
+    await nav.locator(selector).waitFor()
+    assert.ok(await nav.evaluate(() => window.sameDocument), 'reloaded at ' + hash)
+  }
+  for (const [link, hash, selector] of [
+    [creators, '#/library?view=creators', '.studio .creator-banner'],
+    [nav.locator('.intro-links a'), HOME_COPY.appHref, '.studio .collection'],
+    [spotlight, '#/library?creator=' + account, '.studio .creator-banner'],
+    [nav.locator('.pick-title'), '#/library?id=' + HOME_COPY.picks[0].id, '.studio .reader'],
+  ]) {
+    await link.click()
+    await checkView(hash, selector)
+    await nav.goBack()
+    await checkView('', '.intro .source-link')
+    await nav.goForward()
+    await checkView(hash, selector)
+    await nav.goBack()
+    await checkView('', '.intro .source-link')
+    note('plain clicks and history stay in the app', hash, nav.url() === base)
+  }
+  const openPublicPage = async (link, options, path) => {
+    const [tab] = await Promise.all([nav.context().waitForEvent('page', { timeout: 5000 }), link.click(options)])
+    await tab.waitForURL(base + path, { timeout: 5000 })
+    await tab.locator('main h1').first().waitFor({ timeout: 5000 })
+    await tab.close()
+  }
+  for (const options of [{ modifiers: ['ControlOrMeta'] }, { button: 'middle' }, { modifiers: ['Shift'] }]) {
+    await openPublicPage(creators, options, 'creators/')
+    await checkView('', '.intro .source-link')
+    note('modified clicks use the public page', JSON.stringify(options), nav.url() === base)
+  }
+  await creators.press('Enter')
+  await checkView('#/library?view=creators', '.studio .creator-banner')
+  await nav.goto('about:blank')
+  await nav.goto(base + '#/library?creator=theo')
+  assert.equal(await nav.locator('.collection h1').innerText(), people.get('theo').name)
+  await nav.locator('.collection-rows button').first().click()
+  const author = nav.locator('.zen .author')
+  await openPublicPage(author, { modifiers: ['ControlOrMeta'] }, 'creators/theo/')
+  await author.click()
+  await nav.locator('.zen').waitFor({ state: 'detached' })
+  note('Zen author returns to the original creator address', 'theo', nav.url() === base + '#/library?creator=theo')
+  await nav.close()
+
+  for (const kind of ['network', 'http', 'damaged']) {
+    const page = await browser.newPage()
+    page.setDefaultTimeout(5000)
+    await page.route('**/data/library.json', route => {
+      if (kind === 'network') return route.abort()
+      if (kind === 'http') return route.fulfill({ status: 503 })
+      return route.fulfill({ contentType: 'application/json', body: '{"meta":' })
+    }, { times: 1 })
+    await page.goto(base)
+    await page.locator('.boot-status [data-problem="' + kind + '"] [role=alert] h2').waitFor()
+    assert.equal(await page.locator('h1').count(), 1)
+    assert.equal(await page.locator('.boot-intro h1').textContent(), intro[0])
+    await page.locator('.boot-grid a[href^="./creators/"]').first().waitFor()
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await page.locator('.intro .source-link').waitFor()
+    note('failed downloads preserve Home and retry restores the app', kind, !(await page.locator('#boot').count()))
+    await page.close()
+  }
 
   const app = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1366, height: 844 } })
   app.setDefaultTimeout(5000)
@@ -247,7 +343,7 @@ try {
     page.on('pageerror', e => problems.push(e.message))
     page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
     await page.goto(base)
-    await page.locator('.intro .library-credit').waitFor()
+    await page.locator('.intro .source-link').waitFor()
     await page.evaluate(() => document.fonts.ready)
     const screen = async name => {
       const where = `${name}-${width}-${theme}`
@@ -266,30 +362,40 @@ try {
     }
     assert.deepEqual(await readIntro(page.locator('.intro')), intro)
     assert.deepEqual(await page.locator('.intro-links a').evaluateAll(list => list.map(a => a.getAttribute('href'))),
-      [HOME_COPY.appHref])
+      [HOME_COPY.staticHref])
     assert.deepEqual(await page.locator('nav[aria-label="Main"] a').allTextContents(), ['Playbooks', 'Creators', 'Library'])
     await page.locator('.search-trigger').waitFor()
     const footer = await page.locator('footer a').evaluateAll(links => links.map(a => a.href))
     note('Home footer includes public directories', `${width} ${theme}`,
       ['collections/', 'guides/', 'about/'].every(path => footer.includes(base + path)))
     await screen('home')
-    for (const area of ['.intro', 'footer']) {
-      const where = `${area} ${width} ${theme}`
-      const credit = page.locator(area)
-      const links = await credit.locator('.library-credit a, .source-link').evaluateAll(items => items.map(a => {
-        const { left, right, height, top } = a.getBoundingClientRect()
-        return { href: a.href, text: a.innerText, left, right, height, top }
-      }))
-      const [profile, repo] = area === '.intro' ? links.reverse() : links
-      note('curator and public repository are distinct', where, links.length === 2 &&
-        profile.href === data.meta.curator.githubUrl && profile.text.includes(data.meta.curator.handle) &&
-        repo.text.includes('Give a star here') && repo.href === 'https://github.com/0xReso/dadhichi-web')
-      note('credit links fit and have touch targets', where, links.every(link => link.left >= 0 && link.right <= width && link.height >= 44) &&
-        (area === '.intro' ? repo.top + repo.height <= profile.top : profile.right < repo.left && profile.top === repo.top))
-      const logo = credit.locator('.library-credit .mark-github:visible, .source-link .mark-github:visible')
+    note('rendered app has no curator credit', `${width} ${theme}`, !/curated\s+by/i.test(await page.locator('.app').innerText()))
+    for (const selector of ['.intro .source-link', 'footer .footer-source']) {
+      const where = `${selector} ${width} ${theme}`
+      const link = page.locator(selector)
+      const box = await link.boundingBox()
+      note('homepage source links identify the public repository', where,
+        await link.getAttribute('href') === 'https://github.com/0xReso/dadhichi-web' &&
+        (await link.innerText()).includes(OPEN_SOURCE.label))
+      note('source links fit and have touch targets', where, box && box.x >= 0 && box.x + box.width <= width && box.height >= 44)
+      const logo = link.locator('.mark-github:visible')
       note('GitHub mark matches the theme', where, await logo.count() === 1 &&
         await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))
-      if (shots) await page.locator(area).screenshot({ path: `${shots}/credit-${area.replace('.', '')}-${width}-${theme}.png`, animations: 'disabled' })
+    }
+    const hero = await page.locator('.intro h1').evaluate(el => {
+      const { left, right, top } = el.getBoundingClientRect()
+      // Descenders may extend below a tight line box. Check the actual space before the next paragraph.
+      const fitsHeight = el.scrollHeight <= el.clientHeight || (getComputedStyle(el).overflowY === 'visible' &&
+        top + el.scrollHeight <= el.nextElementSibling.getBoundingClientRect().top)
+      return { left, right, fits: el.scrollWidth <= el.clientWidth && fitsHeight }
+    })
+    const button = await page.locator('.intro-links a').boundingBox()
+    note('homepage heading fits and the button is in view', `${width} ${theme}`,
+      hero.fits && hero.left >= 0 && hero.right <= width && button.y >= 0 && button.y + button.height <= 844)
+    if (shots) {
+      for (const area of ['contribute', 'shelves footer']) {
+        await page.locator('.' + area).screenshot({ path: `${shots}/${area.split(' ').at(-1)}-${width}-${theme}.png`, animations: 'disabled' })
+      }
     }
     const sourceLinks = await page.locator('.contribute a').evaluateAll(list => list.map(a => a.href))
     note('application licensing and contribution guide are public', `${width} ${theme}`,
@@ -455,7 +561,7 @@ try {
     }
     await attempt('unknown section opens Home with its title', '#/nope ' + width, async () => {
       await open('#/nope')
-      return /^Dadhichi [·—] /.test(await page.title())
+      return await page.title() === homeTitle
     })
     for (const path of ['nope', 'prompts/' + absent + '/', 'creators/a/b/c/']) {
       await attempt('missing page address shows the site’s own 404', path + ' ' + width, async () => {

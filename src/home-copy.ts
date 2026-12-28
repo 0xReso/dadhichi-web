@@ -1,11 +1,11 @@
 export const HOME_COPY = {
-  heading: { plain: 'Learn how', italic: 'they work.' },
-  intro: 'Dadhichi shows how great creators use AI, and lets you copy the prompts they shared.',
+  heading: { plain: 'Discover AI prompts', italic: 'by creator.' },
+  intro: 'Learn how leading developers, designers, researchers and founders actually use AI. Every prompt links to its original source.',
   buttonLabel: 'Find your problem',
   appHref: '#/library?view=playbooks',
   staticHref: './playbooks/',
   smallLine: (prompts: number, creators: number) =>
-    `${prompts} prompts from ${creators} creators. Shared by the people who use them.`,
+    `${prompts} AI prompts and workflows from ${creators} creators and teams. Shared by the people who use them.`,
   picks: [
     {
       id: 'anthropic-frontend-design',

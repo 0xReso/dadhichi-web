@@ -1,3 +1,4 @@
+import { AppLink } from './AppLink'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react'
@@ -57,7 +58,7 @@ function Header() {
       : page
   return (
     <header className="header">
-      <a className="logo" href="#/">
+      <AppLink className="logo" to="#/">
         <img
           width="32"
           height="32"
@@ -65,13 +66,13 @@ function Header() {
           src={'brand/dadhichi-mark-plain-' + (dark ? 'dark' : 'light') + '.svg?v=relay-d'}
         />{' '}
         Dadhichi
-      </a>
+      </AppLink>
       <nav aria-label="Main">
         {pages.map(([key, label]) => (
-          <a href={'#/' + key} key={key} aria-current={key === active ? 'page' : undefined}>
+          <AppLink to={'#/' + key} key={key} aria-current={key === active ? 'page' : undefined}>
             {key === active && <motion.i layoutId="nav" className="slider" />}
             <span>{label}</span>
-          </a>
+          </AppLink>
         ))}
       </nav>
       <div className="utilities">

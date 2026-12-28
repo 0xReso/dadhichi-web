@@ -1,3 +1,4 @@
+import { AppLink, isPlainClick } from './AppLink'
 import { createDrafts } from './drafts'
 import { Launch } from './Launch'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -137,6 +138,7 @@ function ProvenanceLine({ p }: { p: Entry }) {
 
 function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => void }) {
   const { creator: c, trend: t } = p
+  const to = '#/library?creator=' + c?.account
   const { read } = useDesk()
   return (
     <header className="reader-head" style={{ '--hue': hue(c?.account) } as CSSProperties}>
@@ -151,11 +153,11 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
       <h1>{p.title}</h1>
       <div className="byline">
         {c ? (
-          <a
-            href={'#/library?creator=' + c.account}
+          <AppLink
+            to={to}
             className="author"
-            onClick={(e) => {
-              if (zen && e.currentTarget.hash === location.hash) read(null)
+            onClick={(event) => {
+              if (zen && to === location.hash && isPlainClick(event)) read(null)
             }}
           >
             <Avatar person={c} size={40} />
@@ -163,7 +165,7 @@ function ReaderHead({ p, zen, onUse }: { p: Entry; zen: boolean; onUse?: () => v
               <b>{p.author}</b> <small>{c.handle}</small>
               <small className="role">{c.role}</small>
             </div>
-          </a>
+          </AppLink>
         ) : t ? (
           <External href={t.repoUrl}>
             <RepoMark trend={t} size={24} />

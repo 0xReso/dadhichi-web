@@ -74,21 +74,47 @@ jobs:
             --commit-hash "$GITHUB_SHA" --commit-message "Deploy $GITHUB_SHA from GitHub Actions"
       - name: Verify the release on both domains
         run: |
+          retry() {
+            for attempt in {1..12}; do
+              if "$@"; then
+                echo "Verified $*"
+                return
+              fi
+              if [ "$attempt" = 12 ]; then
+                echo "::error::Release mismatch at $*"
+                return 1
+              fi
+              sleep 5
+            done
+          }
+          check_file() {
+            local host="$1" file="$2" path="${2%index.html}"
+            curl --fail --silent --show-error --location --max-time 15 \
+              "https://$host/$path" -o live-file && cmp -s "dist/$file" live-file
+          }
+          check_status() {
+            local result
+            result=$(curl --silent --show-error --max-time 15 -o /dev/null \
+              -w '%{response_code} %{redirect_url}' "https://dadhichi.works/$1") &&
+              [ "$result" = "$2 ${3:-}" ]
+          }
+          check_avatar() {
+            local cache
+            cache=$(curl --fail --silent --show-error --max-time 15 -o /dev/null \
+              -w '%header{cache-control}' "https://dadhichi.works/$1") &&
+              [[ "$cache" =~ max-age=86400([,[:space:]]|$) && "$cache" != *immutable* ]]
+          }
+
+          bundles=(dist/assets/index-*.js)
+          avatars=(dist/assets/avatars/*)
           for host in dadhichi.works www.dadhichi.works; do
-            for file in index.html data/library.json fonts/manrope.woff2 fonts/geist.woff2; do
-              path="$file"
-              if [ "$file" = index.html ]; then path=""; fi
-              for attempt in {1..12}; do
-                if curl --fail --silent --show-error --location --max-time 15 \
-                    "https://$host/$path" -o live-file && cmp -s "dist/$file" live-file; then
-                  echo "Verified $host/$path"
-                  break
-                fi
-                if [ "$attempt" = 12 ]; then
-                  echo "::error::Release mismatch at $host/$path"
-                  exit 1
-                fi
-                sleep 5
-              done
+            for file in index.html data/library.json fonts/manrope.woff2 fonts/geist.woff2 \
+                robots.txt sitemap.xml llms.txt feed.xml about/index.html creators/garrytan/index.html \
+                prompts/garrytan-six-forcing-questions/index.html playbooks/done-without-proof/index.html \
+                guides/how-creators-use-ai/index.html "${bundles[0]#dist/}"; do
+              retry check_file "$host" "$file"
             done
           done
+          retry check_status missing-release-check/ 404
+          retry check_status library 301 https://dadhichi.works/prompts/
+          retry check_avatar "${avatars[0]#dist/}"

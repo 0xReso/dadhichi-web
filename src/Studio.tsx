@@ -1,3 +1,4 @@
+import { AppLink } from './AppLink'
 import { everywhere, searchLibrary, type Kind, type LibraryDoc } from './search'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { motion } from 'motion/react'
@@ -147,13 +148,13 @@ function Elsewhere({ label, docs }: { label: string; docs: LibraryDoc[] }) {
         {label}
       </p>
       {docs.map((doc) => (
-        <a key={doc.kind + doc.id} href={doc.url} className="flex items-center gap-2 min-h-11 px-2 py-1">
+        <AppLink key={doc.kind + doc.id} to={doc.url} className="flex items-center gap-2 min-h-11 px-2 py-1">
           <span className="grow min-w-0">
             <b className="line-clamp-2">{doc.title}</b>
             <small className="muted">{doc.kind}</small>
           </span>
           <ArrowUpRight className="shrink-0" size={16} />
-        </a>
+        </AppLink>
       ))}
     </nav>
   )

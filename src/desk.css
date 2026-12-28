@@ -135,9 +135,25 @@
   font: 400 19px/1.55 var(--book);
   text-wrap: pretty;
 }
-.contribute p a { text-decoration: underline; text-underline-offset: 3px; }
+.contribute dl > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 4px 16px;
+  padding-block: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.contribute dl > div:first-child { padding-top: 0; }
+.contribute dl > div + div { border-top: 1px solid var(--line); }
+.contribute dt { font-weight: 600; }
+.contribute dd { color: var(--muted); }
+@media (max-width: 600px) {
+  .contribute dl > div { grid-template-columns: 1fr; }
+}
+.contribute dd a { text-decoration: underline; text-underline-offset: 3px; }
 .contribute-link {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 8px;
   min-height: 44px;
@@ -156,6 +172,8 @@
   font-size: 13px;
   color: var(--muted);
 }
-.shelves footer .library-credit {
+.shelves footer .footer-source {
   margin-right: auto;
+  color: var(--ink);
+  font-weight: 620;
 }

@@ -1,3 +1,4 @@
+import { publicHref } from './public-urls'
 import { loadLibrary } from './load'
 import { hashFor, parseAddress } from './routes'
 import type { Entry, Library, Trend } from './types'
@@ -27,6 +28,14 @@ export const prompts: Entry[] = data.prompts.map((p) => ({
   revision: !!(p.diffOld || p.supersedes || p.supersededBy),
 }))
 export const current = prompts.filter((p) => !p.archived)
+const publicCatalog = {
+  publicRelease: meta.publicRelease,
+  prompts: new Set(current.map(p => p.id)),
+  creators: new Set(current.flatMap(p => p.creator ? [p.creator.account] : [])),
+  playbooks: new Set(playbooks.map(book => book.id)),
+}
+export const cleanHref = (hash: string) => publicHref(hash, publicCatalog)
+
 // Use the nearest distinguishing path component, even when a filter hides the other copy.
 const artifactGroups = new Map<string, Trend[]>()
 const artifactKey = (t: Trend) => t.repo + '/' + t.title

@@ -71,7 +71,7 @@ async function read({ response, stop }: Request, onBytes: (n: number) => void): 
 
 /** Resolves only with a usable library. Until then the visitor sees progress, or a problem with a retry. */
 export async function loadLibrary(): Promise<Library> {
-  const host = document.querySelector('#boot main')!
+  const host = document.querySelector('#boot .boot-status')!
   const loading = [...host.children]
   const bar = host.querySelector('progress')!
   const label = host.querySelector('[role=status]')!

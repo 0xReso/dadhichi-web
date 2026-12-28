@@ -1,3 +1,4 @@
+import { AppLink } from './AppLink'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useInView } from 'motion/react'
 import { ArrowRight, Pause, Play } from 'lucide-react'
@@ -64,7 +65,7 @@ export function Spotlight() {
             {paused ? <Play /> : <Pause />}
           </IconButton>
         )}
-        <a href="#/library?view=creators">All {engineers.length} creators <ArrowRight /></a>
+        <AppLink to="#/library?view=creators">All {engineers.length} creators <ArrowRight /></AppLink>
       </div>
       <div
         className="spotlight"
@@ -93,8 +94,8 @@ export function Spotlight() {
         {(reduced ? [false] : [false, true]).map(copy => (
           <div className="creator-run" key={String(copy)} aria-hidden={copy || undefined}>
             {creators.map(e => (
-              <a
-                href={'#/library?creator=' + e.account}
+              <AppLink
+                to={'#/library?creator=' + e.account}
                 key={e.account}
                 tabIndex={copy ? -1 : undefined}
                 style={{ '--hue': hue(e.account) } as CSSProperties}
@@ -105,7 +106,7 @@ export function Spotlight() {
                 </span>
                 <b>{e.name}</b>
                 <small>{e.regime}</small>
-              </a>
+              </AppLink>
             ))}
           </div>
         ))}

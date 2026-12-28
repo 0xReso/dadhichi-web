@@ -48,8 +48,8 @@
       .boot-overview footer { margin-top: 32px; }
       .boot-overview a { color: inherit; text-underline-offset: 3px; }
       .boot-intro { text-align: center; padding: clamp(32px, 4.8vw, 78px) 0; }
-      .boot-intro .source-link, .boot-credit { font-size: 13px; }
-      .boot-intro h1 { margin: 18px 0; font: 650 clamp(46px, 6.1vw, 96px)/1.04 Manrope, sans-serif; letter-spacing: -0.057em; }
+      .boot-intro .source-link { font-size: 13px; }
+      .boot-intro h1 { margin: 18px 0; text-wrap: balance; font: 650 clamp(46px, 6.1vw, 96px)/1.04 Manrope, sans-serif; letter-spacing: -0.057em; }
       .boot-intro em { color: var(--accent, #b8331a); font-style: normal; }
       .boot-intro p { max-width: 53ch; margin: auto; text-wrap: balance; color: var(--muted, #586174); font-size: clamp(16px, 1.3vw, 19px); }
       .boot-intro .intro-links { display: flex; justify-content: center; margin-top: 24px; }
@@ -61,7 +61,7 @@
       .boot-grid li { padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
       .boot-grid a { color: inherit; text-decoration: none; }
       .boot-grid a:hover, .boot-grid a:focus-visible { text-decoration: underline; }
-      .problem h1 { margin: 0 0 10px; font: 500 36px/1.12 Manrope, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
+      .problem :is(h1, h2) { margin: 0 0 10px; font: 500 36px/1.12 Manrope, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
       .problem button { min-height: 44px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink, #121620); color: var(--bg, #f6f4ee); font: 550 15px Manrope, -apple-system, sans-serif; cursor: pointer; }
       .problem button + p { margin-top: 12px; min-height: 1.6em; }
       .problem button:focus-visible { outline: 2px solid var(--accent, #b8331a); outline-offset: 3px; }
@@ -111,7 +111,7 @@
           box.dataset.problem = kind
           const alert = el('div', '')
           alert.setAttribute('role', 'alert')
-          alert.append(el('h1', title), el('p', text + (code ? ' Error code: ' + code + '.' : '')))
+          alert.append(el(document.querySelector('.boot-overview') ? 'h2' : 'h1', title), el('p', text + (code ? ' Error code: ' + code + '.' : '')))
           const status = el('p', '')
           status.setAttribute('role', 'status')
           const button = el('button', label)
@@ -141,7 +141,7 @@
       addEventListener('error', (e) => {
         const main = document.getElementById('boot')
         if (main && (e.target?.type === 'module' || e.target?.rel === 'modulepreload'))
-          boot.problem(main.lastElementChild, navigator.onLine ? 'outdated' : 'offline')
+          boot.problem(main.querySelector('.boot-status') || main.lastElementChild, navigator.onLine ? 'outdated' : 'offline')
       }, true)
     </script>
   </head>
