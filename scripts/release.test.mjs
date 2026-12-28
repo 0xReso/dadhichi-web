@@ -42,6 +42,22 @@ test('Theo has ten distinct, verbatim prompts in the reader', () => {
   assert.ok(everywhere(searchLibrary(catalog, 'Theo')).some(hit => hit.doc.id === 'theo'))
 })
 
+test('Jane Street Socratic Tutor is credited, MIT licensed, and searchable', () => {
+  const creator = catalog.engineers.find(c => c.account === 'janestreet')
+  assert.equal(creator?.name, 'Jane Street')
+  assert.deepEqual(creator.promptIds, ['janestreet-socratic-tutor'])
+  const matches = catalog.prompts.filter(p => p.id === 'janestreet-socratic-tutor')
+  assert.equal(matches.length, 1)
+  const entry = matches[0]
+  assert.equal(entry.author, 'Jane Street')
+  assert.equal(entry.status, 'current')
+  assert.match(entry.source, /^https:\/\/github\.com\/janestreet\/agent_skills\/blob\/[0-9a-f]{40}\/socratic-tutor\/SKILL\.md$/)
+  assert.equal(entry.provenance.licence.name, 'MIT')
+  assert.equal(entry.provenance.licence.url, 'licenses/janestreet.txt')
+  assert.ok(existsSync('public/' + entry.provenance.licence.url))
+  assert.ok(everywhere(searchLibrary(catalog, 'Jane Street Socratic Tutor')).some(hit => hit.doc.id === 'janestreet-socratic-tutor'))
+})
+
 test('catalog is the repeatable simplified release', () => {
   const raw = readFileSync('public/data/library.json', 'utf8')
   assert(!hasRetiredId(raw))

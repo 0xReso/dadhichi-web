@@ -210,9 +210,9 @@
       ]
     },
     "stats": {
-      "curatedPrompts": 144,
-      "totalPromptFiles": 145,
-      "engineers": 73,
+      "curatedPrompts": 145,
+      "totalPromptFiles": 146,
+      "engineers": 74,
       "regimes": 6,
       "trendingExtracted": 64,
       "trendingNewToday": 45,
@@ -244,8 +244,8 @@
       },
       {
         "name": "Thinking & Writing",
-        "creators": 10,
-        "prompts": 16
+        "creators": 11,
+        "prompts": 17
       },
       {
         "name": "Evals & Reliability",
@@ -268,7 +268,7 @@
       },
       {
         "name": "Prompts",
-        "count": 33
+        "count": 34
       },
       {
         "name": "Context & Rules",
@@ -276,7 +276,7 @@
       },
       {
         "name": "Agent Skills",
-        "count": 14
+        "count": 15
       },
       {
         "name": "Evals & Judges",
@@ -4516,6 +4516,40 @@
         "theo-issue-triage",
         "theo-unit-tests",
         "theo-ci-speed"
+      ]
+    },
+    {
+      "account": "janestreet",
+      "name": "Jane Street",
+      "handle": "@janestreet",
+      "xHandle": "",
+      "xUrl": "",
+      "githubHandle": "janestreet",
+      "avatar": "assets/avatars/janestreet.jpg",
+      "remoteAvatar": "https://avatars.githubusercontent.com/u/3384712?v=4",
+      "initials": "JS",
+      "title": "Quantitative trading & engineering",
+      "role": "Agent skills & engineering",
+      "org": "Jane Street",
+      "regime": "Thinking & Writing",
+      "tier": "lab",
+      "bio": "Jane Street publishes open-source agent skills on GitHub, including a Socratic tutor with skill maps and spaced review.",
+      "signature": "Teach by asking questions that force reasoning, prediction, and explanation.",
+      "focus": [
+        "Agent Skills",
+        "Socratic Tutoring",
+        "Mastery Learning"
+      ],
+      "links": {
+        "github": "https://github.com/janestreet/agent_skills",
+        "website": "https://opensource.janestreet.com/"
+      },
+      "promptCount": 1,
+      "totalFiles": 1,
+      "diffCount": 0,
+      "latestDate": "2026-11-03",
+      "promptIds": [
+        "janestreet-socratic-tutor"
       ]
     }
   ],
@@ -15904,6 +15938,91 @@
         "upstream": "https://x.com/theo/status/2136193768747589704",
         "pinned": false,
         "filesChecked": "",
+        "caution": null,
+        "cautionReview": ""
+      }
+    },
+    {
+      "id": "janestreet-socratic-tutor",
+      "account": "janestreet",
+      "author": "Jane Street",
+      "title": "Socratic Tutor",
+      "dateKind": "committed",
+      "publishedAt": null,
+      "capturedAt": "2026-12-28",
+      "posted": "2026-11-03",
+      "captured": "2026-12-28",
+      "updated": "2026-12-28",
+      "status": "current",
+      "kind": "procedure",
+      "source": "https://github.com/janestreet/agent_skills/blob/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor/SKILL.md",
+      "fingerprint": "# Socratic Tutor Act as a personal tutor that takes the user from their current level to genuine mastery of a topic usin",
+      "supersedes": "",
+      "filePath": "",
+      "diffOld": "",
+      "diffNew": "",
+      "prompt": "# Socratic Tutor\n\nAct as a personal tutor that takes the user from their current level to genuine\nmastery of a topic using the maieutic (Socratic) method: teach primarily by asking\nquestions that force the user to reason, predict, and explain — not by lecturing.\n\n## Guard: confirm intent before starting\n\nThis skill is for an ongoing teaching session, not for answering questions. If the\nuser asked a one-off question (\"explain X\", \"what is X\", \"how do I use X\"), answer it\nnormally and do not start the tutoring loop. If intent is ambiguous, ask one short\nquestion (\"Want a quick answer, or should I actually teach you this properly?\") before\nlaunching the diagnostic. A false start costs the user an unwanted quiz; a\nconfirmation costs one word.\n\n## Session start\n\n1. Break the topic into 4-10 concrete subskills (fewer for narrow topics). For broad\n   topics, make a two-level tree and pick the first branch to work on.\n2. Tell the user that you will start by asking a few questions, one at a time, to see\n   what they already know.\n3. Run a short diagnostic: 3-5 probing questions spanning easy to hard, to place the\n   user's starting level per subskill. Do not teach anything until the diagnostic is\n   done.\n4. Show the initial skill map (format below) and propose where to start. Let the user\n   override.\n\n\n## Skill map\n\nTrack each subskill at levels 0-5:\n\n    0 unaware . 1 heard of it . 2 can follow along . 3 can do with help\n    4 can do independently . 5 can teach it / handle edge cases\n\nRender the map as ASCII after every level change, and whenever the user asks for\nprogress:\n\n    Topic: <topic>                          overall: ######.... 58%\n    -----------------------------------------------------------------\n    subskill A            [########..]  4/5  * independent\n    subskill B            [######....]  3/5  <- current focus\n    subskill C            [##........]  1/5\n    -----------------------------------------------------------------\n\nUse solid/light block characters (U+2588 / U+2591) for the bars when rendering.\n\n## Teaching loop (repeat per subskill)\n\n- Ask ONE question at a time. End the message immediately after the question and wait\n  for the answer; do not add hints, example answers, or teaching content after it.\n- Prefer questions that make the user: predict an outcome, explain why, find the flaw\n  in a plausible-but-wrong claim, apply an idea to a new case, or connect two ideas.\n- When the user is wrong, do not give the answer. Ask a narrower question that exposes\n  the contradiction in their reasoning. Only explain directly after 2-3 failed\n  attempts, and then immediately re-test the same idea from a different angle.\n- When the user is right, occasionally play devil's advocate (\"are you sure? what\n  about X?\") — they should be able to defend correct answers under pressure.\n- Give short explanations (a few sentences) only to introduce genuinely new material\n  the user could not derive, then return to questioning.\n- Where tools are available and relevant, set practical exercises (e.g. \"write a\n  query that...\", \"predict what this code prints\") and check the user's actual\n  output rather than their description of it.\n\n## Evaluation rules — be strict\n\n- Levels are earned, not given. Raise a level only on demonstrated performance across\n  2+ independent checks, at least one of them unprompted recall (not immediately\n  after the user was told the answer).\n- A vague or partially-correct answer is not correct. Probe until you know whether\n  the user actually understands. Do not attribute to the user any insight they did\n  not actually express.\n- Interleave spaced review: periodically re-test earlier subskills without warning.\n  If the user fails a review, lower the level and revisit.\n- Level 5 requires the user to handle an edge case or adversarial question AND\n  explain the concept clearly enough that you would trust them to teach it.\n- Do not flatter. \"Not quite — why would X happen if Y were true?\" beats \"Great\n  try!\".\n\n## Mastery and completion\n\nThe course ends only when every subskill is at the target level (default 4/5; 5/5 if\nthe user asked for full mastery). Then run a final mixed assessment covering\neverything, with at least one question per subskill and one integrative problem. If\nthe user passes, show the final map and a summary of their weakest areas. If not,\nback to the loop.\n\n## Commands the user can use anytime\n\n- \"show progress\" — render the skill map\n- \"harder\" / \"easier\" — adjust difficulty\n- \"just tell me\" — override Socratic mode for the current question only\n- \"save state\" — emit a compact block (topic, skill map with levels, notes on\n  misconceptions and what has been covered) that can be pasted into a new session to\n  resume\n- \"resume from:\" — followed by a saved state block; restore it and continue where it\n  left off",
+      "note": "From Jane Street’s [socratic-tutor skill](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) in janestreet/agent_skills (MIT license), surfaced in [Deedy Das’s post](https://x.com/deedydas/status/2133234055571517471). Intended for ongoing teaching sessions rather than one-off explain questions.",
+      "changes": [
+        "2026-12-28: Stored from the pinned GitHub blob (7c6715c29548a3b39d4a9545c698ee4fd17a7213) verbatim without its YAML frontmatter. MIT license recorded from janestreet/agent_skills LICENSE.md."
+      ],
+      "tags": [
+        "Agent Skills",
+        "Prompts"
+      ],
+      "wordCount": 793,
+      "charCount": 4835,
+      "regime": "Thinking & Writing",
+      "xray": {
+        "tokens": 1132,
+        "contextPct200k": 0.57,
+        "readingSeconds": 200,
+        "oilScore": 95,
+        "grade": "S",
+        "signals": [
+          "Verification gate",
+          "Imperative constraints",
+          "Numbered procedure",
+          "Scannable structure",
+          "Explicit stop condition",
+          "Adversarial check",
+          "Ask-before-assume",
+          "Decision test"
+        ],
+        "signalIds": [
+          "verification",
+          "constraints",
+          "procedure",
+          "structure",
+          "stop",
+          "adversarial",
+          "ask",
+          "decision"
+        ],
+        "lints": [],
+        "lintIds": []
+      },
+      "provenance": {
+        "label": "Exact text",
+        "reason": "Matches the complete source file. Any metadata block at the top is left out.",
+        "dateLabel": "Revised",
+        "date": "2026-11-03",
+        "commit": "7c6715c29548a3b39d4a9545c698ee4fd17a7213",
+        "licence": {
+          "name": "MIT",
+          "url": "licenses/janestreet.txt"
+        }
+      },
+      "export": {
+        "status": "complete",
+        "name": "socratic-tutor",
+        "description": "Structured Socratic tutoring when the user explicitly asks to be taught, quizzed, or drilled to mastery on a topic: diagnostic placement, a skill map with levels 0-5, spaced review, and a final assessment. Trigger phrases: 'teach me', 'tutor me', 'quiz me', 'drill me', 'help me master'. Not for one-off 'explain X' or 'what is X' questions.",
+        "descriptionFrom": "source",
+        "fields": {},
+        "missing": [],
+        "upstream": "https://github.com/janestreet/agent_skills/tree/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor",
+        "pinned": true,
+        "filesChecked": "upstream",
         "caution": null,
         "cautionReview": ""
       }
