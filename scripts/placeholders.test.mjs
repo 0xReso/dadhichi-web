@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import catalog from '../public/data/library.json' with { type: 'json' }
 import { blanks } from '../src/placeholders.ts'
 
-test('only two reviewed prompts have blanks across all files, blocks and Trending', () => {
+test('only reviewed template prompts have blanks across all files, blocks and Trending', () => {
   const matches = catalog.prompts.filter(p => blanks(p.prompt).length || p.blocks?.some(b => blanks(b.text).length))
   matches.push(...catalog.trending.items.filter(t => blanks(t.content).length))
-  assert.deepEqual(matches.map(p => p.id).sort(), ['doylegarvan-support-ticket', 'maheshmurag-schema-query'])
+  assert.deepEqual(
+    matches.map(p => p.id).sort(),
+    ['doylegarvan-support-ticket', 'maheshmurag-schema-query', 'tauricresearch-bull-researcher'],
+  )
 })
 
 test('blank offsets preserve whitespace and tags while skipping examples and metadata', () => {

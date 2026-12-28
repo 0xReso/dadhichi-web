@@ -58,6 +58,39 @@ test('Jane Street Socratic Tutor is credited, MIT licensed, and searchable', () 
   assert.ok(everywhere(searchLibrary(catalog, 'Jane Street Socratic Tutor')).some(hit => hit.doc.id === 'janestreet-socratic-tutor'))
 })
 
+test('Quant prompts and skills are credited, pinned, licensed, and searchable', () => {
+  const expected = [
+    ['numerai-research', 'numerai', 'Numerai', 'MIT', 'licenses/numerai.txt'],
+    ['numerai-experiment-design', 'numerai', 'Numerai', 'MIT', 'licenses/numerai.txt'],
+    ['ml4t-lookahead-bias', 'ml4t', 'ML4T (Stefan Jansen)', 'Apache 2.0', 'licenses/ml4t.txt'],
+    ['ml4t-deflated-sharpe', 'ml4t', 'ML4T (Stefan Jansen)', 'Apache 2.0', 'licenses/ml4t.txt'],
+    ['alpaca-trading-api-backtesting', 'alpacahq', 'Alpaca', 'Apache 2.0', 'licenses/alpacahq.txt'],
+    ['hkuds-research-discipline', 'hkuds', 'HKUDS (Vibe-Trading)', 'MIT', 'licenses/hkuds.txt'],
+    ['tradermonty-trading-strategy-auditor', 'tradermonty', 'TraderMonty', 'MIT', 'licenses/tradermonty.txt'],
+    ['microsoft-factor-hypothesis-specification', 'microsoft', 'Microsoft RD-Agent', 'MIT', 'licenses/microsoft.txt'],
+    ['ai4finance-investment-committee-judge', 'ai4finance', 'AI4Finance FinRobot', 'Apache 2.0', 'licenses/ai4finance.txt'],
+    ['tauricresearch-bull-researcher', 'tauricresearch', 'Tauric Research', 'Apache 2.0', 'licenses/tauricresearch.txt'],
+    ['quantconnect-algorithm-code-quality', 'quantconnect', 'QuantConnect', 'Apache 2.0', 'licenses/quantconnect.txt'],
+  ]
+  for (const [id, account, author, licenceName, licenceUrl] of expected) {
+    const creator = catalog.engineers.find(c => c.account === account)
+    assert.ok(creator, 'Missing creator ' + account)
+    assert.ok(creator.promptIds.includes(id), account + ' missing prompt ' + id)
+    assert.ok(existsSync('public/' + creator.avatar), 'Missing avatar for ' + account)
+    assert.ok(existsSync('public/' + creator.avatar.replace('assets/avatars/', 'assets/backup/avatars/')), 'Missing backup avatar for ' + account)
+    const matches = catalog.prompts.filter(p => p.id === id)
+    assert.equal(matches.length, 1, 'Expected single entry for ' + id)
+    const entry = matches[0]
+    assert.equal(entry.author, author)
+    assert.equal(entry.status, 'current')
+    assert.match(entry.source, /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\//)
+    assert.equal(entry.provenance.licence.name, licenceName)
+    assert.equal(entry.provenance.licence.url, licenceUrl)
+    assert.ok(existsSync('public/' + licenceUrl), 'Missing bundled license ' + licenceUrl)
+    assert.ok(everywhere(searchLibrary(catalog, entry.title)).some(hit => hit.doc.id === id), 'Search failed for ' + id)
+  }
+})
+
 test('catalog is the repeatable simplified release', () => {
   const raw = readFileSync('public/data/library.json', 'utf8')
   assert(!hasRetiredId(raw))
