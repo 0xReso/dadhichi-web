@@ -7,6 +7,7 @@ export function blanks(text: string): Blank[] {
   const bodyStart = front?.index === 0 ? front[0].length : 0
   let fence = ''
   let comment = false
+  let inline = false
   for (const { 0: line, index } of text.matchAll(/[^\r\n]+/g)) {
     if (index < bodyStart) continue
     const trimmed = line.trim()
@@ -26,9 +27,13 @@ export function blanks(text: string): Blank[] {
     const wrapped = trimmed.match(/^<([A-Za-z_][\w.-]*)>\s*(.*?)\s*<\/\1>$/)
     const raw = wrapped?.[2] ?? trimmed
     const token = raw.match(/^(\{\{?)\s*([A-Za-z_][\w.-]*)\s*(\}\}?)$/)
-    if (!token || token[1].length !== token[3].length) continue
+    if (!token || token[1].length !== token[3].length) {
+      const prose = line.replace(/(`+).*?\1/g, '')
+      if (/\{\{?\s*[A-Za-z_][\w.-]*\s*\}\}?/.test(prose)) inline = true
+      continue
+    }
     const start = index + line.indexOf(raw)
     result.push({ name: token[2], raw, start, end: start + raw.length })
   }
-  return result
+  return inline ? [] : result
 }

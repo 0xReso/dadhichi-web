@@ -50,6 +50,7 @@ test('Jane Street Socratic Tutor is credited, MIT licensed, and searchable', () 
   assert.equal(matches.length, 1)
   const entry = matches[0]
   assert.equal(entry.author, 'Jane Street')
+  assert.equal(entry.title, 'Socratic tutor')
   assert.equal(entry.status, 'current')
   assert.match(entry.source, /^https:\/\/github\.com\/janestreet\/agent_skills\/blob\/[0-9a-f]{40}\/socratic-tutor\/SKILL\.md$/)
   assert.equal(entry.provenance.licence.name, 'MIT')
@@ -59,16 +60,22 @@ test('Jane Street Socratic Tutor is credited, MIT licensed, and searchable', () 
 })
 
 test('Quant prompts and skills are credited, pinned, licensed, and searchable', () => {
+  const profileTitles = {
+    ml4t: 'Machine Learning for Algorithmic Trading, by Stefan Jansen',
+    hkuds: 'Vibe-Trading',
+    microsoft: 'RD-Agent',
+    ai4finance: 'FinRobot',
+  }
   const expected = [
     ['numerai-research', 'numerai', 'Numerai', 'MIT', 'licenses/numerai.txt'],
     ['numerai-experiment-design', 'numerai', 'Numerai', 'MIT', 'licenses/numerai.txt'],
-    ['ml4t-lookahead-bias', 'ml4t', 'ML4T (Stefan Jansen)', 'Apache 2.0', 'licenses/ml4t.txt'],
-    ['ml4t-deflated-sharpe', 'ml4t', 'ML4T (Stefan Jansen)', 'Apache 2.0', 'licenses/ml4t.txt'],
+    ['ml4t-lookahead-bias', 'ml4t', 'ML for Trading', 'Apache 2.0', 'licenses/ml4t.txt'],
+    ['ml4t-deflated-sharpe', 'ml4t', 'ML for Trading', 'Apache 2.0', 'licenses/ml4t.txt'],
     ['alpaca-trading-api-backtesting', 'alpacahq', 'Alpaca', 'Apache 2.0', 'licenses/alpacahq.txt'],
-    ['hkuds-research-discipline', 'hkuds', 'HKUDS (Vibe-Trading)', 'MIT', 'licenses/hkuds.txt'],
+    ['hkuds-research-discipline', 'hkuds', 'Data Intelligence Lab @ HKU', 'MIT', 'licenses/hkuds.txt'],
     ['tradermonty-trading-strategy-auditor', 'tradermonty', 'TraderMonty', 'MIT', 'licenses/tradermonty.txt'],
-    ['microsoft-factor-hypothesis-specification', 'microsoft', 'Microsoft RD-Agent', 'MIT', 'licenses/microsoft.txt'],
-    ['ai4finance-investment-committee-judge', 'ai4finance', 'AI4Finance FinRobot', 'Apache 2.0', 'licenses/ai4finance.txt'],
+    ['microsoft-factor-hypothesis-specification', 'microsoft', 'Microsoft', 'MIT', 'licenses/microsoft.txt'],
+    ['ai4finance-investment-committee-judge', 'ai4finance', 'AI4Finance Foundation', 'Apache 2.0', 'licenses/ai4finance.txt'],
     ['tauricresearch-bull-researcher', 'tauricresearch', 'Tauric Research', 'Apache 2.0', 'licenses/tauricresearch.txt'],
     ['quantconnect-algorithm-code-quality', 'quantconnect', 'QuantConnect', 'Apache 2.0', 'licenses/quantconnect.txt'],
   ]
@@ -82,6 +89,9 @@ test('Quant prompts and skills are credited, pinned, licensed, and searchable', 
     assert.equal(matches.length, 1, 'Expected single entry for ' + id)
     const entry = matches[0]
     assert.equal(entry.author, author)
+    assert.equal(creator.name, author)
+    if (profileTitles[account]) assert.equal(creator.title, profileTitles[account])
+    if (account === 'alpacahq') assert.ok(entry.source.includes('/blob/7a2769e169a2369dc7b36f6016d9018c612f7925/'))
     assert.equal(entry.status, 'current')
     assert.match(entry.source, /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\//)
     assert.equal(entry.provenance.licence.name, licenceName)

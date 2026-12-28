@@ -107,7 +107,7 @@ export const GUIDES = [
       'A cross-creator synthesis of documented AI workflows across engineering, design, specs, evals, writing, and product strategy—grounded in public primary sources.',
     published: '2026-12-27',
     intro:
-      'Across 73 curated creators and 144 documented workflows in Dadhichi, a clear pattern separates reliable AI workflows from ad-hoc prompting: experienced practitioners specify constraints, verification steps, and failure modes up front instead of relying on generic personas.',
+      'Experienced practitioners in the Dadhichi library often specify constraints, verification steps and failure modes before asking an AI tool to start work.',
     featuredCreators: ['poteto', 'mattpocockuk', 'obra', 'emilkowalski_', 'pbakaus', 'garrytan', 'steipete', 'theo'],
     playbookIds: ['done-without-proof', 'guesswork-debugging', 'ai-slop-ui', 'feature-bloat-fuzzy-scope'],
     sections: [

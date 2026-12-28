@@ -71,6 +71,7 @@ try {
     const main = doc.querySelector('main').cloneNode(true)
     main.querySelectorAll('pre, code').forEach(el => el.remove())
     return [path, {
+      codeBlocks: doc.querySelectorAll('.workflow-body pre').length,
       text: main.textContent,
       prompt: (doc.querySelector('pre[data-raw-prompt]') || doc.querySelector('pre'))?.textContent,
       button: !!doc.querySelector('button[data-copy]'),
@@ -81,6 +82,8 @@ try {
     }]
   }), files))
   await parser.close()
+  note('Jane Street preserves both skill map blocks', 'janestreet-socratic-tutor',
+    parsed.get('prompts/janestreet-socratic-tutor/index.html')?.codeBlocks === 2)
   for (const [path, page] of parsed) {
     note('notes have no raw Markdown', path, !markdown.test(page.text))
     note('descriptions have no raw Markdown', path, !markdown.test(page.description))

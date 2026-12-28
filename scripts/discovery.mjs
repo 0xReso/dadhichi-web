@@ -307,11 +307,10 @@ export function discovery(data, base, emit, contact) {
   }
 
   const sitemapEntries = [{ path: '', lastmod: latestCatalogDate }]
-  const portraits = new Map(data.engineers.map((p) => [p.account, p.avatar]))
 
-  function portrait(src, root, size, backup = src?.replace('assets/avatars/', 'assets/backup/avatars/')) {
+  function portrait({ avatar: src, tier }, root, size, backup = src?.replace('assets/avatars/', 'assets/backup/avatars/')) {
     if (!src) return ''
-    return `<img class="portrait" loading="lazy" decoding="async" src="${root}${escape(src)}" data-backup="${root}${escape(backup)}" width="${size}" height="${size}" alt="">`
+    return `<img class="portrait${tier === 'lab' ? ' org' : ''}" loading="lazy" decoding="async" src="${root}${escape(src)}" data-backup="${root}${escape(backup)}" width="${size}" height="${size}" alt="">`
   }
 
   emit(stylesheet, styles)
@@ -341,7 +340,7 @@ document.addEventListener('error', function(event) {
       )
       .join('')}Dadhichi</a>
 ${navigation(root, activeSection)}</header><main>${body}</main>
-<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait(curator.x.src, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Give a star here</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
+<footer><span>Curated by <a href="${escape(curator.github.source)}" rel="noopener noreferrer">${portrait({ avatar: curator.x.src }, root, 22, curator.github.src)}@0xReso</a></span><a href="${escape(publicRepo)}" rel="noopener noreferrer">Give a star here</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
   }
 
   function publish(path, heading, summary, body, root, options = {}) {
@@ -499,7 +498,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       pageTitle,
       summaryText,
       `${breadcrumbHtml('../../', crumbs)}
-      <a class="creator-byline" href="../../creators/${encodeURIComponent(p.account)}/">${portrait(portraits.get(p.account), '../../', 28)}${escape(person.name)} (${escape(person.handle)})</a>
+      <a class="creator-byline" href="../../creators/${encodeURIComponent(p.account)}/">${portrait(person, '../../', 28)}${escape(person.name)} (${escape(person.handle)})</a>
       <h1>${escape(p.title)}</h1>
       <p class="meta">By ${escape(p.author)} · ${escape(label)} · <a href="${escape(p.source)}" rel="noopener noreferrer">Original source</a> · ${social ? 'License not specified' : `<a href="${local ? '../../' : ''}${escape(licence.url)}"${local ? '' : ' rel="noopener noreferrer"'}>${escape(licence.name)}</a>`} · ${escape(p.provenance.dateLabel || 'Verified')} ${escape(showDate(verifiedDate) || verifiedDate)} · <a href="../../collections/${col.slug}/">${escape(col.name)}</a></p>
       <p class="use"><button type="button" hidden data-copy data-prefix="${escape(cautionPrefix({ caution }))}">${copyLabel({ caution, provenance: p.provenance })}</button>
@@ -720,7 +719,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     const bio = person.bio || person.role
     const name = escape(person.name)
 
-    const rowHtml = `<li><a class="row" href="./${encodeURIComponent(id)}/">${portrait(person.avatar, '../', 38)}<span>${name} <small>${escape(person.handle)} · ${escape(person.role)} · ${prompts.length} ${prompts.length === 1 ? 'workflow' : 'workflows'}</small></span></a></li>`
+    const rowHtml = `<li><a class="row" href="./${encodeURIComponent(id)}/">${portrait(person, '../', 38)}<span>${name} <small>${escape(person.handle)} · ${escape(person.role)} · ${prompts.length} ${prompts.length === 1 ? 'workflow' : 'workflows'}</small></span></a></li>`
     if (isLab) teamRows.push(rowHtml)
     else individualRows.push(rowHtml)
     creatorDirectoryItems.push(person)
@@ -766,7 +765,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       <ul class="list">${peerCreators
         .map(
           (other) =>
-            `<li><a class="row" href="../${encodeURIComponent(other.account)}/">${portrait(other.avatar, '../../', 32)}<span>${escape(other.name)}<small>${escape(other.handle)} · ${escape(other.role)}</small></span></a></li>`,
+            `<li><a class="row" href="../${encodeURIComponent(other.account)}/">${portrait(other, '../../', 32)}<span>${escape(other.name)}<small>${escape(other.handle)} · ${escape(other.role)}</small></span></a></li>`,
         )
         .join('')}</ul>`
       : ''
@@ -816,7 +815,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       desc,
       `${breadcrumbHtml('../../', crumbs)}
       <p class="eyebrow">${isLab ? 'Engineering team' : 'Creator profile'} · <a href="../../collections/${col.slug}/">${escape(col.name)}</a></p>
-      <h1>${portrait(person.avatar, '../../', 60)}${name}</h1>
+      <h1>${portrait(person, '../../', 60)}${name}</h1>
       <p class="meta">${escape(person.handle)} · ${escape(person.title || person.role)} · ${prompts.length} curated ${prompts.length === 1 ? 'workflow' : 'workflows'} · Verified ${escape(showDate(verifiedDate) || verifiedDate)}</p>
       <p class="lede">${escape(bio)}</p>
       ${focusHtml}
@@ -956,7 +955,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       <ul class="list">${colCreators
         .map(
           (c) =>
-            `<li><a class="row" href="../../creators/${encodeURIComponent(c.account)}/">${portrait(c.avatar, '../../', 34)}<span>${escape(c.name)}<small>${escape(c.handle)} · ${escape(c.role)}</small></span></a></li>`,
+            `<li><a class="row" href="../../creators/${encodeURIComponent(c.account)}/">${portrait(c, '../../', 34)}<span>${escape(c.name)}<small>${escape(c.handle)} · ${escape(c.role)}</small></span></a></li>`,
         )
         .join('')}</ul>
       <h2>Curated workflows (${colPrompts.length})</h2>
@@ -1106,7 +1105,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       <ul class="list">${guideCreators
         .map(
           (c) =>
-            `<li><a class="row" href="../../creators/${encodeURIComponent(c.account)}/">${portrait(c.avatar, '../../', 34)}<span>${escape(c.name)}<small>${escape(c.handle)} · ${escape(c.role)}</small></span></a></li>`,
+            `<li><a class="row" href="../../creators/${encodeURIComponent(c.account)}/">${portrait(c, '../../', 34)}<span>${escape(c.name)}<small>${escape(c.handle)} · ${escape(c.role)}</small></span></a></li>`,
         )
         .join('')}</ul>
       <h2>Related playbooks</h2>
