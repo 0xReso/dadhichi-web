@@ -10,13 +10,25 @@
     <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png?v=relay-d" />
     <link rel="manifest" href="./brand/site.webmanifest?v=relay-d" />
     <link rel="alternate" type="application/atom+xml" title="Dadhichi — Creator AI Workflows" href="./feed.xml" />
-    <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="color-scheme" content="light" />
     <script>
-      try {
-        if (localStorage.getItem('dadhichi.mode') !== 'light')
-          document.documentElement.dataset.theme = 'dark'
-      } catch {}
+      // Everything the first paint depends on, so nothing changes when the app takes over.
+      {
+        const { dataset } = document.documentElement
+        // Another view is opening. The prerendered Home stays hidden behind the loading message.
+        if (location.hash.length > 2 || /[?&](id|item)=/.test(location.search)) dataset.route = ''
+        if (typeof navigator.share === 'function') dataset.share = ''
+        try {
+          if (localStorage.getItem('dadhichi.mode') !== 'light') {
+            dataset.theme = 'dark'
+            document.querySelector('meta[name=theme-color]').content = '#0a0d12'
+            document.querySelector('meta[name=color-scheme]').content = 'dark'
+          }
+          if (JSON.parse(localStorage.getItem('dadhichi.stack.v7'))?.ids?.length) dataset.stack = ''
+        } catch {}
+      }
     </script>
+    <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       if (location.hostname === 'dadhichi.works' || location.hostname === 'www.dadhichi.works') {
         ;(function (c, l, a, r, i, t, y) {
@@ -31,36 +43,29 @@
     </script>
     <style>
       /* The page before the app, and every load failure. It must work when no other file arrives. */
-      body { margin: 0; }
-      .boot { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 16px 2.5vw 48px; display: grid; grid-template-rows: auto 1fr; background: var(--bg, #f6f4ee); color: var(--ink, #121620); font: 15px/1.6 Manrope, -apple-system, BlinkMacSystemFont, sans-serif; }
-      .boot main { display: grid; align-content: start; }
-      .boot-mark { display: flex; align-items: center; gap: 9px; font: 640 24px/1 Manrope, sans-serif; letter-spacing: -0.034em; }
-      .boot-mark img { width: 32px; }
-      .boot-status, .problem { place-self: center; width: min(100%, 440px); padding: 18px 0 12px; box-sizing: border-box; }
-      .boot-status { animation: boot-in 0.2s 0.35s both; }
+      @layer boot {
+        body { margin: 0; background: #f6f4ee; color: #121620; font: 15px/1.6 Manrope, -apple-system, BlinkMacSystemFont, sans-serif; }
+        [data-theme='dark'] body { background: #0a0d12; color: #f5f3ed; }
+        .engraving, [data-theme='dark'] .on-light, :root:not([data-theme='dark']) .on-dark { display: none; }
+      }
+      [data-route] #root main { display: none; }
+      /* Loading and load failures sit over the page, so they never move it. */
+      .boot { position: fixed; inset: 0; z-index: 50; display: grid; pointer-events: none; }
+      .boot-status, .problem { width: min(100%, 440px); padding: 18px 0 12px; box-sizing: border-box; }
+      .boot-status { place-self: center; pointer-events: auto; animation: boot-in 0.2s 0.35s both; }
+      .problem { place-self: center; }
       .boot-status p, .problem p { margin: 0 0 12px; color: var(--muted, #586174); }
       .boot-status progress { display: block; width: 100%; height: 3px; margin-bottom: 10px; appearance: none; border: 0; background: var(--recess, #edeae2); }
       .boot-status progress::-webkit-progress-bar { background: var(--recess, #edeae2); }
       .boot-status progress::-webkit-progress-value { background: var(--accent, #b8331a); }
       .boot-status progress::-moz-progress-bar { background: var(--accent, #b8331a); }
-      .boot-overview { max-width: 1060px; margin: 0 auto; width: 100%; min-width: 0; }
-      .boot-overview :is(nav, footer) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 14px; }
-      .boot-overview footer { margin-top: 32px; }
-      .boot-overview a { color: inherit; text-underline-offset: 3px; }
-      .boot-intro { text-align: center; padding: clamp(32px, 4.8vw, 78px) 0; }
-      .boot-intro .source-link { font-size: 13px; }
-      .boot-intro h1 { margin: 18px 0; text-wrap: balance; font: 650 clamp(46px, 6.1vw, 96px)/1.04 Manrope, sans-serif; letter-spacing: -0.057em; }
-      .boot-intro em { color: var(--accent, #b8331a); font-style: normal; }
-      .boot-intro p { max-width: 53ch; margin: auto; text-wrap: balance; color: var(--muted, #586174); font-size: clamp(16px, 1.3vw, 19px); }
-      .boot-intro .intro-links { display: flex; justify-content: center; margin-top: 24px; }
-      .boot-intro .intro-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 19px; font-size: 14px; font-weight: 590; text-decoration: none; background: var(--accent, #b8331a); color: var(--bg, #f6f4ee); }
-      .boot-intro .intro-meta { margin: 14px auto 16px; font-size: 13px; line-height: 1.5; }
-      .boot-overview h2 { margin: 22px 0 8px; font: 600 20px/1.25 Manrope, sans-serif; letter-spacing: -0.02em; }
-      .boot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 32px; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); padding-top: 12px; }
-      .boot-grid ul { list-style: none; padding: 0; margin: 0; }
-      .boot-grid li { padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
-      .boot-grid a { color: inherit; text-decoration: none; }
-      .boot-grid a:hover, .boot-grid a:focus-visible { text-decoration: underline; }
+      :root:not([data-route]) .boot-status { place-self: end center; width: min(100% - 32px, 440px); margin-bottom: 16px; padding: 0; }
+      :root:not([data-route]) .boot-status progress { position: fixed; inset: 0 0 auto; height: 2px; margin: 0; }
+      :root:not([data-route]) .boot-status:not(.slow) > [role='status'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      :root:not([data-route]) .boot-status:is(.slow, :has(.problem)) { padding: 16px 20px; border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line, #1216201f), 0 12px 40px #0004; }
+      :root:not([data-route]) .boot-status.slow > p { margin: 0; }
+      :root:not([data-route]) .boot-status .problem { width: auto; padding: 0; }
+      :root:not([data-route]) .boot-status .problem :is(h1, h2) { font-size: 22px; }
       .problem :is(h1, h2) { margin: 0 0 10px; font: 500 36px/1.12 Manrope, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
       .problem button { min-height: 44px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink, #121620); color: var(--bg, #f6f4ee); font: 550 15px Manrope, -apple-system, sans-serif; cursor: pointer; }
       .problem button + p { margin-top: 12px; min-height: 1.6em; }
@@ -69,15 +74,9 @@
       .problem-page { display: grid; min-height: 60vh; padding: 0 20px; }
       .problem-page.over { position: fixed; inset: 0; z-index: 90; background: var(--bg, #f6f4ee); }
       .problem-close { position: absolute; top: 16px; right: 16px; min-height: 44px; }
-      [data-theme='dark'] .boot-mark .light, :root:not([data-theme='dark']) .boot-mark .dark { display: none; }
-      [data-theme='dark'] .boot { background: var(--bg, #0a0d12); color: var(--ink, #f5f3ed); }
       [data-theme='dark'] :is(.boot, .problem-page) p { color: var(--muted, #9aa4b8); }
-      [data-theme='dark'] .boot-intro em { color: var(--accent, #ff9477); }
-      [data-theme='dark'] .boot-intro .intro-links a { color: var(--bg, #0a0d12); background: var(--accent, #ff9477); }
       [data-theme='dark'] .problem button { background: var(--ink, #f5f3ed); color: var(--bg, #0a0d12); }
-      @media (max-width: 1060px) { .boot { padding: 10px 18px; } }
-      @media (max-width: 700px) { .boot { padding: 12px; } .boot-mark { gap: 6px; font-size: 20.75px; } .boot-mark img { width: 27px; height: 27px; } .boot-status, .problem { padding-inline: 8px; } }
-      @media (max-width: 365px) { .boot-mark { font-size: 18.6px; } }
+      @media (max-width: 700px) { .boot-status, .problem { padding-inline: 8px; } }
       @keyframes boot-in { from { opacity: 0; } }
     </style>
     <script>
@@ -111,7 +110,7 @@
           box.dataset.problem = kind
           const alert = el('div', '')
           alert.setAttribute('role', 'alert')
-          alert.append(el(document.querySelector('.boot-overview') ? 'h2' : 'h1', title), el('p', text + (code ? ' Error code: ' + code + '.' : '')))
+          alert.append(el(document.querySelector('#boot') && document.documentElement.dataset.route === undefined ? 'h2' : 'h1', title), el('p', text + (code ? ' Error code: ' + code + '.' : '')))
           const status = el('p', '')
           status.setAttribute('role', 'status')
           const button = el('button', label)
@@ -140,32 +139,37 @@
       })()
       addEventListener('error', (e) => {
         const main = document.getElementById('boot')
-        if (main && (e.target?.type === 'module' || e.target?.rel === 'modulepreload'))
-          boot.problem(main.querySelector('.boot-status') || main.lastElementChild, navigator.onLine ? 'outdated' : 'offline')
+        const file = e.target?.type === 'module' ? e.target.src : e.target?.rel === 'modulepreload' ? e.target.href : ''
+        // Only the app's own files. Blocked analytics are not a problem with the page.
+        if (main && file.startsWith(location.origin + '/'))
+          boot.problem(main.querySelector('.boot-status'), navigator.onLine ? 'outdated' : 'offline')
       }, true)
+      // Links on the prerendered Home already work. Its buttons need the app, so say what they wait for.
+      addEventListener('click', (e) => {
+        if (e.target.closest?.('#root button')) document.querySelector('#boot .boot-status')?.classList.add('slow')
+      })
     </script>
   </head>
   <body>
-    <div id="root">
-      <div class="boot" id="boot">
-        <div class="boot-mark">
-          <!-- The build puts both marks in the page, so they show when nothing else loads. -->
-          <img class="light" src="__MARK_LIGHT__" width="32" height="32" alt="" />
-          <img class="dark" src="__MARK_DARK__" width="32" height="32" alt="" />
-          Dadhichi
-        </div>
-        <main>
-          <div class="boot-status">
-            <progress aria-label="Loading the library" max="__LIBRARY_BYTES__"></progress>
-            <p role="status">Loading the library…</p>
-          </div>
-          <noscript>
-            <style>.boot-status { display: none }</style>
-          </noscript>
-          <!--HOME_STATIC-->
-        </main>
+    <!--FONT_WAIT-->
+    <!-- The build renders Home here with the app's own components, and the app hydrates it in place. -->
+    <div id="root"><!--HOME_APP--></div>
+    <div class="boot" id="boot">
+      <div class="boot-status">
+        <progress aria-label="Loading the library" max="__LIBRARY_BYTES__"></progress>
+        <p role="status">Loading the library…</p>
       </div>
     </div>
+    <noscript>
+      <style>
+        button, .header .vr, .portrait, #boot { display: none !important; }
+        .boot-overview { width: 90%; max-width: 1190px; margin: 0 auto 48px; }
+        .boot-overview h2 { margin: 22px 0 8px; font: 600 20px/1.25 var(--display); letter-spacing: -0.02em; }
+        .boot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 32px; border-top: 1px solid var(--line); }
+        .boot-grid li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+      </style>
+      <!--HOME_STATIC-->
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

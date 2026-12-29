@@ -4,7 +4,7 @@ import { useInView } from 'motion/react'
 import { ArrowRight, Pause, Play } from 'lucide-react'
 import { engineers, hue, meta } from './data'
 import { Affiliation, Avatar, IconButton } from './ui'
-import { useDesk } from './state'
+import { useDesk, useReady, useReduced } from './state'
 
 // Keep the original six specialties up front, then include the entire directory.
 const creators = [...new Set([
@@ -21,18 +21,13 @@ export function Spotlight() {
     const frame = requestAnimationFrame(() => rail.current?.scrollIntoView({ block: 'center' }))
     return () => cancelAnimationFrame(frame)
   }, [location])
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => setReduced(media.matches)
-    media.addEventListener('change', change)
-    return () => media.removeEventListener('change', change)
-  }, [])
+  const ready = useReady()
+  const reduced = useReduced()
   const [paused, pause] = useState(false)
   const [hover, setHover] = useState(false)
   const [focused, setFocused] = useState(false)
   const resumeAfter = useRef(0)
-  const running = visible && !reduced && !paused && !hover && !focused
+  const running = ready && visible && !reduced && !paused && !hover && !focused
   useEffect(() => {
     if (!running) return
     const el = rail.current!
@@ -91,7 +86,8 @@ export function Spotlight() {
           links[(index + (e.key === 'ArrowRight' ? 1 : -1) + links.length) % links.length].focus()
         }}
       >
-        {(reduced ? [false] : [false, true]).map(copy => (
+        {/* The second run only feeds the loop. It lands past the edge, so adding it later moves nothing. */}
+        {(reduced || !ready ? [false] : [false, true]).map(copy => (
           <div className="creator-run" key={String(copy)} aria-hidden={copy || undefined}>
             {creators.map(e => (
               <AppLink
@@ -101,8 +97,9 @@ export function Spotlight() {
                 style={{ '--hue': hue(e.account) } as CSSProperties}
               >
                 <span className="portrait">
-                  <Avatar person={e} size={62} />
-                  <Affiliation person={e} />
+                  {/* Below the first screen. Their space is set, and the app downloads first. */}
+                  {ready && <Avatar person={e} size={62} />}
+                  {ready && <Affiliation person={e} />}
                 </span>
                 <b>{e.name}</b>
                 <small>{e.regime}</small>

@@ -71,12 +71,15 @@ async function read({ response, stop }: Request, onBytes: (n: number) => void): 
 
 /** Resolves only with a usable library. Until then the visitor sees progress, or a problem with a retry. */
 export async function loadLibrary(): Promise<Library> {
+  // Home already uses the reading face. Other views would only ask for it once they show, then rewrap.
+  if (document.documentElement.dataset.route !== undefined) document.fonts.load("1em 'Source Serif 4'").catch(() => {})
   const host = document.querySelector('#boot .boot-status')!
   const loading = [...host.children]
   const bar = host.querySelector('progress')!
   const label = host.querySelector('[role=status]')!
   for (let request = boot.first; ; request = boot.request('reload')) {
     const slow = window.setTimeout(() => {
+      host.classList.add('slow')
       label.textContent = 'Still loading the library. It is a large file, so a slow connection needs a little longer.'
     }, 6000)
     try {
@@ -86,6 +89,7 @@ export async function loadLibrary(): Promise<Library> {
     } catch (error) {
       const { kind, code } = error as LoadError
       await new Promise<void>((retry) => boot.problem(host, kind, retry, code))
+      host.classList.remove('slow')
       bar.removeAttribute('value')
       label.textContent = 'Trying again…'
       host.replaceChildren(...loading)

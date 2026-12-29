@@ -171,13 +171,17 @@ for (const rel of htmlFiles) {
 
   check('generated pages contain no retired IDs', urlPath, !hasRetiredId(html))
   check('site copy makes no tested claim', urlPath, !/\btested\b/i.test(siteCopy(html, urlPath)))
-  const linksIn = section => [...(section || '').matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
-    .map(([, href, label]) => [label, new URL(href, expectedCanonical).href.replace('https://dadhichi.works', '')])
+  // Home is prerendered from the app, so its labels sit among icons and comments.
+  const label = markup => markup.replace(/<!--.*?-->|<[^>]*>/gs, '').trim()
+  const linksIn = section => [...(section || '').matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)]
+    .map(([, href, markup]) => [label(markup), new URL(href, expectedCanonical).href.replace('https://dadhichi.works', '')])
   const menu = linksIn(html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1])
   const footer = new Map(linksIn(html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1]))
+  // Home carries the app's own search button instead of a link that opens the app.
   check('static menu links to Playbooks, Creators, Library and app Search', urlPath,
     JSON.stringify(menu) === JSON.stringify([['Playbooks', '/playbooks/'], ['Creators', '/creators/'],
-      ['Library', '/prompts/'], ['Search', '/#/search']]))
+      ['Library', '/prompts/'], ...(urlPath === '/' ? [] : [['Search', '/#/search']])]) &&
+    (urlPath !== '/' || /<button[^>]*class="search-trigger"/.test(html)))
   check('footer links to Collections, Guides and About', urlPath,
     ['Collections', 'Guides', 'About'].every(name => footer.get(name) === '/' + name.toLowerCase() + '/'))
   if (urlPath !== '/') {
@@ -191,8 +195,8 @@ for (const rel of htmlFiles) {
     check(
       'static Home hero repo link uses current open-source label and GitHub title',
       urlPath,
-      html.includes(`class="source-link" href="${publicRepo}" title="${OPEN_SOURCE.linkTitle}"`) &&
-        html.includes(`>${OPEN_SOURCE.label}</a>`),
+      label(html.match(new RegExp(`<a class="chapter source-link" href="${publicRepo}" title="${OPEN_SOURCE.linkTitle}"[^>]*>(.*?)</a>`, 's'))?.[1] || '') ===
+        OPEN_SOURCE.label,
     )
   }
   if (urlPath === '/') {

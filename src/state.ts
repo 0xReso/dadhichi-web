@@ -1,10 +1,22 @@
 import type { Drafts } from './drafts'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import type { Entry, Source } from './types'
 import type { parseRoute } from './data'
 import { get } from './data'
 import { targets } from './export'
 import { isRetired } from './routes'
+
+const never = () => () => {}
+/** False for the render that adopts the prerendered Home, which cannot know this browser's settings. */
+export const useReady = () => useSyncExternalStore(never, () => true, () => false)
+
+const reducedMotion = '(prefers-reduced-motion: reduce)'
+function watchMotion(change: () => void) {
+  const media = matchMedia(reducedMotion)
+  media.addEventListener('change', change)
+  return () => media.removeEventListener('change', change)
+}
+export const useReduced = () => useSyncExternalStore(watchMotion, () => matchMedia(reducedMotion).matches, () => false)
 
 export function useStored<T>(key: string, initial: T) {
   const id = 'dadhichi.' + key

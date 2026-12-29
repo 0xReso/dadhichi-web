@@ -62,6 +62,8 @@
 .prose a:is(:hover, :focus-visible) { background-size: 100% 100%; }
 @media (prefers-reduced-motion: reduce) {
   .spotlight { scrollbar-width: thin; }
+  /* The app leaves these out. The prerendered Home cannot. */
+  .motion-switch, .creators-title .icon { display: none; }
   .spotlight a .avatar { transform: none !important; }
   :is(.assets a, .destinations > *, svg.lucide) {
     translate: none !important;

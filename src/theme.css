@@ -424,6 +424,11 @@ kbd {
 .on-dark {
   display: var(--on-dark);
 }
+/* The page's first script records these, so the prerendered buttons are right before the app runs. */
+html:not([data-stack]) [data-needs='stack'],
+html:not([data-share]) [data-needs='share'] {
+  display: none;
+}
 .app-mark {
   flex-shrink: 0;
   object-fit: contain;

@@ -1,16 +1,19 @@
 import { AppLink } from './AppLink'
 import { copyText, publicRepo } from './provenance'
-import { memo, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { current, engineers, itemUrl, pad, resolve } from './data'
 import { HOME_COPY } from './home-copy'
 import { OPEN_SOURCE } from './open-source'
 import { Avatar, BrandMark } from './ui'
 import { Launch } from './Launch'
+import { useReduced } from './state'
 
 const picks = HOME_COPY.picks.flatMap(({ id, reason }) => resolve([id]).map((p) => ({ p, reason })))
 
+// The build and every browser must write the same path, and their last decimals differ.
+const to1 = (n: number) => n.toFixed(1)
 // A family of engraved waves, with a different phase for each featured workflow.
 export const Engraving = memo(function Engraving({ index }: { index: number }) {
   return (
@@ -21,10 +24,7 @@ export const Engraving = memo(function Engraving({ index }: { index: number }) {
         return (
           <path
             key={i}
-            d={`M -100 ${150 - t * 90}
-          C 65 ${-110 + crest}, 120 ${260 - t * 200}, 257 ${95 + 42 * Math.cos(t * 5 + index)}
-          S 432 ${-87 + t * 185}, 505 ${52 + t * 67}
-          S 655 ${140 - crest * 1.8}, 700 ${-60 + t * 145}`}
+            d={`M-100 ${to1(150 - t * 90)}C65 ${to1(crest - 110)} 120 ${to1(260 - t * 200)} 257 ${to1(95 + 42 * Math.cos(t * 5 + index))}S432 ${to1(t * 185 - 87)} 505 ${to1(52 + t * 67)}S655 ${to1(140 - crest * 1.8)} 700 ${to1(t * 145 - 60)}`}
           />
         )
       })}
@@ -36,7 +36,12 @@ export function Landing() {
   const start = useRef<{ x: number; y: number } | null>(null)
   const [index, select] = useState(0)
   const [paused, pause] = useState(false)
-  const reduced = useReducedMotion()
+  const reduced = useReduced()
+  // The first workflow arrives with the page. Only a change of workflow animates.
+  const shown = useRef(false)
+  useEffect(() => {
+    shown.current = true
+  }, [])
   const { p, reason } = picks[index]
   const step = (by: number) => select((i) => (i + by + picks.length) % picks.length)
   return (
@@ -148,7 +153,7 @@ export function Landing() {
             className="pick-body"
             aria-live="polite"
             aria-atomic="true"
-            initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+            initial={shown.current && { opacity: 0, y: reduced ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
           >
             <AppLink className="pick-author" to={'#/library?creator=' + p.creator!.account}>

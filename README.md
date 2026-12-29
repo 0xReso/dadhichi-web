@@ -39,6 +39,8 @@ npm run verify
 
 The build runs catalog integrity tests and TypeScript before Vite produces the static site in `dist/`. `npm run seo:check` validates metadata, structured data, crawlability, attribution and HTTP responses across all generated routes. Verification uses installed Google Chrome for desktop and mobile checks. Use `npm run preview` to browse the result.
 
+The build also renders Home with the app's own components and puts that markup in `index.html`. The app hydrates it in place once the library arrives, so the first paint and the running page must match. Anything that depends on the visitor's browser waits for `useReady()`, and verification fails if an element moves or is replaced.
+
 ## Project map
 
 - `src/` contains the React reader, search, exports and styles.

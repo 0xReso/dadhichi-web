@@ -1,6 +1,6 @@
 import { AppLink } from './AppLink'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react'
 import { Layers, Moon, Search, Sun } from 'lucide-react'
 import {
@@ -8,6 +8,7 @@ import {
   sanitizeStack,
   useDesk,
   useKeys,
+  useReady,
   useStored,
   type Modal,
   type Focus,
@@ -34,13 +35,14 @@ import './motion.css'
 
 const Studio = lazy(() => import('./Studio').then((m) => ({ default: m.Studio })))
 const Zen = lazy(() => import('./Reader').then((m) => ({ default: m.Zen })))
-const homeTitle = document.title
+const homeTitle = import.meta.env.SSR ? '' : document.title
 const pages = [
   ['library?view=playbooks', 'Playbooks'],
   ['library?view=creators', 'Creators'],
   ['library', 'Library'],
 ] as const
 function Header() {
+  const ready = useReady()
   const {
     dark,
     toggleDark,
@@ -59,12 +61,10 @@ function Header() {
   return (
     <header className="header">
       <AppLink className="logo" to="#/">
-        <img
-          width="32"
-          height="32"
-          alt=""
-          src={'brand/dadhichi-mark-plain-' + (dark ? 'dark' : 'light') + '.svg?v=relay-d'}
-        />{' '}
+        {['light', 'dark'].map((mode) => (
+          <img key={mode} className={'on-' + mode} width="32" height="32" alt=""
+            src={'brand/dadhichi-mark-plain-' + mode + '.svg?v=relay-d'} />
+        ))}{' '}
         Dadhichi
       </AppLink>
       <nav aria-label="Main">
@@ -86,27 +86,34 @@ function Header() {
           <span>Search</span>
           <kbd>⌘ K</kbd>
         </button>
-        {stack.ids.length > 0 && (
-          <IconButton label="Stack Studio" onClick={() => show({ kind: 'stack' })}>
+        {(!ready || stack.ids.length > 0) && (
+          <IconButton label="Stack Studio" needs={ready ? undefined : 'stack'} onClick={() => show({ kind: 'stack' })}>
             <Layers />
-            <motion.b key={stack.ids.length} initial={{ scale: 0 }} animate={{ scale: 1 }}>
-              {stack.ids.length}
-            </motion.b>
+            {ready && (
+              <motion.b key={stack.ids.length} initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                {stack.ids.length}
+              </motion.b>
+            )}
           </IconButton>
         )}
         <i className="vr" />
         <IconButton label={dark ? 'Use Porcelain' : 'Use Obsidian'} onClick={toggleDark}>
-          {dark ? <Sun /> : <Moon />}
+          <Sun className="on-dark" />
+          <Moon className="on-light" />
         </IconButton>
       </div>
     </header>
   )
 }
 function App() {
-  const [location, setLocation] = useState(parseRoute)
+  const [location, setLocation] = useState(import.meta.env.SSR ? { page: '', query: new URLSearchParams() } : parseRoute)
   const [modal, show] = useState<Modal | null>(null)
   const [focus, setFocus] = useState<Focus | null>(null)
-  const [mode, setMode] = useStored('mode', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+  const ready = useReady()
+  const [mode, setMode] = useStored(
+    'mode',
+    import.meta.env.SSR || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  )
   const [saved, setSaved] = useStored<string[]>('vault', [])
   const [stored, store] = useStored<Stack>('stack.v7', { ids: [], custom: {}, target: 'CLAUDE.md' })
   const stack = sanitizeStack(stored)
@@ -121,7 +128,7 @@ function App() {
     show(null)
     setFocus(next)
   }
-  const dark = mode === 'dark'
+  const dark = !ready || mode === 'dark'
   const toggleDark = () => setMode(dark ? 'light' : 'dark')
   const save = (id: string) => setSaved(saved.includes(id) ? saved.filter((v) => v !== id) : [id, ...saved])
   function setStack(next: Stack) {
@@ -210,7 +217,11 @@ function App() {
     }
   }, true)
   const page = location.page
+  const opened = useRef(page)
   useEffect(() => {
+    // The visitor may have scrolled Home while the library loaded.
+    if (opened.current === page) return
+    opened.current = page
     window.scrollTo(0, 0)
   }, [page])
   useEffect(() => {
@@ -288,15 +299,31 @@ function App() {
     </Context.Provider>
   )
 }
-createRoot(document.getElementById('root')!).render(
+/** Clears the loading message before the first view paints, even when that view is an error. */
+function Opened() {
+  useLayoutEffect(() => {
+    document.getElementById('boot')?.remove()
+    delete document.documentElement.dataset.route
+  }, [])
+  return null
+}
+export const app = (
   <MotionConfig
     reducedMotion="user"
     transition={{ type: 'spring', stiffness: 370, damping: 33, mass: 0.85 }}
   >
+    <Opened />
     <LayoutGroup>
       <Recovery view="app">
         <App />
       </Recovery>
     </LayoutGroup>
-  </MotionConfig>,
+  </MotionConfig>
 )
+if (!import.meta.env.SSR) {
+  const root = document.getElementById('root')!
+  // The build prerenders Home. Any other view replaces it.
+  if (root.firstElementChild && !['library', 'trending', 'brand'].includes(parseRoute().page))
+    startTransition(() => void hydrateRoot(root, app))
+  else createRoot(root).render(app)
+}

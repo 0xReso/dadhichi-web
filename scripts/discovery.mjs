@@ -158,6 +158,18 @@ const styles =
 ` + readFileSync(new URL('./pages.css', import.meta.url), 'utf8')
 const stylesheet = 'assets/pages-' + createHash('sha256').update(styles).digest('hex').slice(0, 10) + '.css'
 
+/** Opens every page's body. Text laid out before Manrope arrives wraps differently, then moves when it does,
+ * so the first frame waits for the preloaded file. After three seconds it shows the page regardless. */
+export const fontWait = `<script>
+if (document.fonts && !document.fonts.check('1em Manrope')) {
+  document.documentElement.style.background = 'var(--bg)'
+  document.body.hidden = true
+  var show = function() { document.body.hidden = false; document.documentElement.style.background = '' }
+  document.fonts.load('1em Manrope').then(show, show)
+  setTimeout(show, 3000)
+}
+</script>`
+
 // The button stays hidden until this runs, because it can do nothing without JavaScript.
 const copyScript = `<script>
 document.querySelectorAll('button[data-copy]').forEach(function(button) {
@@ -252,7 +264,7 @@ function externalLinkLabel(key, url) {
   }
 }
 
-/** Semantic pre-hydration overview for `/` so non-JS crawlers & first paint see the same creator-first discovery structure. */
+/** What the interactive parts of Home hold, for readers and crawlers without JavaScript. The page itself is prerendered. */
 export function homeStaticHtml(data) {
   const entries = new Map(data.prompts.filter((p) => p.status === 'current').map((p) => [p.id, p]))
   const activeCreators = data.engineers.filter((e) => e.promptIds.some((id) => entries.has(id)))
@@ -260,16 +272,8 @@ export function homeStaticHtml(data) {
   const featuredAccounts = ['poteto', 'mattpocockuk', 'obra', 'emilkowalski_', 'pbakaus', 'garrytan', 'steipete', 'addyosmani', 'theo', 'steveklabnik']
     .map((id) => people.get(id))
     .filter(Boolean)
-  const { heading, intro, buttonLabel, staticHref, smallLine, picks } = HOME_COPY
+  const { picks } = HOME_COPY
   return `<section class="boot-overview" aria-label="Dadhichi creator-first workflow library">
-  ${navigation('./')}
-  <div class="boot-intro">
-    <a class="source-link" href="${escape(publicRepo)}" title="${escape(OPEN_SOURCE.linkTitle)}" aria-label="${escape(`${OPEN_SOURCE.label} — ${OPEN_SOURCE.linkTitle}`)}">${escape(OPEN_SOURCE.label)}</a>
-    <h1>${escape(heading.plain)}<br> <em>${escape(heading.italic)}</em></h1>
-    <p class="boot-lede">${escape(intro)}</p>
-    <div class="intro-links"><a href="${escape(staticHref)}">${escape(buttonLabel)}</a></div>
-    <p class="intro-meta">${escape(smallLine(entries.size, activeCreators.length))}</p>
-  </div>
   <div class="boot-grid">
     <div>
       <h2>Featured workflows</h2>
@@ -286,7 +290,6 @@ export function homeStaticHtml(data) {
       ).join('')}</ul>
     </div>
   </div>
-  <footer>${footerLinks('./')}<a href="#/brand">Brand Kit</a></footer>
 </section>`
 }
 
@@ -390,8 +393,10 @@ export function discovery(data, base, emit, contact) {
 ${head}
 <link rel="icon" href="${root}brand/favicon.svg?v=relay-d">
 <link rel="alternate" type="application/atom+xml" title="Dadhichi — Creator AI Workflows" href="${root}feed.xml">
-<script>try{if(localStorage.getItem('dadhichi.mode')!=='light')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<meta name="color-scheme" content="light">
+<script>try{if(localStorage.getItem('dadhichi.mode')!=='light'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=color-scheme]').content='dark'}}catch(e){}</script>
 <script>if(location.hostname==='dadhichi.works'||location.hostname==='www.dadhichi.works'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zzroq5x194');}</script>
+<link rel="preload" href="${root}fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}${stylesheet}">
 <script>
 document.addEventListener('error', function(event) {
@@ -402,7 +407,7 @@ document.addEventListener('error', function(event) {
   if (backup) img.src = backup
   else img.remove()
 }, true)
-</script></head><body><header><a class="brand" href="${root}">${['light', 'dark']
+</script></head><body>${fontWait}<header><a class="brand" href="${root}">${['light', 'dark']
       .map(
         (mode) =>
           `<img class="on-${mode}" src="${root}brand/dadhichi-mark-plain-${mode}.svg?v=relay-d" width="30" height="30" alt="">`,

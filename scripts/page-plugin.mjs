@@ -1,6 +1,10 @@
-import { discovery, homeMetadata, homeStaticHtml } from './discovery.mjs'
+import { discovery, fontWait, homeMetadata, homeStaticHtml } from './discovery.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, statSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import react from '@vitejs/plugin-react'
+import { renderToString } from 'react-dom/server'
+import { build } from 'vite'
 
 // CI passes the commit it built. Local builds say so, because the tree may hold uncommitted work.
 export function buildId() {
@@ -15,21 +19,40 @@ export function buildId() {
 }
 
 const file = (path) => new URL('../public/' + path, import.meta.url)
-const mark = (theme) =>
-  'data:image/svg+xml;base64,' + readFileSync(file(`brand/dadhichi-mark-plain-${theme}.svg`)).toString('base64')
 
-/** Puts the build id, the marks, initial semantic home HTML and the real size of the library in the HTML. */
+/** Renders Home with the app's own components, so the first paint and the running app are the same page. */
+async function prerender(library, { root, mode }) {
+  const outDir = 'node_modules/.prerender'
+  // The markup only needs class names, so the styles stay with the main build.
+  const skipStyles = { name: 'skip-styles', enforce: 'pre', load: (id) => (id.endsWith('.css') ? '' : undefined) }
+  await build({
+    root, mode, configFile: false, logLevel: 'warn', plugins: [skipStyles, react()],
+    build: { ssr: 'src/main.tsx', outDir, emptyOutDir: true, copyPublicDir: false, minify: false,
+      rolldownOptions: { output: { entryFileNames: 'main.mjs' } } },
+  })
+  globalThis.prerenderLibrary = library
+  const { app } = await import(pathToFileURL(root + '/' + outDir + '/main.mjs').href + '?' + Date.now())
+  // React puts image preloads first. The images are right there in the markup.
+  return renderToString(app).replace(/^(<link[^>]*>)+/, '')
+}
+
+/** Puts the build id, the prerendered Home and the real size of the library in the HTML. */
 export function page() {
-  let base, contact
+  let base, contact, home, site
   const catalog = () => JSON.parse(readFileSync(file('data/library.json'), 'utf8'))
   return {
     name: 'dadhichi-page',
     configResolved(config) {
+      site = config
       contact = config.env.VITE_PROBLEM_CONTACT || 'https://github.com/0xReso/dadhichi-web/issues/new'
-      const site = new URL(config.env.VITE_SITE_URL || 'https://dadhichi.works/')
-      if (!/^https?:$/.test(site.protocol) || site.search || site.hash || site.username || site.password)
+      const url = new URL(config.env.VITE_SITE_URL || 'https://dadhichi.works/')
+      if (!/^https?:$/.test(url.protocol) || url.search || url.hash || url.username || url.password)
         throw Error('VITE_SITE_URL must be a site base URL')
-      base = site.href.replace(/\/?$/, '/')
+      base = url.href.replace(/\/?$/, '/')
+    },
+    // The dev server starts without a prerendered Home and mounts the app instead.
+    async buildStart() {
+      home = site.command === 'build' ? await prerender(catalog(), site) : ''
     },
     generateBundle() {
       const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
@@ -41,10 +64,10 @@ export function page() {
       return {
         html: html
           .replace('<!--DISCOVERY-->', () => homeMetadata(base, data))
+          .replace('<!--FONT_WAIT-->', () => fontWait)
+          .replace('<!--HOME_APP-->', () => home)
           .replace('<!--HOME_STATIC-->', () => homeStaticHtml(data))
-          .replace('__LIBRARY_BYTES__', String(statSync(file('data/library.json')).size))
-          .replace('__MARK_LIGHT__', mark('light'))
-          .replace('__MARK_DARK__', mark('dark')),
+          .replace('__LIBRARY_BYTES__', String(statSync(file('data/library.json')).size)),
         tags: [{ tag: 'meta', attrs: { name: 'dadhichi-build', content: buildId() }, injectTo: 'head' }],
       }
     },

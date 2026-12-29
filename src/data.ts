@@ -3,7 +3,11 @@ import { loadLibrary } from './load'
 import { hashFor, parseAddress } from './routes'
 import type { Entry, Library, Trend } from './types'
 
-export const data: Library = await loadLibrary()
+declare global {
+  // Set by the build, which renders Home from the same catalog the page will download.
+  var prerenderLibrary: Library
+}
+export const data: Library = import.meta.env.SSR ? prerenderLibrary : await loadLibrary()
 export const { meta, engineers, playbooks, stacks, students } = data
 export function stackFor(playbookId: string) {
   return stacks.find(stack => stack.playbookId === playbookId)

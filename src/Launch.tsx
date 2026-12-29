@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Share } from 'lucide-react'
-import { useDesk } from './state'
+import { useDesk, useReady } from './state'
 import { BrandMark } from './ui'
 
 const chats = [
@@ -12,6 +12,7 @@ const chats = [
 // Keep private edits out of URLs. Only offer a deeplink for short published text.
 export function Launch({ text, edited = false }: { text: string; edited?: boolean }) {
   const { toast } = useDesk()
+  const ready = useReady()
   const [status, setStatus] = useState<{
     text: string
     copied: boolean
@@ -57,8 +58,8 @@ export function Launch({ text, edited = false }: { text: string; edited?: boolea
         {cursor && cursor.length <= 2000 && (
           <a href={cursor} target="_blank" rel="noopener noreferrer" title="Open with prompt prefilled in Cursor"><BrandMark brand="cursor" /> Fill Cursor</a>
         )}
-        {typeof navigator.share === 'function' && (
-          <button onClick={share} aria-label="Share prompt to another app"><Share /></button>
+        {(!ready || typeof navigator.share === 'function') && (
+          <button data-needs="share" onClick={share} aria-label="Share prompt to another app"><Share /></button>
         )}
       </div>
       {current && (

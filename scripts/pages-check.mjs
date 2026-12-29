@@ -61,6 +61,8 @@ for (const file of ['search-public', 'search-public-held-out']) {
 }
 
 const browser = await chromium.launch({ channel: 'chrome' })
+// Home is prerendered, so its markup is there before the app. The loading message leaves when the app takes over.
+const appReady = page => page.locator('#boot').waitFor({ state: 'detached' })
 try {
   // 1. Every page, read with the browser's own HTML parser.
   const parser = await browser.newPage()
@@ -111,7 +113,7 @@ try {
     ['h1', 'p', '.intro-links a', '.intro-meta'].map(q => el.querySelector(q).textContent.trim()))
   const staticHome = await browser.newPage({ javaScriptEnabled: false })
   await staticHome.goto(base)
-  const intro = await readIntro(staticHome.locator('.boot-intro'))
+  const intro = await readIntro(staticHome.locator('.intro'))
   assert.deepEqual(intro, [HOME_COPY.heading.plain + ' ' + HOME_COPY.heading.italic, HOME_COPY.intro,
     HOME_COPY.buttonLabel, HOME_COPY.smallLine(prompts.length, people.size)])
   assert.deepEqual(await staticHome.locator('.intro-links a').evaluateAll(list => list.map(a => a.getAttribute('href'))),
@@ -122,7 +124,7 @@ try {
     const page = await browser.newPage({ reducedMotion, viewport: { width: 1366, height: 844 } })
     page.setDefaultTimeout(5000)
     await page.goto(base)
-    await page.locator('.intro .source-link').waitFor()
+    await appReady(page)
     const links = await page.evaluate(() => ({
       internal: Array.from(document.links).filter(a => a.origin === location.origin).map(a => a.href),
       hashes: Array.from(document.querySelectorAll('a[href*="#/"]'), a => a.getAttribute('href')),
@@ -142,7 +144,7 @@ try {
   const nav = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1366, height: 844 } })
   nav.setDefaultTimeout(5000)
   await nav.goto(base)
-  await nav.locator('.intro .source-link').waitFor()
+  await appReady(nav)
   await nav.evaluate(() => { window.sameDocument = true })
   const creators = nav.locator('.header nav').getByText('Creators', { exact: true })
   const spotlight = nav.locator('.spotlight a').first()
@@ -203,20 +205,66 @@ try {
     await page.goto(base)
     await page.locator('.boot-status [data-problem="' + kind + '"] [role=alert] h2').waitFor()
     assert.equal(await page.locator('h1').count(), 1)
-    assert.equal(await page.locator('.boot-intro h1').textContent(), intro[0])
-    await page.locator('.boot-grid a[href^="./creators/"]').first().waitFor()
+    assert.equal(await page.locator('.intro h1').textContent(), intro[0])
+    await page.locator('.spotlight a[href^="./creators/"]').first().waitFor()
     await page.getByRole('button', { name: 'Try again' }).click()
-    await page.locator('.intro .source-link').waitFor()
-    note('failed downloads preserve Home and retry restores the app', kind, !(await page.locator('#boot').count()))
+    await appReady(page)
+    note('failed downloads preserve Home and retry restores the app', kind, await page.locator('.intro .source-link').isVisible())
     await page.close()
   }
+
+  // The app adopts the prerendered Home: the same elements, in the same place, with no entrance replayed.
+  const takeovers = [390, 1440].flatMap(width => ['no-preference', 'reduce'].flatMap(motion => ['light', 'dark'].map(theme => [width, motion, theme])))
+  await Promise.all(takeovers.map(async ([width, reducedMotion, theme]) => {
+    const where = `${width} ${reducedMotion} ${theme}`
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion })
+    await context.addInitScript(mode => {
+      localStorage.setItem('dadhichi.mode', mode)
+      localStorage.setItem('dadhichi.stack.v7', JSON.stringify({ ids: ['anthropic-frontend-design'], custom: {}, target: 'CLAUDE.md' }))
+    }, theme)
+    const page = await context.newPage()
+    page.setDefaultTimeout(5000)
+    const problems = []
+    page.on('pageerror', e => problems.push(e.message))
+    page.on('console', m => m.type() === 'error' && /hydrat|did not match/i.test(m.text()) && problems.push(m.text()))
+    // Ad blockers stop the analytics script the host adds. That is not a problem with the page.
+    await page.route('https://blocked.test/**', route => route.abort())
+    let release
+    const held = new Promise(done => { release = done })
+    await page.route('**/data/library.json', async route => { await held; await route.continue() })
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await page.evaluate(() => new Promise(done => document.head.append(Object.assign(document.createElement('script'),
+      { type: 'module', src: 'https://blocked.test/beacon.js', onerror: () => setTimeout(done) }))))
+    note('blocked third-party scripts show no error', where, !(await page.locator('.problem').count()))
+    const measure = () => page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished))
+      window.parts ??= ['.logo', '.search-trigger', '.header .vr', '.intro .source-link', '.intro h1', '.intro-links a', '.intro-meta',
+        '.pick', '.pick-title', '.launch', '.destinations', '.creators', '.spotlight a', '.origin', '.shelves footer'].map(q => [q, document.querySelector(q)])
+      return parts.map(([q, el]) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return [q, el === document.querySelector(q), ...[x + (el.closest('.creator-run')?.parentElement.scrollLeft ?? 0), y + scrollY, width, height].map(Math.round)].join(' ')
+      })
+    })
+    const before = await measure()
+    await page.evaluate(() => { window.replays = 0; document.addEventListener('animationstart', () => replays++, true); scrollTo(0, 120) })
+    release()
+    await appReady(page)
+    await page.waitForTimeout(150)
+    const after = await measure()
+    note('the app keeps every prerendered element in place', `${where}: ${after.find((part, i) => part !== before[i])}`,
+      after.every(part => part.split(' ').includes('true')) && after.join() === before.join())
+    note('the app replays no entrance and keeps the scroll position', where, await page.evaluate(() => !replays && scrollY === 120))
+    note('the prerendered Home hydrates without errors', `${where}: ${problems[0]}`, !problems.length)
+    await context.close()
+  }))
 
   const app = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1366, height: 844 } })
   app.setDefaultTimeout(5000)
   const button = name => app.getByRole('button', { name, exact: true })
   const studio = app.locator('.header [aria-label="Stack Studio"]')
   await app.goto(base)
-  await app.locator('.intro').waitFor()
+  await appReady(app)
   assert.equal(await studio.count(), 0)
   await app.goto(base + '#/library?id=anthropic-frontend-design')
   await app.locator('.reader .actions').waitFor()
@@ -343,7 +391,7 @@ try {
     page.on('pageerror', e => problems.push(e.message))
     page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
     await page.goto(base)
-    await page.locator('.intro .source-link').waitFor()
+    await appReady(page)
     await page.evaluate(() => document.fonts.ready)
     const screen = async name => {
       const where = `${name}-${width}-${theme}`

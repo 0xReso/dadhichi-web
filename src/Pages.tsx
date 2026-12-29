@@ -12,6 +12,10 @@ const logoRules = [
   { ok: false, name: 'frame', title: 'Don’t draw a frame', text: 'Use the tile file if you need a shape behind it.' },
 ]
 
+// The space each file needs before it arrives.
+const fileSize = (id: string) =>
+  id === 'og-card' ? { width: 1200, height: 630 } : id.startsWith('wordmark') ? { width: 268, height: 72 } : { width: 64, height: 64 }
+
 const typefaces = [
   ['Manrope', 'Interface and headings'],
   ['Geist', 'Prompt reader'],
@@ -42,7 +46,7 @@ export function Brand() {
       <div className="assets">
         {kit.assets.map((a) => (
           <a key={a.id} href={a.path + '?v=relay-d'} download data-theme={a.surface} data-asset={a.id}>
-            <img src={a.path + '?v=relay-d'} alt={a.label} />
+            <img src={a.path + '?v=relay-d'} alt={a.label} {...fileSize(a.id)} />
             <div>
               {a.label} <Download />
             </div>
@@ -53,7 +57,7 @@ export function Brand() {
       <div className="brand-use brand-guide">
         <figure>
           <div className="brand-space">
-            <img src={`brand/dadhichi-wordmark-${mode}.svg?v=relay-d`} alt="Dadhichi logo inside its clear space" />
+            <img src={`brand/dadhichi-wordmark-${mode}.svg?v=relay-d`} width="268" height="72" alt="Dadhichi logo inside its clear space" />
           </div>
           <figcaption>
             <b>Clear space</b>
@@ -66,6 +70,8 @@ export function Brand() {
               <span key={size}>
                 <img
                   src={`brand/dadhichi-mark-${size > 24 ? 'plain' : 'small'}-${mode}.svg?v=relay-d`}
+                  width={size}
+                  height={size}
                   style={{ width: size, height: size }}
                   alt=""
                 />
@@ -84,7 +90,7 @@ export function Brand() {
         {logoRules.map(({ ok, name, title, text }) => (
           <figure key={name} className={ok ? 'yes' : 'no'}>
             <div className="art">
-              <img className={name} src={`brand/dadhichi-mark-plain-${mode}.svg?v=relay-d`} alt="" />
+              <img className={name} src={`brand/dadhichi-mark-plain-${mode}.svg?v=relay-d`} width="64" height="64" alt="" />
             </div>
             <figcaption>
               <b>

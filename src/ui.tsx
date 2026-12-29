@@ -18,10 +18,13 @@ export function IconButton({
   active,
   disabled,
   className = '',
+  needs,
 }: {
   label: string
   children: ReactNode
   onClick: () => void
+  /** Prerendered on Home, but only shown to visitors who have this. */
+  needs?: 'stack'
   active?: boolean
   disabled?: boolean
   className?: string
@@ -31,6 +34,7 @@ export function IconButton({
       aria-label={label}
       aria-pressed={active}
       title={label}
+      data-needs={needs}
       className={'icon ' + className}
       disabled={disabled}
       onClick={onClick}

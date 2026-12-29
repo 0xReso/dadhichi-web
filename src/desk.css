@@ -76,6 +76,8 @@
 .portrait {
   position: relative;
   display: grid;
+  width: 62px;
+  height: 62px;
 }
 .portrait .affiliation {
   position: absolute;
