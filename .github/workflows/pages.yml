@@ -98,11 +98,14 @@ jobs:
               -w '%{response_code} %{redirect_url}' "https://dadhichi.works/$1") &&
               [ "$result" = "$2 ${3:-}" ]
           }
+          # A unique query skips edge copies that still carry an earlier release's headers.
           check_avatar() {
             local cache
             cache=$(curl --fail --silent --show-error --max-time 15 -o /dev/null \
-              -w '%header{cache-control}' "https://dadhichi.works/$1") &&
-              [[ "$cache" =~ max-age=86400([,[:space:]]|$) && "$cache" != *immutable* ]]
+              -w '%header{cache-control}' "https://dadhichi.works/$1?release-check=$GITHUB_SHA-$RANDOM$RANDOM") &&
+              [[ "$cache" =~ max-age=86400([,[:space:]]|$) && "$cache" != *immutable* ]] && return 0
+            echo "Observed Cache-Control: ${cache:-<empty>}" >&2
+            return 1
           }
 
           bundles=(dist/assets/index-*.js)
