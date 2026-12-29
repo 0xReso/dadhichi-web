@@ -42,7 +42,12 @@ export function Landing() {
   return (
     <section className="landing" aria-label="Featured creators">
       <div className="intro">
-        <a className="chapter source-link" href={publicRepo} aria-label={OPEN_SOURCE.label}>
+        <a
+          className="chapter source-link"
+          href={publicRepo}
+          title={OPEN_SOURCE.linkTitle}
+          aria-label={`${OPEN_SOURCE.label} — ${OPEN_SOURCE.linkTitle}`}
+        >
           <BrandMark brand="github" size={16} /> {OPEN_SOURCE.label} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <h1>

@@ -51,7 +51,12 @@ export function Desk() {
           </div>
         </section>
         <footer>
-          <a className="footer-source" href={publicRepo}>
+          <a
+            className="footer-source"
+            href={publicRepo}
+            title={OPEN_SOURCE.linkTitle}
+            aria-label={`${OPEN_SOURCE.label} — ${OPEN_SOURCE.linkTitle}`}
+          >
             <BrandMark brand="github" size={18} /> {OPEN_SOURCE.label} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           {problemContact && (

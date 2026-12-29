@@ -264,7 +264,7 @@ export function homeStaticHtml(data) {
   return `<section class="boot-overview" aria-label="Dadhichi creator-first workflow library">
   ${navigation('./')}
   <div class="boot-intro">
-    <a class="source-link" href="${escape(publicRepo)}">${escape(OPEN_SOURCE.label)}</a>
+    <a class="source-link" href="${escape(publicRepo)}" title="${escape(OPEN_SOURCE.linkTitle)}" aria-label="${escape(`${OPEN_SOURCE.label} — ${OPEN_SOURCE.linkTitle}`)}">${escape(OPEN_SOURCE.label)}</a>
     <h1>${escape(heading.plain)}<br> <em>${escape(heading.italic)}</em></h1>
     <p class="boot-lede">${escape(intro)}</p>
     <div class="intro-links"><a href="${escape(staticHref)}">${escape(buttonLabel)}</a></div>
@@ -409,7 +409,7 @@ document.addEventListener('error', function(event) {
       )
       .join('')}Dadhichi</a>
 ${navigation(root, activeSection)}</header><main>${body}</main>
-<footer><a href="${escape(publicRepo)}" rel="noopener noreferrer">${escape(OPEN_SOURCE.label)}</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
+<footer><a href="${escape(publicRepo)}" rel="noopener noreferrer" title="${escape(OPEN_SOURCE.linkTitle)}" aria-label="${escape(`${OPEN_SOURCE.label} — ${OPEN_SOURCE.linkTitle}`)}">${escape(OPEN_SOURCE.label)}</a>${footerLinks(root)}${report ? `<a href="${escape(report)}" rel="noopener noreferrer">Corrections &amp; removals</a>` : ''}</footer></body></html>`
   }
 
   function publish(path, heading, summary, body, root, options = {}) {

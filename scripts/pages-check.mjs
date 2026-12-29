@@ -376,8 +376,12 @@ try {
       const box = await link.boundingBox()
       note('homepage source links identify the public repository', where,
         await link.getAttribute('href') === 'https://github.com/0xReso/dadhichi-web' &&
-        (await link.innerText()).includes(OPEN_SOURCE.label))
-      note('source links fit and have touch targets', where, box && box.x >= 0 && box.x + box.width <= width && box.height >= 44)
+        (await link.innerText()).trim() === OPEN_SOURCE.label &&
+        await link.getAttribute('title') === OPEN_SOURCE.linkTitle &&
+        (await link.getAttribute('aria-label') || '').includes(OPEN_SOURCE.linkTitle))
+      note('source links fit and have touch targets', where,
+        box && box.x >= 0 && box.x + box.width <= width && box.height >= 44 &&
+        await link.evaluate(el => el.scrollWidth <= el.clientWidth))
       const logo = link.locator('.mark-github:visible')
       note('GitHub mark matches the theme', where, await logo.count() === 1 &&
         await logo.evaluate((img, mode) => img.naturalWidth > 0 && img.classList.contains('on-' + mode), theme))

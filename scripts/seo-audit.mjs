@@ -3,6 +3,7 @@
 // structured data, link-graph, attribution, and crawler-policy invariants.
 
 import { HOME_COPY } from '../src/home-copy.ts'
+import { OPEN_SOURCE } from '../src/open-source.ts'
 import { publicRepo } from '../src/provenance.ts'
 import { hasRetiredId, siteCopy } from './catalog-checks.mjs'
 import { brandDefinition, description as homeDescription, isProfileUrl, title as homeTitle } from './discovery.mjs'
@@ -55,12 +56,14 @@ function walk(dir) {
 }
 walk(dist)
 
-// 0. Guard against curator credits, removed SVG share card, and removed portraits anywhere in dist
+// 0. Guard against curator credits, old repo labels, removed SVG share card, and removed portraits anywhere in dist
 const curatedCreditRe = /curated\s+by\s+(?:<[^>]+>\s*)*@?0xreso/i
+const staleRepoLabelRe = /open\s+source\s+on\s+github|give\s+a\s+star/i
 for (const rel of allFiles) {
   if (/\.(html|xml|txt|json|js)$/.test(rel)) {
     const content = readFileSync(join(dist, rel), 'utf8')
     check('dist artifacts contain no curator credit', rel, !curatedCreditRe.test(content))
+    check('dist artifacts contain no stale open-source or star label', rel, !staleRepoLabelRe.test(content))
   }
 }
 const forbiddenAssets = allFiles.filter((rel) => rel.endsWith('dadhichi-og.svg') || /0xReso-/i.test(rel))
@@ -177,6 +180,21 @@ for (const rel of htmlFiles) {
       ['Library', '/prompts/'], ['Search', '/#/search']]))
   check('footer links to Collections, Guides and About', urlPath,
     ['Collections', 'Guides', 'About'].every(name => footer.get(name) === '/' + name.toLowerCase() + '/'))
+  if (urlPath !== '/') {
+    check(
+      'static footer repo link uses current open-source label and GitHub title',
+      urlPath,
+      html.includes(`href="${publicRepo}" rel="noopener noreferrer" title="${OPEN_SOURCE.linkTitle}"`) &&
+        html.includes(`>${OPEN_SOURCE.label}</a>`),
+    )
+  } else {
+    check(
+      'static Home hero repo link uses current open-source label and GitHub title',
+      urlPath,
+      html.includes(`class="source-link" href="${publicRepo}" title="${OPEN_SOURCE.linkTitle}"`) &&
+        html.includes(`>${OPEN_SOURCE.label}</a>`),
+    )
+  }
   if (urlPath === '/') {
     const buttons = linksIn(html.match(/<div class="intro-links">([\s\S]*?)<\/div>/)?.[1])
     check('Home has one playbooks action and current counts', urlPath,
