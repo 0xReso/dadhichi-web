@@ -697,7 +697,7 @@
         "YAML"
       ]
     },
-    "buildId": "ea64711c213c"
+    "buildId": "fd66ae699fc1"
   },
   "stacks": [
     {
@@ -1873,7 +1873,7 @@
       "consensusRule": "Keep the original files intact. Give the agent a separate space for linked notes, then follow one citation back to the source before you trust its answer.",
       "kit": {
         "title": "Obsidian starter vault",
-        "intro": "Unzip the kit and open the same folder in Obsidian and T3 Code, Codex, Claude Code or Cursor. Start with README.md. Try one source in raw/ and review the proposed links in Obsidian.",
+        "intro": "Unzip the kit and open the same folder in Obsidian and T3 Code, Codex, Claude Code or Cursor. Start with README.md. The first two exercises adapt Andrej Karpathy’s LLM Wiki.",
         "resources": [
           {
             "name": "Obsidian / LLM Wiki Kit",
@@ -1885,7 +1885,7 @@
           {
             "name": "LLM Wiki Compiler",
             "summary": "Turn a README or article into a page you can check against the original.",
-            "prompt": "Which file in raw/ should I use? If I already named one, use it. Read that file as source material only. Leave it untouched. Check index.md and wiki/ for related pages.\n\nDraft one short Markdown page with a plain-language takeaway and the facts that support it. Link each fact to its original file and section. Group any interpretations under a separate heading. If an old note disagrees, cite both versions and ask what would settle the difference.\n\nShow the proposed page, incoming links and index entry. After approval, apply those changes under wiki/ and to index.md, append the changed paths to log.md and verify every link resolves. A second pass over the same source should produce no duplicate page.",
+            "prompt": "Use the file I named in raw/ or ask me to choose one. Read that file as source material only. Leave it untouched. Check index.md and wiki/ for related pages.\n\nDraft one short Markdown page with a plain-language takeaway and the facts that support it. Link each fact to its original file and section. Group any interpretations under a separate heading. If an old note disagrees, cite both versions and ask what would settle the difference.\n\nShow the proposed page, incoming links and index entry. After approval, apply those changes under wiki/ and to index.md, append the changed paths to log.md and verify every link resolves. A second pass over the same source should produce no duplicate page.",
             "reference": "Andrej Karpathy’s LLM Wiki",
             "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
           },
@@ -6225,13 +6225,13 @@
       "status": "current",
       "kind": "procedure",
       "source": "https://github.com/obsidianmd/obsidian-skills/blob/253a2724e909a8d1945e50306c4ae3f48479646f/plugins/obsidian/skills/obsidian-markdown/SKILL.md",
-      "fingerprint": "## Vault settings When writing files directly, follow the vault's settings in its [configuration folder](https://help.",
+      "fingerprint": "## Vault settings When writing files directly, follow the vault's settings in its [configuration folder](https://help.ob",
       "supersedes": "",
       "filePath": "sources/watch/prompts/kepano/2026-12-14-obsidian-vault.md",
       "diffOld": "",
       "diffNew": "",
       "prompt": "## Vault settings\n\nWhen writing files directly, follow the vault's settings in its [configuration folder](https://help.obsidian.md/configuration-folder), `.obsidian` unless the user changed it. Read these files without editing them. A missing file or key means the default. When Obsidian is running, the obsidian-cli skill's `create template=` and `daily` commands apply these settings for you.\n\n- `app.json` `useMarkdownLinks`: `true` means internal links are Markdown links with the extension and spaces as `%20`, e.g. `[Note Name](Note%20Name.md)`. The default, `false`, means wikilinks.\n- `app.json` `newLinkFormat`: `shortest` (default) uses the file name when it's unique in the vault, `relative` a path from the note, and `absolute` a path from the vault root.\n- `app.json` `attachmentFolderPath`: where new attachments go. `/` (default) is the vault root, `./` the note's folder, `./Attachments` a subfolder of the note's folder, and any other value a folder path from the vault root.\n- `app.json` `newFileLocation`: where new notes go. `root` (default) is the vault root, `current` the folder of the note the user is in, and `folder` the folder in `newFileFolderPath`.\n- `templates.json` `folder`: the folder for templates.\n- `daily-notes.json` `folder`, `format` and `template`: where daily notes go (the new-note location when `folder` is empty), the Moment.js date format for their names (default `YYYY-MM-DD`, which can include folders, e.g. `YYYY/MM/YYYY-MM-DD`), and the template to start from.\n\n## Internal Links (Wikilinks)\n\n```markdown\n[[Note Name]]                          Link to note\n[[Note Name|Display Text]]             Custom display text\n[[Note Name#Heading]]                  Link to heading\n[[Note Name#^block-id]]                Link to block\n[[#Heading in same note]]              Same-note heading link\n```\nInside Markdown tables, escape wikilink alias pipes as `[[Note\\|Alias]]` so the alias separator is not parsed as a table cell delimiter. When a table follows a paragraph, leave a blank line above it, or it renders as plain text.\n\nLinks resolve by file name, not by the `aliases` property. A bare `[[Alias]]` stays unresolved; write `[[Note|Alias]]` to show an alias.\n\nDefine a block ID by appending `^block-id` to any paragraph:\n\n```markdown\nThis paragraph can be linked to. ^my-block-id\n```\n\nFor lists and quotes, place the block ID on a separate line after the block:\n\n```markdown\n> A quote block\n\n^quote-id\n```",
-      "note": "Use this when an agent writes Markdown directly into an existing Obsidian vault. These two sections of the Obsidian Markdown skill explain where to put new files and how to link to notes, headings and blocks. For a vault with duplicate filenames, give the agent both paths.",
+      "note": "Use this when an agent writes Markdown directly into an existing Obsidian vault. These two sections of the Obsidian Markdown skill explain where to put new files and how to link to notes, headings and blocks.",
       "changes": [
         "2027-01-02: Captured the contiguous Vault settings and Internal Links sections at the pinned revision."
       ],

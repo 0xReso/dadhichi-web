@@ -17,6 +17,7 @@ test('the five resources lead to one playbook, distinct from the credited Obsidi
   }
   const entry = data.prompts.find(p => p.id === 'kepano-obsidian-vault')
   assert.equal(entry.author, 'Steph Ango')
+  assert.equal(entry.fingerprint, entry.prompt.replace(/\s+/g, ' ').slice(0, 120))
   assert.equal(entry.provenance.label, 'Excerpt')
   assert.match(entry.source, /^https:\/\/github.com\/obsidianmd\/obsidian-skills\/blob\/[a-f0-9]{40}\//)
   assert.equal(entry.provenance.licence.name, 'MIT')
