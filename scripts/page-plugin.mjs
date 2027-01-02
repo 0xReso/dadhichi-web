@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { renderToString } from 'react-dom/server'
 import { build } from 'vite'
+import { kitPath, obsidianZip } from './obsidian-kit.mjs'
 
 // CI passes the commit it built. Local builds say so, because the tree may hold uncommitted work.
 export function buildId() {
@@ -54,10 +55,18 @@ export function page() {
     async buildStart() {
       home = site.command === 'build' ? await prerender(catalog(), site) : ''
     },
+    configureServer(server) {
+      server.middlewares.use('/' + kitPath, (_req, res) => {
+        res.setHeader('Content-Type', 'application/zip')
+        res.end(Buffer.from(obsidianZip(catalog())))
+      })
+    },
     generateBundle() {
       const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
       emit('favicon.ico', readFileSync(file('brand/favicon.ico')))
-      discovery(catalog(), base, emit, contact)
+      const data = catalog()
+      if (data.meta.publicRelease) emit(kitPath, obsidianZip(data))
+      discovery(data, base, emit, contact)
     },
     transformIndexHtml: (html) => {
       const data = catalog()

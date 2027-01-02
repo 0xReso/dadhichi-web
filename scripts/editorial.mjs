@@ -70,7 +70,7 @@ export const COLLECTIONS = [
     criteria:
       'Includes verified workflows for source verification, research synthesis, document analysis, voice-preserving editing, release notes, and structured summaries.',
     regimes: ['Thinking & Writing', 'Research', 'Document analysis', 'Research & Writing'],
-    playbookIds: ['echoed-sources', 'erased-voice', 'release-notes'],
+    playbookIds: ['echoed-sources', 'erased-voice', 'release-notes', 'obsidian-ai-agents'],
     guideSlugs: ['how-creators-use-ai'],
   },
   {

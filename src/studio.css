@@ -592,3 +592,39 @@
 .destinations .mark-cursor {
   scale: 0.95;
 }
+.vault-kit {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.vault-kit h2 {
+  font-size: 24px;
+}
+.vault-kit .eyebrow,
+.vault-kit > h2 {
+  margin-top: 18px;
+}
+.vault-kit details {
+  border-top: 1px solid var(--line);
+}
+.vault-kit .btn {
+  min-height: 44px;
+}
+.vault-kit summary {
+  color: var(--ink);
+  font: 550 16px/1.45 var(--ui);
+  padding: 14px 0;
+  cursor: pointer;
+}
+.vault-kit pre {
+  margin: 12px 0;
+  padding: 16px;
+  font: 14px/1.7 var(--mono);
+  white-space: pre-wrap;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.vault-kit .external {
+  white-space: normal;
+}

@@ -153,7 +153,7 @@ function Palette() {
   const actions: [string, () => void][] = [
     ...(stack.ids.length > 0 ? [['Open Stack Studio', () => show({ kind: 'stack' })] as [string, () => void]] : []),
     [
-      'Theme · ' + (dark ? 'Porcelain' : 'Obsidian'),
+      'Theme · Switch to ' + (dark ? 'light' : 'dark'),
       () => {
         toggleDark()
         show(null)

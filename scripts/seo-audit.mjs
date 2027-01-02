@@ -114,7 +114,7 @@ const expectedSitemapCount =
 check(
   'sitemap URL count matches exact catalog inventory',
   `${sitemapLocs.length} vs expected ${expectedSitemapCount}`,
-  sitemapLocs.length === expectedSitemapCount && sitemapLocs.length === 276,
+  sitemapLocs.length === expectedSitemapCount && sitemapLocs.length === 278,
 )
 
 // 3. Validate machine-readable discovery files

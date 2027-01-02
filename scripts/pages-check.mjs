@@ -373,6 +373,34 @@ try {
     await page.close()
     console.log('Theo · all ten static and in-app clipboard checks passed at ' + width)
   }
+  const wiki = data.playbooks.find(b => b.id === 'obsidian-ai-agents')
+  const vault = await browser.newPage({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] })
+  vault.setDefaultTimeout(5000)
+  for (const surface of ['public', 'app']) {
+    if (surface === 'public') await vault.goto(base + 'playbooks/' + wiki.id + '/')
+    else {
+      await vault.goto(base + '#/search')
+      const palette = vault.locator('dialog.palette input')
+      await palette.fill('Obsidian')
+      await palette.press('Enter')
+      await vault.waitForURL(base + '#/library?view=playbooks&id=' + wiki.id)
+    }
+    const kit = vault.locator('.vault-kit')
+    await kit.waitFor()
+    const [download] = await Promise.all([vault.waitForEvent('download'), kit.locator('a[download]').click()])
+    note('both playbook downloads match the built vault', surface, download.suggestedFilename() === wiki.id + '.zip' &&
+      readFileSync(await download.path()).equals(readFileSync(resolve(dist, 'kits/' + wiki.id + '.zip'))))
+    for (const [index, resource] of wiki.kit.resources.entries()) {
+      const row = kit.locator('details').nth(index)
+      await row.locator('summary').click()
+      await vault.evaluate(() => navigator.clipboard.writeText(''))
+      await row.getByRole('button', { name: 'Copy instructions' }).click()
+      await row.getByText(/Copied/).first().waitFor()
+      note('each kit control copies only its own instructions', surface + ' ' + resource.name,
+        await vault.evaluate(() => navigator.clipboard.readText()) === resource.prompt)
+    }
+  }
+  await vault.close()
   // 2. What a visitor sees and can do, at phone and desktop widths in both themes.
   const longest = prompts.reduce((a, b) => (a.prompt.length > b.prompt.length ? a : b))
   const linked = prompts.find(p => p.note?.includes(']('))
@@ -456,6 +484,12 @@ try {
     await page.goto(base + '#/library?view=playbooks&id=grading-reliability')
     await page.locator('.playbook-stack').scrollIntoViewIfNeeded()
     await screen('playbook')
+    await page.goto(base + '#/library?view=playbooks&id=' + wiki.id)
+    const firstResource = page.locator('.vault-kit summary').first()
+    await firstResource.click()
+    await screen('obsidian')
+    await page.locator('.vault-kit details[open] pre').scrollIntoViewIfNeeded()
+    await screen('obsidian-instructions')
     await page.goto(base + '#/library?view=students&id=first-pr')
     await page.locator('.track-principles').waitFor()
     assert.equal(await page.locator('.collection-rows button').count(), 4)
@@ -467,7 +501,7 @@ try {
     note('Customize starts with empty fields', `${width} ${theme}`,
       await fields.evaluateAll(list => list.length > 0 && list.every(el => el.value === '')))
     await screen('customize')
-    const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'],
+    const targets = [...samples.map(p => ['prompts/' + p.id + '/', p]), ['creators/'], ['playbooks/'], ['playbooks/' + wiki.id + '/'],
       ['collections/'], ['collections/principal-engineering/'], ['guides/'], ['guides/how-creators-use-ai/'], ['about/'],
       ['creators/' + samples[0].account + '/'], ['playbooks/' + data.playbooks[0].id + '/']]
     for (const [path, p] of targets) {

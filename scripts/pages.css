@@ -85,3 +85,7 @@ h1 .portrait{margin-right:14px}
 .creator-byline{display:inline-flex;align-items:center;gap:8px;font-weight:550;color:var(--ink);margin-bottom:10px}
 footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 @media (max-width:600px){body{padding:20px 5vw 56px}.workflow-body{padding:18px 16px}header{margin-bottom:28px}dl.open-source>div{grid-template-columns:1fr}}
+.vault-kit .use a[download]{padding:8px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px;text-decoration:none}
+.vault-kit details.raw-source{margin:8px 0;padding:0 16px}
+.vault-kit details.raw-source summary{font-size:16px;padding:13px 0}
+.vault-kit details.raw-source .use{font-size:14px;margin:12px 0}

@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   Eye,
   FileText,
   GraduationCap,
@@ -46,7 +47,7 @@ import { isRetired } from './routes'
 import type { Creator, Entry } from './types'
 import { editorialRank } from './provenance'
 import { useDesk, useKeys } from './state'
-import { Affiliation, Avatar, EntryMark, External, IconButton, Print, RepoMark, Tabs } from './ui'
+import { Affiliation, Avatar, CopyButton, EntryMark, External, IconButton, Print, RepoMark, Tabs } from './ui'
 import { Reader } from './Reader'
 
 const long = current.filter((p) => p.words >= 350)
@@ -115,7 +116,8 @@ function collect(view: string, saved: string[], id: string): Row[] {
         return {
           id: t.id,
           title: t.problem,
-          subtitle: count + (count === 1 ? ' perspective' : ' perspectives'),
+          subtitle: t.kit ? t.kit.resources.length + ' resources · Starter vault' :
+            count + (count === 1 ? ' perspective' : ' perspectives'),
         }
       })
     case 'students':
@@ -692,6 +694,30 @@ function Collection({ view, row, back }: { view: string; row: Row; back: () => v
             <h1>{book.problem}</h1>
             <p>{book.symptom}</p>
             <blockquote>{book.consensusRule}</blockquote>
+            {book.kit && (
+              <section className="vault-kit" aria-labelledby="vault-kit-title">
+                <div className="playbook-stack-head">
+                  <h2 id="vault-kit-title">{book.kit.title}</h2>
+                  <a className="btn primary" href={`./kits/${book.id}.zip`} download>
+                    <Download /> Download vault (.zip)
+                  </a>
+                </div>
+                <p>{book.kit.intro}</p>
+                <div className="eyebrow">Adapted practice prompts</div>
+                {book.kit.resources.map((r, i) => (
+                  <details key={r.name}>
+                    <summary>{pad(i + 1)} · {r.name}</summary>
+                    <p>{r.summary}</p>
+                    <pre>{r.prompt}</pre>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <CopyButton label="Copy instructions" text={r.prompt} />
+                      <External href={r.url}>{r.reference}</External>
+                    </div>
+                  </details>
+                ))}
+                <h2>Related creator prompts</h2>
+              </section>
+            )}
             <div className="compare-grid">
               {book.entries.map((e) => {
                 const p = get(e.promptId)

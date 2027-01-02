@@ -58,3 +58,7 @@ Pull requests to `main` run the build and browser checks. Pushes to `main` run t
 The GitHub `production` environment only allows the `main` branch. It stores `CLOUDFLARE_ACCOUNT_ID` as a variable and `CLOUDFLARE_API_TOKEN` as a secret. When rotating the token, grant Cloudflare Pages Edit on the hosting account only. The deployment job receives the tested artifact without checking out the repository. Only the publish step receives the Cloudflare token.
 
 For a fork, set `VITE_SITE_URL` and `VITE_PROBLEM_CONTACT` and update `public/_redirects`. The production job is restricted to the upstream repository.
+
+## Obsidian starter vault
+
+[Build an Obsidian wiki with an AI agent](https://dadhichi.works/playbooks/obsidian-ai-agents/) includes five adapted resources alongside the original creator prompts. Open the downloaded folder in both Obsidian and your coding agent. Start with `README.md` and follow the example citation from a generated note to a source. The example uses plain files and requires no community plugins.

@@ -173,7 +173,9 @@ if (document.fonts && !document.fonts.check('1em Manrope')) {
 // The button stays hidden until this runs, because it can do nothing without JavaScript.
 const copyScript = `<script>
 document.querySelectorAll('button[data-copy]').forEach(function(button) {
-  var pre = document.querySelector('pre[data-raw-prompt]') || document.querySelector('pre'), status = document.querySelector('[role=status]')
+  var scope = button.closest('details') || document
+  var pre = scope.querySelector('pre[data-raw-prompt]') || scope.querySelector('pre')
+  var status = scope.querySelector('[role=status]')
   button.hidden = false
   button.onclick = function() {
     var text = (button.dataset.prefix || '') + pre.textContent
@@ -190,6 +192,24 @@ document.querySelectorAll('button[data-copy]').forEach(function(button) {
 </script>`
 
 const link = (href, text) => `<a href="${escape(href)}" rel="noopener noreferrer">${escape(text)}</a>`
+function kitHtml(book) {
+  const { kit } = book
+  if (!kit) return ''
+  return `<section aria-labelledby="kit-title" class="vault-kit">
+    <h2 id="kit-title">${escape(kit.title)}</h2>
+    <p>${escape(kit.intro)}</p>
+    <p class="use"><a download href="../../kits/${encodeURIComponent(book.id)}.zip">Download vault (.zip)</a></p>
+    <p class="eyebrow">Adapted practice prompts</p>
+    ${kit.resources.map((r, i) => `<details class="raw-source">
+      <summary>${String(i + 1).padStart(2, '0')} · ${escape(r.name)}</summary>
+      <p>${escape(r.summary)}</p>
+      <pre>${escape(r.prompt)}</pre>
+      <p class="use"><button type="button" hidden data-copy>Copy instructions</button>
+        ${link(r.url, r.reference)}<span role="status"></span></p>
+    </details>`).join('')}
+  </section>${copyScript}`
+}
+
 const noteHtml = (note) => noteParts(note).map((part) => (part.href ? link(part.href, part.text) : escape(part.text))).join('')
 
 const provenanceExplanation = {
@@ -313,6 +333,7 @@ export function homeMetadata(base, data) {
   const homeDate = maxDate(
     ...Array.from(currentEntries.values(), (p) => isoDate(p.provenance?.date, '')),
     ...activeCreators.map((e) => isoDate(e.latestDate, '')),
+    ...data.playbooks.map(b => b.updated),
     ...GUIDES.map((g) => isoDate(g.updated || g.published, '')),
     isoDate(data.meta.builtAt, '2026-12-27'),
     TEMPLATE_DATES.home,
@@ -356,8 +377,9 @@ export function discovery(data, base, emit, contact) {
     ...data.engineers.map((e) => isoDate(e.latestDate, '')),
     defaultDate,
   )
+  const latestPlaybookDate = maxDate(latestPromptDate, ...data.playbooks.map(b => b.updated))
   const latestCatalogDate = maxDate(
-    latestPromptDate,
+    latestPlaybookDate,
     ...GUIDES.map((g) => isoDate(g.updated || g.published, '')),
   )
   const homeDate = maxDate(latestCatalogDate, TEMPLATE_DATES.home)
@@ -624,9 +646,10 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       .map((e) => isoDate(entries.get(e.promptId)?.provenance?.date, ''))
       .filter(Boolean)
       .sort()
-    const bookLastmod = bookDates.at(-1) || defaultDate
+    const bookLastmod = maxDate(bookDates.at(-1) || defaultDate, book.updated)
     const bookTitle = fitTitle(book.problem, ' | Dadhichi')
-    const bookDesc = summarize(`${book.symptom} Compare ${book.entries.length} documented creator approaches on Dadhichi.`)
+    const bookDesc = book.kit ? summarize(`${book.kit.title} with ${book.kit.resources.length} adapted prompts. ${book.kit.intro}`)
+      : summarize(`${book.symptom} Compare ${book.entries.length} documented creator approaches on Dadhichi.`)
 
     const relatedGuides = GUIDES.filter((g) => g.playbookIds.includes(book.id))
     const relatedGuideHtml = relatedGuides.length
@@ -670,7 +693,8 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
       <h1>${escape(book.problem)}</h1>
       <p class="lede">${escape(book.symptom)}</p>
       <aside><strong>Dadhichi cross-creator synthesis:</strong> ${escape(book.consensusRule)}</aside>
-      <h2>How creators approach this</h2>
+      ${kitHtml(book)}
+      <h2>${book.kit ? 'Related creator prompts' : 'How creators approach this'}</h2>
       <ul class="list">${advice.join('')}</ul>
       ${relatedGuideHtml}`,
       '../../',
@@ -695,7 +719,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     <ul class="list">${playbookRows.join('')}</ul>`,
     '../',
     {
-      lastmod: latestPromptDate,
+      lastmod: latestPlaybookDate,
       schema: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -704,7 +728,7 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
         url: playbooksIndexUrl,
         description: playbooksDesc,
         inLanguage: 'en',
-        dateModified: latestPromptDate,
+        dateModified: latestPlaybookDate,
         isPartOf: { '@type': 'WebSite', '@id': SITE_ID(base), name: 'Dadhichi', url: base },
         publisher: organizationRef(base),
         breadcrumb: breadcrumbSchema(base, [
@@ -996,12 +1020,12 @@ ${navigation(root, activeSection)}</header><main>${body}</main>
     const colPlaybooks = col.playbookIds.map((id) => playbooksById.get(id)).filter(Boolean)
     const colGuides = col.guideSlugs.map((slug) => GUIDES.find((g) => g.slug === slug)).filter(Boolean)
     const colUrl = base + 'collections/' + col.slug + '/'
-    const colLastmod =
+    const colLastmod = maxDate(...colPlaybooks.map(b => b.updated),
       colPrompts
         .map((p) => isoDate(p.provenance?.date, ''))
         .filter(Boolean)
         .sort()
-        .at(-1) || defaultDate
+        .at(-1) || defaultDate)
 
     collectionRows.push(
       `<li><a class="row" href="./${col.slug}/"><span>${escape(col.name)}<small>${colCreators.length} creators · ${colPrompts.length} workflows</small></span></a><p>${escape(col.description)}</p></li>`,

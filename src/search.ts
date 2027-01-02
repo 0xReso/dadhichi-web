@@ -477,10 +477,11 @@ export function libraryDocs(data: Library): LibraryDoc[] {
       id: b.id,
       url: url('library?view=playbooks&id=', b.id),
       title: b.problem,
-      names: stacks.has(b.id) ? [stacks.get(b.id)!.name] : [],
+      names: b.kit ? b.kit.resources.map(r => r.name) : stacks.has(b.id) ? [stacks.get(b.id)!.name] : [],
       aliases: (b as { aliases?: string[] }).aliases,
       symptom: b.symptom,
-      details: join('Playbook', stacks.get(b.id)?.tagline, b.consensusRule, ...b.entries.map((e) => e.angle)),
+      details: join('Playbook', stacks.get(b.id)?.tagline, b.consensusRule, ...b.entries.map((e) => e.angle),
+        b.kit?.intro, b.kit?.resources.map(r => [r.name, r.summary, r.reference].join(' ')).join(' ')),
       body: b.entries.map((e) => e.takeaway + ' ' + e.engineerName).join('\n'),
     })),
     ...data.engineers.map((e): LibraryDoc => ({
